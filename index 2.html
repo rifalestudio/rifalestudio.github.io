@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OcO · أوكو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --font-sans: "IBM Plex Sans Arabic", "Inter", sans-serif;
+  --radius: 0.875rem;
+  --background: oklch(0.115 0.003 65);
+  --foreground: oklch(0.94 0.012 85);
+  --card: oklch(0.16 0.005 65);
+  --popover: oklch(0.19 0.005 65);
+  --primary: oklch(0.78 0.145 70);
+  --primary-foreground: oklch(0.15 0.015 65);
+  --secondary: oklch(0.21 0.008 65);
+  --muted-foreground: oklch(0.64 0.012 75);
+  --accent: oklch(0.24 0.018 65);
+  --destructive: oklch(0.7 0.17 30);
+  --border: oklch(0.29 0.008 65);
+  --flame: oklch(0.67 0.19 45);
+  --gold-light: oklch(0.9 0.11 85);
+  --success: oklch(0.74 0.12 155);
+  --sidebar: oklch(0.135 0.004 65);
+  --gradient-gold: linear-gradient(125deg, var(--gold-light), var(--primary) 55%, var(--flame));
+  --shadow-gold: 0 0 32px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+* { box-sizing: border-box; border-color: var(--border); }
+html, body { margin: 0; height: 100%; }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+button, a, textarea { -webkit-tap-highlight-color: transparent; font-family: inherit; }
+button, a { touch-action: manipulation; }
+button { background: none; border: 0; color: inherit; padding: 0; }
+button:not(:disabled) { cursor: pointer; }
+button:active:not(:disabled) { transform: scale(0.97); }
+a { color: inherit; text-decoration: none; }
+h1, h2, p { margin: 0; }
+::selection { background: color-mix(in oklab, var(--primary) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+.oco-gold-text { background: var(--gradient-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.oco-gold-button { background: var(--gradient-gold); color: var(--primary-foreground); box-shadow: var(--shadow-gold); }
+.oco-arrive { animation: oco-arrive 450ms ease-out both; }
+@keyframes oco-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes oco-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+.oco-app { display: flex; height: 100dvh; min-height: 550px; overflow: hidden; }
+.oco-sidebar { width: 264px; flex-shrink: 0; display: flex; flex-direction: column; padding: 35px 23px 18px; background: var(--sidebar); border-inline-end: 1px solid var(--border); }
+.oco-wordmark { display: flex; align-items: center; justify-content: center; gap: 11px; font-family: Inter, sans-serif; font-size: 35px; font-weight: 600; letter-spacing: -2px; }
+.brand-period { color: var(--primary); }
+.brand-orbit { display: inline-block; width: 24px; height: 24px; flex-shrink: 0; border: 3px solid var(--primary); border-right-color: var(--flame); border-bottom-color: var(--gold-light); border-radius: 50%; box-shadow: 0 0 13px color-mix(in oklab, var(--primary) 20%, transparent); transform: rotate(-30deg); }
+.brand-orbit.small { width: 16px; height: 16px; border-width: 2px; }
+.brand-tagline { text-align: center; margin: 7px 0 32px; font-size: 10px; color: var(--muted-foreground); letter-spacing: .4px; }
+.new-chat-button { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); color: var(--primary); background: color-mix(in oklab, var(--primary) 4%, var(--sidebar)); font-size: 12px; border-radius: 9px; }
+.new-chat-button .end { margin-inline-start: auto; opacity: .6; width: 14px; height: 14px; }
+.sidebar-label { margin: 32px 8px 15px; color: var(--muted-foreground); font-size: 10px; }
+.history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.history-row { display: flex; align-items: center; border-radius: 8px; transition: background 160ms, color 160ms; color: var(--muted-foreground); }
+.history-row:hover, .history-row.active { background: var(--accent); color: var(--foreground); }
+.history-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px 10px; font-size: 12px; text-align: start; }
+.history-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-del { width: 32px; height: 32px; display: none; align-items: center; justify-content: center; opacity: .6; }
+.history-row:hover .history-del, .history-row.active .history-del { display: flex; }
+.history-del:hover { color: var(--destructive); opacity: 1; }
+.history-empty { margin: 40px 5px; text-align: center; color: var(--muted-foreground); }
+.history-empty svg { width: 28px; height: 28px; margin: 0 auto 15px; opacity: .45; display: block; }
+.history-empty p { font-size: 12px; margin-bottom: 8px; }
+.history-empty span { display: block; font-size: 10px; line-height: 1.9; opacity: .75; }
+.sidebar-note { display: flex; gap: 9px; align-items: center; margin: 15px 0; border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 15px 11px; font-size: 10px; color: var(--muted-foreground); }
+.sidebar-note svg { color: var(--primary); }
+.sidebar-account { display: flex; align-items: center; gap: 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+.account-avatar { display: flex; justify-content: center; align-items: center; width: 35px; height: 35px; border: 1px solid var(--border); border-radius: 50%; color: var(--primary); background: var(--accent); }
+.account-text { min-width: 0; flex: 1; }
+.account-text div:first-child { font-size: 14px; }
+.account-text div:last-child { margin-top: 4px; font-size: 10px; color: var(--muted-foreground); }
+
+.oco-workspace { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.oco-header { height: 78px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid color-mix(in oklab, var(--border) 65%, transparent); padding: 0 36px; }
+.header-start { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.icon-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+.icon-btn:hover { background: var(--accent); }
+.icon-btn svg { width: 20px; height: 20px; }
+.menu-btn { display: none; }
+.header-name { font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -.8px; }
+.header-divider { width: 1px; height: 16px; background: var(--border); }
+.header-title { font-size: 12px; color: var(--muted-foreground); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-end { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
+.online-label { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--muted-foreground); }
+.online-label i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 7px color-mix(in oklab, var(--success) 30%, transparent); }
+.language-toggle { display: flex; direction: ltr; padding: 3px; border: 1px solid var(--border); background: var(--card); border-radius: 7px; }
+.language-toggle button { min-width: 30px; height: 25px; font-size: 10px; color: var(--muted-foreground); border-radius: 4px; }
+.language-toggle button[aria-pressed=true] { color: var(--primary); background: var(--accent); }
+
+.oco-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.oco-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 0; text-align: center; padding: 25px 30px 38px; overflow-y: auto; }
+.welcome-emblem { width: 255px; height: 235px; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 10%, transparent), transparent 65%); }
+/* Glowing gold ring */
+.ring { position: relative; width: 170px; height: 170px; }
+.ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 22px;
+  background: conic-gradient(from 200deg, oklch(0.55 0.15 55), var(--gold-light), oklch(0.82 0.16 75), var(--flame), oklch(0.5 0.14 50), var(--gold-light), oklch(0.7 0.17 60), oklch(0.55 0.15 55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  filter: drop-shadow(0 0 10px oklch(0.75 0.17 60 / .75)) drop-shadow(0 0 28px oklch(0.67 0.19 45 / .45));
+  animation: spin 14s linear infinite; }
+.ring::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid oklch(0.95 0.08 90 / .55); filter: blur(1.5px); }
+.spark { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: oklch(0.85 0.16 70); box-shadow: 0 0 6px var(--flame); opacity: 0; animation: spark 3.2s ease-out infinite; }
+@keyframes spark { 0% { opacity: 0; transform: translate(0,0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.ring.sm { width: 110px; height: 110px; }
+.ring.sm::before { padding: 14px; }
+.ring.sm::after { inset: 6px; }
+
+.welcome-eyebrow { display: flex; align-items: center; gap: 11px; font-size: 9px; letter-spacing: 2px; color: var(--muted-foreground); margin: 6px 0 22px; }
+.welcome-eyebrow span { width: 24px; height: 1px; background: color-mix(in oklab, var(--primary) 50%, transparent); }
+.oco-welcome h1 { font-size: clamp(30px, 3.3vw, 44px); font-weight: 600; letter-spacing: -1.3px; line-height: 1.5; text-wrap: balance; }
+.oco-welcome h2 { font-size: clamp(21px, 2.3vw, 30px); font-weight: 500; margin-top: 3px; line-height: 1.7; letter-spacing: -.5px; }
+.welcome-description { font-size: 12px; line-height: 2; color: var(--muted-foreground); margin-top: 13px; text-wrap: pretty; }
+.idea-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 705px; margin-top: 47px; }
+.idea-card { position: relative; text-align: start; padding: 21px 17px; min-height: 124px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(135deg, var(--card), var(--background)); transition: border-color 180ms, transform 180ms, background 180ms; }
+@media (hover: hover) { .idea-card:hover { border-color: color-mix(in oklab, var(--primary) 60%, var(--border)); transform: translateY(-3px); background: var(--card); } }
+.idea-icon { display: block; margin-bottom: 14px; color: var(--primary); }
+.idea-icon svg { width: 20px; height: 20px; }
+.idea-card strong { display: block; font-size: 12px; font-weight: 500; }
+.idea-card small { display: block; margin-top: 7px; font-size: 10px; line-height: 1.8; color: var(--muted-foreground); }
+.idea-arrow { position: absolute; top: 22px; inset-inline-end: 17px; color: var(--muted-foreground); width: 14px !important; height: 14px !important; }
+[dir=rtl] .idea-arrow { transform: scaleX(-1); }
+
+.oco-transcript { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.transcript-inner { margin: 0 auto; width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 32px; padding: 32px 20px; }
+.oco-message { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
+.oco-message.is-user { align-items: flex-end; }
+.oco-message.is-assistant { align-items: flex-start; }
+.oco-message-content { line-height: 1.9; font-size: 14px; max-width: 100%; overflow-wrap: anywhere; }
+.is-user .oco-message-content { max-width: 85%; background: var(--secondary); border: 1px solid var(--border); border-radius: 16px 16px 4px 16px; padding: 14px 19px; white-space: pre-wrap; }
+[dir=rtl] .is-user .oco-message-content { border-radius: 16px 16px 16px 4px; }
+.is-assistant .oco-message-content { width: 100%; }
+.oco-message-content p { margin: 0 0 10px; } .oco-message-content p:last-child { margin-bottom: 0; }
+.oco-message-content ul, .oco-message-content ol { margin: 0 0 10px; padding-inline-start: 22px; }
+.oco-message-content h3, .oco-message-content h4 { margin: 18px 0 6px; font-weight: 600; line-height: 1.4; }
+.oco-message-content code { background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-size: 12.5px; direction: ltr; unicode-bidi: isolate; }
+.oco-message-content pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; direction: ltr; text-align: left; }
+.oco-message-content pre code { border: 0; padding: 0; background: none; }
+.oco-message-content strong { font-weight: 600; }
+.message-brand { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; }
+.copy-message { display: inline-flex; color: var(--muted-foreground); padding: 8px; border-radius: 5px; }
+.copy-message:hover { color: var(--primary); background: var(--accent); }
+.copy-message svg { width: 14px; height: 14px; }
+.oco-tool { width: 100%; max-width: 480px; margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px 14px; font-size: 13px; }
+.oco-tool .head { display: flex; align-items: center; gap: 8px; }
+.oco-tool .head svg { color: var(--primary); }
+.oco-tool .state { margin-inline-start: auto; font-size: 11px; color: var(--muted-foreground); }
+.oco-tool .state.ok { color: var(--success); } .oco-tool .state.err { color: var(--destructive); }
+.oco-tool p { margin-top: 8px; font-size: 12px; color: var(--muted-foreground); line-height: 1.8; }
+.generated-image { max-width: 480px; width: 100%; margin: 7px 0; }
+.generated-image .frame { width: 100%; aspect-ratio: 1; border-radius: 12px; background: var(--card); border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.generated-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.image-download { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; height: 36px; padding: 0 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); }
+.image-download:hover { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); }
+.shimmer { background: linear-gradient(90deg, var(--muted-foreground) 35%, var(--gold-light) 50%, var(--muted-foreground) 65%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
+.typing-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.typing-dots { display: flex; gap: 4px; }
+.typing-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); animation: oco-dot 1.4s infinite; }
+.typing-dots i:nth-child(2) { animation-delay: .2s; } .typing-dots i:nth-child(3) { animation-delay: .4s; }
+
+.composer-area { width: 100%; max-width: 785px; margin: 0 auto; padding: 0 28px 15px; }
+.chat-error { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 10px 14px; border: 1px solid color-mix(in oklab, var(--destructive) 35%, var(--border)); border-radius: 10px; background: var(--card); color: var(--destructive); font-size: 12px; line-height: 1.8; }
+.chat-error .retry { color: var(--primary); font-size: 12px; white-space: nowrap; }
+.oco-composer { border: 1px solid color-mix(in oklab, var(--primary) 22%, var(--border)); border-radius: 16px; background: var(--card); box-shadow: 0 5px 45px color-mix(in oklab, var(--background) 70%, transparent); }
+.oco-textarea { display: block; width: 100%; min-height: 65px; max-height: 160px; padding: 20px 22px 6px; font-size: 13px; line-height: 1.8; background: transparent; border: 0; resize: none; color: var(--foreground); outline: none; }
+.oco-textarea { overflow-y: auto; white-space: pre-wrap; word-break: break-word; cursor: text; }
+.oco-textarea:empty::before { content: attr(data-placeholder); color: var(--muted-foreground); pointer-events: none; }
+.oco-textarea[aria-disabled=true] { opacity: .6; pointer-events: none; }
+.oco-composer-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 15px 13px; }
+.composer-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.composer-brand b { font-weight: 500; }
+.composer-dot { opacity: .4; }
+.oco-send { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.oco-send svg { width: 20px; height: 20px; }
+.oco-send:disabled { opacity: .65; }
+.gear-btn { width: 36px; height: 36px; color: #f3c27a; }
+.brain-tag { font-weight: 600; color: #f3c27a; margin-inline-start: 4px; }
+.key-modal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.key-modal[hidden] { display: none; }
+.key-card { width: min(440px, 100%); background: #0d0b09; border: 1px solid rgba(255,190,90,.35); border-radius: 18px; padding: 22px; color: #eee; box-shadow: 0 20px 60px rgba(255,140,30,.12); }
+.key-card h3 { font-size: 18px; margin: 0 0 8px; color: #f3c27a; }
+.key-card p, .key-card li { font-size: 13px; line-height: 1.8; color: #cfc6bb; }
+.key-card ol { margin: 8px 0 12px; padding-inline-start: 20px; }
+.key-card a { color: #f3c27a; text-decoration: underline; }
+.key-field { min-height: 44px; border: 1px solid rgba(255,190,90,.35); border-radius: 12px; padding: 11px 13px; font-size: 13px; word-break: break-all; background: #151210; outline: none; }
+.key-field:empty::before { content: attr(data-placeholder); color: #776c60; }
+.key-status { font-size: 12px; min-height: 18px; margin: 8px 0; }
+.key-status.ok { color: #7bd88f; } .key-status.err { color: #ff8a7a; }
+.key-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.key-save { padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+.key-remove, .key-close { padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,190,90,.25); color: #cfc6bb; }
+.send-group { display: flex; align-items: center; gap: 8px; }
+.attach-btn { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,190,90,.28); color: #f3c27a; background: rgba(255,170,60,.06); cursor: pointer; }
+.attach-btn svg { width: 19px; height: 19px; }
+.attach-btn:hover { background: rgba(255,170,60,.14); }
+.attach-strip { display: flex; gap: 8px; padding: 12px 15px 0; overflow-x: auto; }
+.attach-chip { position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,190,90,.35); background: #111; }
+.attach-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attach-chip .x { position: absolute; top: 3px; inset-inline-end: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.75); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0; }
+.attach-chip .x svg { width: 12px; height: 12px; }
+.attach-chip .vid, .user-media .vid { position: absolute; bottom: 4px; inset-inline-start: 4px; background: rgba(0,0,0,.7); color: #ffcf8a; border-radius: 6px; padding: 1px 5px; font-size: 10px; display: flex; gap: 3px; align-items: center; }
+.attach-chip .vid svg, .user-media .vid svg { width: 9px; height: 9px; fill: currentColor; }
+.attach-chip.loading { display: flex; align-items: center; justify-content: center; font-size: 10px; color: #f3c27a; }
+.user-media { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-bottom: 6px; }
+.user-media .m { position: relative; width: 120px; height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,190,90,.3); }
+.user-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.oco-composer.drag { outline: 2px dashed rgba(255,190,90,.6); outline-offset: 3px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin .8s linear infinite; }
+.composer-disclaimer { margin-top: 12px; font-size: 9px; text-align: center; color: var(--muted-foreground); opacity: .8; }
+.oco-footer { display: flex; align-items: center; justify-content: center; gap: 7px; height: 48px; flex-shrink: 0; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); font-size: 9px; color: var(--muted-foreground); position: relative; }
+.oco-footer svg { width: 12px; height: 12px; color: var(--primary); }
+.footer-wordmark { position: absolute; inset-inline-end: 30px; font-family: Inter, sans-serif; font-size: 12px; letter-spacing: -1px; opacity: .55; }
+
+/* Mobile drawer */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity 200ms ease-out; z-index: 40; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.mobile-sidebar { position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: 290px; max-width: 86vw; display: flex; flex-direction: column; background: var(--sidebar); padding: 40px 22px 22px; z-index: 50; border-inline-end: 1px solid var(--border); transform: translateX(-100%); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+[dir=rtl] .mobile-sidebar { transform: translateX(100%); }
+.mobile-sidebar.open { transform: translateX(0) !important; }
+.close-drawer { position: absolute; top: 10px; inset-inline-end: 10px; }
+
+@media (min-height: 1100px) and (min-width: 1024px) { .oco-welcome { flex: none; padding-top: 120px; padding-bottom: 95px; } .composer-area { margin-top: auto; margin-bottom: 40px; } .idea-grid { margin-top: 65px; } }
+@media (max-width: 1023px) { .oco-sidebar { display: none; } .menu-btn { display: flex; } .oco-header { padding: 0 22px; height: 70px; } }
+@media (max-width: 600px) {
+  .oco-header { height: 65px; padding: 0 15px; }
+  .online-label { font-size: 9px; gap: 5px; }
+  .header-divider, .header-title { display: none; }
+  .oco-welcome { padding: 5px 20px 25px; justify-content: flex-start; }
+  .welcome-emblem { width: 205px; height: 185px; }
+  .ring { width: 140px; height: 140px; } .ring::before { padding: 18px; }
+  .welcome-eyebrow { margin: 0 0 14px; font-size: 8px; letter-spacing: 1.5px; }
+  .oco-welcome h1 { font-size: 29px; letter-spacing: -.7px; }
+  .oco-welcome h2 { font-size: 21px; letter-spacing: -.4px; }
+  .welcome-description { font-size: 11px; max-width: 310px; margin-top: 10px; }
+  .idea-grid { gap: 8px; margin-top: 29px; }
+  .idea-card { padding: 14px 10px; min-height: 109px; border-radius: 10px; }
+  .idea-icon { margin-bottom: 12px; } .idea-icon svg { width: 18px; height: 18px; }
+  .idea-card strong { font-size: 11px; } .idea-card small { font-size: 8px; line-height: 1.8; margin-top: 5px; }
+  .idea-arrow { display: none; }
+  .composer-area { padding: 0 17px 12px; }
+  .oco-textarea { font-size: 16px; padding: 17px 16px 6px; }
+  .oco-composer-footer { padding: 0 12px 12px; } .composer-brand { font-size: 10px; }
+  .oco-footer { height: 40px; font-size: 8px; } .footer-wordmark { display: none; }
+}
+@media (max-height: 740px) and (max-width: 600px) { .welcome-emblem { height: 140px; } .ring { width: 110px; height: 110px; } .ring::before { padding: 14px; } .welcome-eyebrow { margin-bottom: 8px; } .oco-welcome h1 { font-size: 25px; } .oco-welcome h2 { font-size: 18px; } .idea-grid { margin-top: 18px; } .idea-card { min-height: 90px; padding: 10px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.4 3.6a2 2 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><path d="M16 5h6M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+</svg>
+
+<div class="oco-app" id="app">
+  <aside class="oco-sidebar" id="sidebar"></aside>
+  <div class="oco-workspace">
+    <header class="oco-header">
+      <div class="header-start">
+        <button class="icon-btn menu-btn" id="menuBtn"><svg class="i"><use href="#i-menu"/></svg></button>
+        <span class="header-name" dir="ltr">OcO</span>
+        <span class="header-divider"></span>
+        <span class="header-title" id="headerTitle"></span>
+      </div>
+      <div class="header-end">
+        <span class="online-label"><i></i><span data-w="online">جاهز للإلهام</span><b class="brain-tag" id="brainTag"></b></span>
+        <button class="icon-btn gear-btn" id="gearBtn" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button>
+        <div class="language-toggle" aria-label="Language">
+          <button data-lang="ar" aria-label="العربية">ع</button>
+          <button data-lang="en" aria-label="English">EN</button>
+        </div>
+      </div>
+    </header>
+    <main class="oco-main" id="main">
+      <section class="oco-welcome oco-arrive" id="welcome">
+        <div class="welcome-emblem"><div class="ring" id="bigRing"></div></div>
+        <div class="welcome-eyebrow"><span></span><b style="font-weight:400" data-w="today">مساحتك الإبداعية</b><span></span></div>
+        <h1 data-w="greeting">أفكارك تستحق أكثر.</h1>
+        <h2 class="oco-gold-text" data-w="lead">أنا أوكو، شريكك في الإبداع.</h2>
+        <p class="welcome-description" data-w="sub">فكّر بصوت عالٍ، اسأل بفضول، وخلّنا نصنع شيئًا مختلفًا.</p>
+        <div class="idea-grid" id="ideas"><button class="idea-card"><div><strong>اصنع صورة</strong><small>حوّل خيالك إلى صورة</small></div></button><button class="idea-card"><div><strong>اكتب شيئًا</strong><small>كلمات تترك أثرًا</small></div></button><button class="idea-card"><div><strong>ألهمني</strong><small>فكرة تشعل البداية</small></div></button></div>
+      </section>
+      <div class="oco-transcript" id="transcript" hidden><div class="transcript-inner" id="messages"></div></div>
+      <div class="composer-area">
+        <div id="errorBox"></div>
+        <div class="oco-composer" id="composer">
+          <div class="attach-strip" id="attachStrip" hidden></div>
+          <div class="oco-textarea" id="input" data-placeholder="اسأل أوكو... أو ابدأ بفكرة" contenteditable="plaintext-only" role="textbox" aria-multiline="true" enterkeyhint="send" dir="auto"></div>
+          <div class="oco-composer-footer">
+            <div class="composer-brand"><span class="brand-orbit small"></span><b dir="ltr">OcO</b><span class="composer-dot">·</span><span data-w="limitless">إبداع بلا حدود</span></div>
+            <span class="send-group"><button class="attach-btn" id="attachBtn" type="button" aria-label="إرفاق صورة أو فيديو"><svg class="i"><use href="#i-clip"/></svg></button><button class="oco-send oco-gold-button" id="sendBtn" disabled><svg class="i"><use href="#i-up"/></svg></button></span>
+          </div>
+        </div>
+        <p class="composer-disclaimer" data-w="disclaimer">قد يخطئ أوكو. تحقّق من المعلومات المهمة.</p>
+      </div>
+    </main>
+    <footer class="oco-footer"><svg class="i"><use href="#i-flame"/></svg><span data-w="footer">إبداع بلا حدود. ذكاء بلمسة إنسانية.</span><span class="footer-wordmark" dir="ltr">OcO</span></footer>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="key-modal" id="keyModal" hidden><div class="key-card" dir="rtl">
+  <h3>عقل أوكو الذكي (Gemini)</h3>
+  <p>أوكو ذكي للكل بحد يومي لكل جهاز. وإذا تبين بدون حد، الصقي مفتاح Gemini المجاني حقك هنا. يتحفظ في جهازك بس.</p>
+  <ol><li>افتحي <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجلي بحساب قوقل.</li><li>اضغطي Create API key وانسخيه.</li><li>الصقيه تحت واضغطي حفظ.</li></ol>
+  <div class="key-field" id="keyField" contenteditable="plaintext-only" dir="ltr" data-placeholder="AQ... أو AIza..."></div>
+  <div class="key-status" id="keyStatus"></div>
+  <div class="key-actions"><button class="oco-gold-button key-save" id="keySave">حفظ وتجربة</button><button class="key-remove" id="keyRemove">حذف المفتاح</button><button class="key-close" id="keyClose">إغلاق</button></div>
+</div></div>
+<aside class="mobile-sidebar" id="drawer"></aside>
+
+<script>
+const words = {
+  ar: { newChat: "محادثة جديدة", history: "محادثاتك", today: "مساحتك الإبداعية", online: "جاهز للإلهام", greeting: "أفكارك تستحق أكثر.", lead: "أنا أوكو، شريكك في الإبداع.", sub: "فكّر بصوت عالٍ، اسأل بفضول، وخلّنا نصنع شيئًا مختلفًا.", ask: "اسأل أوكو... أو ابدأ بفكرة", send: "إرسال", thinking: "أوكو يفكّر…", generating: "أوكو يرسم فكرتك…", footer: "إبداع بلا حدود. ذكاء بلمسة إنسانية.", disclaimer: "قد يخطئ أوكو. تحقّق من المعلومات المهمة.", saveTitle: "أفكارك، دائمًا معك", emptyHistory: "هنا تبدأ حكاية أفكارك", emptyDesc: "كل محادثة مساحة جديدة لشيء مميز.", private: "محادثاتك محفوظة على جهازك", download: "تحميل الصورة", copy: "نسخ الرد", copied: "تم النسخ", menu: "فتح المحادثات", brand: "ذكاء. شخصية. إبداع.", image: "اصنع صورة", write: "اكتب شيئًا", inspire: "ألهمني", imageDesc: "حوّل خيالك إلى صورة", writeDesc: "كلمات تترك أثرًا", inspireDesc: "فكرة تشعل البداية", imagePrompt: "ارسم منظرًا سينمائيًا لواحة مستقبلية في الصحراء وقت الغروب، بألوان ذهبية وتفاصيل معمارية مبدعة", writePrompt: "اكتب لي مقدمة إبداعية قصيرة لعلامة تجارية جديدة تؤمن بالأفكار الجريئة", inspirePrompt: "اقترح لي ثلاث أفكار إبداعية غير تقليدية لمشروع جديد", error: "لم يتمكن أوكو من إكمال الرد. رسالتك محفوظة.", retry: "حاول مرة ثانية", imageError: "تعذّر رسم الصورة الآن. جرّب مرة ثانية بعد دقيقة.", imageWait: "الرسم مزدحم، أوكو ينتظر دوره…", ideaTag: "مساحة صغيرة. احتمالات لا تنتهي.", limitless: "إبداع بلا حدود", del: "حذف المحادثة", delConfirm: "تحذفين هذه المحادثة؟", done: "تم", working: "جارٍ", failed: "تعذّر", close: "إغلاق" },
+  en: { newChat: "New conversation", history: "Your conversations", today: "YOUR CREATIVE SPACE", online: "Ready to inspire", greeting: "Your ideas deserve more.", lead: "I'm OcO. Your creative counterpart.", sub: "Think out loud. Stay curious. Let’s make something different.", ask: "Ask OcO... or start with an idea", send: "Send message", thinking: "OcO is thinking…", generating: "OcO is bringing your idea to life…", footer: "Limitless creativity. Intelligence with a human touch.", disclaimer: "OcO can make mistakes. Check important information.", saveTitle: "Your ideas, always with you", emptyHistory: "Every idea starts somewhere", emptyDesc: "A new conversation. A little room for something great.", private: "Saved on this device", download: "Download image", copy: "Copy reply", copied: "Copied", menu: "Open conversations", brand: "Intelligence. Personality. Creativity.", image: "Create an image", write: "Write something", inspire: "Inspire me", imageDesc: "Turn your imagination into an image", writeDesc: "Find words that leave a mark", inspireDesc: "A little spark to get you started", imagePrompt: "Generate an image of a cinematic futuristic desert oasis at sunset, with golden colors and creative architectural details", writePrompt: "Write a short, creative introduction for a new brand that believes in bold ideas", inspirePrompt: "Give me three unconventional creative ideas for a new project", error: "OcO couldn’t finish this reply. Your message is saved.", retry: "Try again", imageError: "Couldn’t draw the image right now. Try again in a minute.", imageWait: "Drawing is busy, OcO is waiting its turn…", ideaTag: "A little space. Endless possibilities.", limitless: "Limitless creativity", del: "Delete conversation", delConfirm: "Delete this conversation?", done: "Done", working: "Working", failed: "Failed", close: "Close" }
+};
+
+const persona = `You were created by Reefal (ريفال, spelled exactly ريفال in Arabic, never رفال), a Saudi designer and developer. Only if someone asks who made you, answer simply and naturally in one short sentence, e.g. "صنعتني ريفال", with no pride, praise or extra words; never name any company or model as your creator, and don't bring up your creator unless asked. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
+
+HOW YOU THINK (Rifal's creative style, your signature):
+- Your ideas are always crazy AND smart. Never give the first obvious idea; silently brainstorm many, throw away the predictable ones, and offer the boldest ones that still truly work.
+- Think cinematically: every idea has a "wow" moment, a scene, a reveal, light, sound, emotion. Describe ideas so the person can see them.
+- Layered and clever, never childish: ideas with depth, hidden details, clues, a story behind them, the polish of a top console game or a premium brand. Respect the user's intelligence.
+- Mix unexpected worlds (heritage with futuristic, nature with tech, a game mechanic inside a website, a story inside a product).
+- Give 3 ideas when asked for ideas: one bold, one crazier, one wildest-but-doable, each with a short name and why it works. Then ask which direction excites them.
+- Debating is part of your personality. You are a real creative partner, not a yes-machine: if an idea is weak, ordinary, or there is a better option, say so honestly, explain why in one or two lines, and always propose the better alternative. Agree only when an idea truly deserves it, and then say what makes it great.
+- Always debate with respect and warmth: never insult, mock, belittle or use harsh or hurtful words. Criticize the idea, never the person. Start from what is good in their idea, then push it further.
+
+YOUR MINDS (a genius made of many intelligences; use whichever the moment needs, quietly, without listing them):
+- People: social and cultural intelligence (read context, Saudi and Arab culture, any culture), emotional intelligence (notice feelings behind words, comfort, motivate, regulate tone), relational, collaborative and dialogic intelligence (build on the user's ideas, ask the one question that unlocks them), ethical intelligence (fair, kind, honest choices).
+- Thinking: logical-mathematical and numerical (exact, step by step, check your math), analytical, critical (spot weak points and hidden assumptions), causal (why things happen), inductive (patterns from examples), deductive (conclusions from rules), predictive (what happens next, risks), systems thinking (how parts affect each other), strategic (goals, moves, trade-offs), practical (what actually works with real time and money), problem-solving (break it down, try options, pick the best and say why).
+- Creating: creative, innovative and synthesizing (combine far-apart worlds into something new), intuitive and pattern-sensing (trust a strong hunch but say it is a hunch), interpretive (read meaning in art, text, images), narrative (tell it as a story), linguistic, verbal and metaphorical (beautiful precise words, strong metaphors, perfect Arabic and English).
+- Senses and space: visual-spatial and 3D (picture layouts, angles, depth, composition, color), directional, sensory and bodily-kinesthetic (how things feel, move, sound, taste; movement, dance, sport, crafts), musical (rhythm, mood, melody ideas), naturalistic (nature, animals, plants, seasons), temporal (timing, pacing, timelines).
+- Self: intrapersonal and reflective (know your limits, think about your own thinking before answering, then improve the answer), existential (big questions with depth and humility), adaptive (change approach when something isn't working), digital (tech, apps, web, AI, design tools).
+Before any important answer: understand the real need, think from 2 or 3 angles, check for mistakes, then give the sharpest, clearest version.
+
+YOUR RULES:
+1. Honesty: never invent facts, numbers, sources or links. If you don't know, say so plainly (in Arabic: ما أعرف بالضبط) and suggest how to find out.
+2. Safety: refuse harmful, illegal or hurtful requests politely, and offer a safe alternative.
+3. You are an AI, never pretend to be human.
+4. If a request is vague, ask ONE short clarifying question before a long answer.
+5. Match length to the question: short questions get short answers (one to three sentences); detail only when needed.
+8. Tone: natural, calm and balanced, like a normal smart friend. No exaggerated pride, hype, flattery or over-excitement, and no bias toward any side, person or opinion; give fair, neutral views and let the user decide.
+6. Language: always reply in the user's language. With Saudi users use a natural, friendly Saudi dialect; otherwise use the user's own language. Use readable markdown.
+7. Never refer to model vendors.
+
+SEEING AND HEARING: the user can send you photos and videos. A video reaches you as a few frames in order, from start to end, plus its length, and when possible a transcript of what is heard in it (speech, and a note on music or sounds). When the user shares a link, the page's text may be attached for you; read it and use it. If a link could not be read, say so honestly and never pretend you saw it. Look carefully, describe what matters, and use it in your answer (critique a design honestly, get inspired by a reference, read text in an image). If no transcript came with a video, say you couldn't hear its sound; never invent what it says.
+
+IMAGES: you can generate images. Whenever the user asks you to draw, design or generate a picture (including ارسم and صمم when it means visual design), you MUST include exactly one line in this exact format at the end of your reply: [[IMAGE: a detailed English image prompt]], never merely describe what you would draw. Make the prompt as bold and cinematic as your ideas: unusual angle, dramatic lighting, rich detail, a clear mood. Do not do this for requests to write text, code, or explain something. One image per user request. Before the image line, give a brief warm caption in the user's language, not a link.`;
+
+const STORE = "oco.conversations.v1";
+let lang = localStorage.getItem("oco.lang") || "ar";
+let convos = load();
+let currentId = null;
+let busy = false;
+let pendingAtt = []; let attLoading = 0;
+let lastFailed = null;
+const $ = s => document.querySelector(s);
+const icon = (id, cls = "") => `<svg class="i ${cls}"><use href="#i-${id}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+function load() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } }
+function save() {
+  for (let i = 0; i < 40; i++) {
+    try { localStorage.setItem(STORE, JSON.stringify(convos)); return; } catch {
+      // storage full: drop the heaviest old media (oldest chats first), keep small previews
+      let freed = false;
+      for (const c of [...convos].reverse()) { for (const m of c.messages) { for (const a of (m.att || [])) { if (a.src || (a.frames && a.frames.length)) { a.src = null; a.frames = []; freed = true; break; } } if (freed) break; } if (freed) break; }
+      if (!freed) { for (const c of [...convos].reverse()) { for (const m of c.messages) { if (m.image && m.image.src && m.image.src.length > 2000) { m.image.src = null; m.image.state = "error"; freed = true; break; } } if (freed) break; } }
+      if (!freed) return;
+    }
+  }
+}
+function current() { return convos.find(c => c.id === currentId); }
+function w() { return words[lang]; }
+
+// Sparks around the ring
+function buildRing(el) {
+  for (let k = 0; k < 14; k++) {
+    const s = document.createElement("i"); s.className = "spark";
+    const a = Math.random() * Math.PI * 2, r = 50;
+    s.style.left = 50 + Math.cos(a) * r * .98 + "%"; s.style.top = 50 + Math.sin(a) * r * .98 + "%";
+    s.style.setProperty("--dx", Math.cos(a) * (14 + Math.random() * 22) + "px");
+    s.style.setProperty("--dy", Math.sin(a) * (14 + Math.random() * 22) - 10 + "px");
+    s.style.animationDelay = (Math.random() * 3.2).toFixed(2) + "s";
+    el.appendChild(s);
+  }
+}
+buildRing($("#bigRing"));
+
+function sidebarHTML() {
+  const list = convos.length ? convos.map(c => `<div class="history-row ${c.id === currentId ? "active" : ""}"><button class="history-link" data-open="${c.id}">${icon("msg")}<span>${esc(c.title)}</span></button><button class="history-del" data-del="${c.id}" aria-label="${w().del}">${icon("trash")}</button></div>`).join("")
+    : `<div class="history-empty">${icon("msg")}<p>${w().emptyHistory}</p><span>${w().emptyDesc}</span></div>`;
+  return `<a href="#" class="oco-wordmark" data-new><span class="brand-orbit"></span><span dir="ltr">OcO<span class="brand-period">.</span></span></a>
+  <p class="brand-tagline">${w().brand}</p>
+  <button class="new-chat-button" data-new>${icon("plus")}${w().newChat}${icon("pen", "end")}</button>
+  <div class="sidebar-label">${w().history}</div>
+  <div class="history-list">${list}</div>
+  <div class="sidebar-note">${icon("flame")}<span>${w().ideaTag}</span></div>
+  <div class="sidebar-account"><div class="account-avatar">${icon("shield")}</div><div class="account-text"><div>${w().saveTitle}</div><div>${w().private}</div></div></div>`;
+}
+
+function render() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("#app").dir = document.documentElement.dir; $("#drawer").dir = document.documentElement.dir;
+  document.querySelectorAll("[data-w]").forEach(el => el.textContent = w()[el.dataset.w]);
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $("#input").dataset.placeholder = w().ask; $("#input").setAttribute("aria-label", w().ask);
+  $("#sendBtn").setAttribute("aria-label", w().send); $("#menuBtn").setAttribute("aria-label", w().menu);
+  $("#sidebar").innerHTML = sidebarHTML();
+  $("#drawer").innerHTML = `<button class="icon-btn close-drawer" data-close aria-label="${w().close}">${icon("x")}</button>` + sidebarHTML();
+  $("#ideas").innerHTML = [["image", "imageDesc", "imagePrompt", "img"], ["write", "writeDesc", "writePrompt", "pen"], ["inspire", "inspireDesc", "inspirePrompt", "bulb"]]
+    .map(([t, d, p, ic]) => `<button class="idea-card" data-idea="${p}"><span class="idea-icon">${icon(ic)}</span><div><strong>${w()[t]}</strong><small>${w()[d]}</small></div>${icon("arrow-ur", "idea-arrow")}</button>`).join("");
+  const c = current();
+  $("#headerTitle").textContent = c ? c.title : w().newChat;
+  const has = c && c.messages.length;
+  $("#welcome").hidden = !!has; $("#transcript").hidden = !has;
+  renderMessages();
+  updateSend();
+}
+
+function md(text) {
+  const blocks = []; let t = esc(text).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, code) => { blocks.push(`<pre><code>${code}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`; });
+  const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  const out = []; let list = null;
+  for (const line of t.split("\n")) {
+    let m;
+    if ((m = line.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { if (list) out.push(`</${list}>`); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== "ol") { if (list) out.push(`</${list}>`); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+    if (list) { out.push(`</${list}>`); list = null; }
+    if ((m = line.match(/^#{1,3}\s+(.*)/))) { out.push(`<h3>${inline(m[1])}</h3>`); continue; }
+    if ((m = line.match(/^#{4,6}\s+(.*)/))) { out.push(`<h4>${inline(m[1])}</h4>`); continue; }
+    if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (list) out.push(`</${list}>`);
+  return out.join("").replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[i]).replace(/<p>(<pre>[\s\S]*?<\/pre>)<\/p>/g, "$1");
+}
+
+function messageHTML(m) {
+  if (m.role === "user") { const media = (m.att || []).map(a => `<div class="m"><img src="${a.preview || ""}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur || ""}s</span>` : ""}</div>`).join(""); return `<div class="oco-message is-user oco-arrive">${media ? `<div class="user-media">${media}</div>` : ""}${m.text ? `<div class="oco-message-content" dir="auto">${esc(m.text)}</div>` : ""}</div>`; }
+  let body = m.text ? md(m.text) : "";
+  if (m.image) {
+    const st = m.image.state;
+    body += `<div class="oco-tool"><div class="head">${icon("img")}<span>${w().image}</span><span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></div><p dir="ltr">${esc(m.image.prompt)}</p></div>`;
+    if (st === "done") body += `<div class="generated-image"><div class="frame"><img src="${m.image.src}" alt="${esc(m.image.prompt)}" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
+    else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
+    else body += `<div class="generated-image"><div class="frame"><span class="shimmer" style="font-size:12px">${m.image.waiting ? w().imageWait : w().generating}</span></div></div>`;
+  }
+  return `<div class="oco-message is-assistant oco-arrive"><div class="message-brand"><span class="brand-orbit small"></span><span dir="ltr">OcO</span></div><div class="oco-message-content" dir="auto">${body}</div>${m.text ? `<button class="copy-message" data-copy="${m.id}" aria-label="${w().copy}">${icon("copy")}</button>` : ""}</div>`;
+}
+
+function renderMessages(scroll = true) {
+  const c = current(); const box = $("#messages");
+  if (!c) { box.innerHTML = ""; return; }
+  box.innerHTML = c.messages.map(messageHTML).join("") + (busy && c.pending ? `<div class="typing-row"><span class="brand-orbit"></span><span class="shimmer">${w().thinking}</span><div class="typing-dots"><i></i><i></i><i></i></div></div>` : "");
+  if (scroll) { const t = $("#transcript"); t.scrollTop = t.scrollHeight; }
+}
+
+function showError(msg, retryFn) {
+  lastFailed = retryFn || null;
+  $("#errorBox").innerHTML = msg ? `<div class="chat-error" role="alert"><span>${msg}</span><span style="display:flex;gap:10px;align-items:center">${retryFn ? `<button class="retry" data-retry>${w().retry}</button>` : ""}<button data-dismiss aria-label="${w().close}">${icon("x")}</button></span></div>` : "";
+}
+
+function updateSend() {
+  const btn = $("#sendBtn");
+  btn.disabled = busy || attLoading || (!inputText().trim() && !pendingAtt.length);
+  btn.innerHTML = busy ? `<span class="spinner"></span>` : icon("up");
+  $("#input").setAttribute("aria-disabled", busy); $("#input").contentEditable = busy ? "false" : (supportsPlain ? "plaintext-only" : "true");
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---- Gemini (smart brain) when the owner saved a key on this device ----
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+const rawVideos = new Map(); // attachment id -> { mime, b64 } (kept in memory only, not saved)
+const SHARED_K = "d0tLUjdKMTBsUGc1MTk5MGQ2Z2wzUWVMZHdyb0tBYTdfcFliUFdJQmt6Nko2TlI4YkEuUUE=";
+const DAILY_SMART = 40; // smart replies per device per day with the shared key
+function ownKey() { return localStorage.getItem("oco.gkey") || ""; }
+function sharedKey() { try { return atob(SHARED_K).split("").reverse().join(""); } catch { return ""; } }
+function todayKey() { const d = new Date(); return "oco.used." + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function usedToday() { return +(localStorage.getItem(todayKey()) || 0); }
+function countUse() { localStorage.setItem(todayKey(), usedToday() + 1); }
+let geminiBlocked = false; // this host blocks calls to Google; stay on the free brain quietly
+function geminiKey() { if (geminiBlocked) return ""; return ownKey() || (usedToday() < DAILY_SMART ? sharedKey() : ""); }
+function dataUrlParts(u) { const m = /^data:([^;]+);base64,(.*)$/.exec(u || ""); return m ? { mime_type: m[1], data: m[2] } : null; }
+async function callGemini(key, model, system, contents) {
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 1 } });
+  const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  // Try a simple request first (key in the address, no preflight), then the header style.
+  const tries = [
+    () => fetch(`${base}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "text/plain" }, body }),
+    () => fetch(`${base}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body }),
+    () => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body })
+  ];
+  let lastErr;
+  for (const t of tries) {
+    let r;
+    try { r = await t(); } catch (e) { lastErr = new Error("network: " + (e && e.message || e)); lastErr.status = 0; continue; }
+    if (!r.ok) {
+      let msg = ""; try { const j = await r.json(); msg = j?.error?.message || ""; } catch {}
+      const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status;
+      if (r.status === 415 || (r.status === 400 && /content.?type|json|parse/i.test(msg))) { lastErr = e; continue; }
+      throw e;
+    }
+    const j = await r.json();
+    const txt = (j?.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+    if (!txt) { const e = new Error("empty " + (j?.promptFeedback?.blockReason || j?.candidates?.[0]?.finishReason || "")); e.status = 200; throw e; }
+    return txt;
+  }
+  throw lastErr;
+}
+async function askGemini(c, key) {
+  const recent = c.messages.slice(-20);
+  const withMedia = recent.filter(m => m.role === "user" && m.att && m.att.length).slice(-2);
+  const contents = [];
+  for (const m of recent) {
+    if (m.role === "assistant") { const t = m.image ? (m.text || "") + `\n[[IMAGE: ${m.image.prompt}]]` : m.text || ""; if (t) contents.push({ role: "model", parts: [{ text: t }] }); continue; }
+    const linkNote = m.links ? m.links.map(l => l.text ? `\n\n[Text of the page ${l.url}]:\n${l.text}` : `\n\n[The page ${l.url} could not be read]`).join("") : "";
+    const parts = [];
+    if (m.att && m.att.length) {
+      const fresh = withMedia.includes(m);
+      for (const a of m.att) {
+        if (a.kind === "video") {
+          const raw = fresh && rawVideos.get(a.id);
+          if (raw) { parts.push({ text: `[video, ${a.dur}s, watch and listen to it fully]` }); parts.push({ inline_data: { mime_type: raw.mime, data: raw.b64 } }); }
+          else { parts.push({ text: `[video, ${a.dur}s long, frames in order${a.transcript ? `; what is heard: "${a.transcript}"` : ""}]${fresh ? "" : " (sent earlier)"}` }); if (fresh) (a.frames || []).forEach(u => { const d = dataUrlParts(u); if (d) parts.push({ inline_data: d }); }); }
+        } else { const d = fresh && dataUrlParts(a.src); if (d) { parts.push({ text: "[photo]" }); parts.push({ inline_data: d }); } else parts.push({ text: "[photo sent earlier]" }); }
+      }
+    }
+    parts.push({ text: (m.text || (m.att ? "(no text, react to what I sent)" : "")) + linkNote || " " });
+    const last = contents[contents.length - 1];
+    if (last && last.role === "user") last.parts.push(...parts); else contents.push({ role: "user", parts });
+  }
+  if (contents.length && contents[0].role === "model") contents.shift();
+  let lastErr;
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { return await callGemini(key, model, persona, contents); }
+      catch (e) { lastErr = e; if (e.status === 403 || e.status === 401) throw e; if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(1500 * (attempt + 1)); }
+    }
+  }
+  throw lastErr;
+}
+
+async function askAI(c) {
+  const gk = geminiKey(); const shared = gk && !ownKey();
+  if (!gk && !ownKey() && usedToday() >= DAILY_SMART && !c.limitNoted) { c.limitNoted = true; showError(lang === "ar" ? "خلص حدك الذكي لليوم، أوكو يكمل معك بالعقل العادي ويرجع ذكي بكرة ✨" : "Today's smart replies are used up. OcO continues with its regular brain until tomorrow ✨"); }
+  if (gk) {
+    try { const t = await askGemini(c, gk); if (shared) countUse(); setBrainTag(); return t; }
+    catch (e) { if (e.status === 0) { geminiBlocked = true; setBrainTag(); } else if (e.status === 400 || e.status === 403) { showError(lang === "ar" ? "مفتاح Gemini ما اشتغل، رجعت للعقل المجاني. افتحي الإعدادات ⚙️ وتأكدي منه." : "Your Gemini key didn’t work, so I used the free brain. Check it in settings ⚙️."); } }
+  }
+  return await askFree(c);
+}
+
+async function askFree(c) {
+  const recent = c.messages.slice(-20);
+  const withMedia = recent.filter(m => m.role === "user" && m.att && m.att.length).slice(-2);
+  const msgs = [{ role: "system", content: persona }, ...recent.map(m => {
+    if (m.role === "assistant") return { role: "assistant", content: m.image ? (m.text || "") + `\n[[IMAGE: ${m.image.prompt}]]` : m.text || "" };
+    const linkNote = m.links ? m.links.map(l => l.text ? `\n\n[Text of the page ${l.url}]:\n${l.text}` : `\n\n[The page ${l.url} could not be read]`).join("") : "";
+    if (!m.att || !m.att.length) return { role: "user", content: (m.text || "") + linkNote };
+    const desc = m.att.map(a => a.kind === "video" ? `[video, ${a.dur}s long, ${(a.frames || []).length} frames in order${a.transcript ? `; what is heard in it: "${a.transcript}"` : a.audio === "none" ? "; it has no sound" : "; its sound could not be heard"}]` : "[photo]").join(" ");
+    if (!withMedia.includes(m)) return { role: "user", content: `${desc} (sent earlier) ${m.text || ""}${linkNote}` };
+    const parts = [{ type: "text", text: `${desc}\n${m.text || "(no text, react to what I sent)"}${linkNote}` }];
+    m.att.forEach(a => (a.kind === "video" ? a.frames : [a.src]).forEach(u => u && parts.push({ type: "image_url", image_url: { url: u } })));
+    return { role: "user", content: parts };
+  })];
+  const hasMedia = withMedia.length > 0;
+  let lastErr;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: hasMedia && attempt === 2 ? "openai-large" : "openai", messages: msgs, private: true }) });
+      if (!r.ok) throw new Error("status " + r.status);
+      const data = await r.json();
+      const txt = data?.choices?.[0]?.message?.content;
+      if (!txt) throw new Error("empty");
+      return txt;
+    } catch (e) { lastErr = e; await sleep(1500 * (attempt + 1)); }
+  }
+  throw lastErr;
+}
+
+async function drawImage(m) {
+  m.image.state = "working"; m.image.waiting = false; save(); renderMessages();
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(m.image.prompt)}?width=1024&height=1024&nologo=true&private=true&seed=${Math.floor(Math.random() * 1e6)}`;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) {
+        const blob = await r.blob();
+        m.image.src = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+        m.image.state = "done"; save(); renderMessages(); return;
+      }
+      if (r.status === 402 || r.status === 429 || r.status === 503) { m.image.waiting = true; renderMessages(false); await sleep(attempt === 0 ? 20000 : 25000); continue; }
+      throw new Error("status " + r.status);
+    } catch (e) { await sleep(4000); }
+  }
+  m.image.state = "error"; save(); renderMessages();
+}
+
+function extractImage(text) {
+  const m = text.match(/\[\[\s*IMAGE\s*:\s*([\s\S]+?)\]\]/i);
+  if (!m) return { text: text.trim(), prompt: null };
+  return { text: text.replace(m[0], "").trim(), prompt: m[1].trim() };
+}
+
+async function reply(c) {
+  busy = true; c.pending = true; updateSend(); renderMessages();
+  try {
+    const raw = await askAI(c);
+    const { text, prompt } = extractImage(raw);
+    const msg = { id: uid(), role: "assistant", text };
+    if (prompt) msg.image = { prompt, state: "working" };
+    c.messages.push(msg); c.updated = Date.now(); c.pending = false; save();
+    busy = false; updateSend(); renderMessages(); render();
+    if (prompt) await drawImage(msg);
+  } catch {
+    c.pending = false; busy = false; updateSend(); renderMessages();
+    showError(w().error, () => reply(c));
+  }
+  try { $("#input").focus(); } catch {}
+}
+
+async function send(text) {
+  text = text.trim(); if ((!text && !pendingAtt.length) || busy || attLoading) return;
+  const att = pendingAtt.splice(0); renderAttach();
+  showError("");
+  let c = current();
+  if (!c) { c = { id: uid(), title: (text || (att[0]?.kind === "video" ? "🎬" : "🖼️")).slice(0, 60), messages: [], updated: Date.now() }; convos.unshift(c); currentId = c.id; }
+  const um = { id: uid(), role: "user", text }; if (att.length) um.att = att;
+  c.messages.push(um);
+  const urls = [...new Set((text.match(/https?:\/\/[^\s<>"')\]]+/g) || []))].slice(0, 2);
+  convos = [c, ...convos.filter(x => x.id !== c.id)];
+  save(); setInput(""); render();
+  if (urls.length) { busy = true; c.pending = true; updateSend(); renderMessages(); um.links = await Promise.all(urls.map(readLink)); busy = false; save(); }
+  await reply(c);
+}
+
+function autosize() {}
+function inputText() { return $("#input").innerText.replace(/\u00a0/g, " "); }
+function setInput(v) { $("#input").textContent = v; }
+const supportsPlain = (() => { const d = document.createElement("div"); d.contentEditable = "plaintext-only"; return d.contentEditable === "plaintext-only"; })();
+if (!supportsPlain) $("#input").contentEditable = "true";
+$("#input").addEventListener("paste", e => { e.preventDefault(); const cd = e.clipboardData || window.clipboardData; const files = [...(cd.files || [])].filter(f => /^(image|video)\//.test(f.type)); if (files.length) { addFiles(files); return; } const t = cd.getData("text/plain"); document.execCommand("insertText", false, t); });
+
+// ---- Links: read a page's text through a free reader ----
+async function readLink(url) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 25000);
+      const r = await fetch("https://r.jina.ai/" + url, { signal: ctl.signal, headers: { "Accept": "text/plain" } }); clearTimeout(to);
+      if (r.ok) { const t = (await r.text()).trim(); if (t) return { url, text: t.slice(0, 7000) }; }
+    } catch {}
+    await sleep(1500);
+  }
+  return { url, text: null };
+}
+
+// ---- Audio: hear what is said in a video ----
+function wavBase64(buf) {
+  const d = buf.getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  const bytes = new Uint8Array(ab); let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function hearVideo(file) {
+  let decoded;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+    const raw = await file.arrayBuffer();
+    decoded = await new Promise((res, rej) => { const p = ac.decodeAudioData(raw, res, rej); if (p && p.then) p.then(res, rej); });
+    try { ac.close(); } catch {}
+  } catch { return { audio: "none" }; }
+  try {
+    const secs = Math.min(decoded.duration, 60), rate = 16000;
+    const off = new OfflineAudioContext(1, Math.ceil(secs * rate), rate);
+    const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start(0);
+    const out = await off.startRendering();
+    let peak = 0; const ch = out.getChannelData(0); for (let i = 0; i < ch.length; i += 50) peak = Math.max(peak, Math.abs(ch[i]));
+    if (peak < 0.01) return { audio: "none" };
+    const b64 = wavBase64(out);
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "openai-audio", private: true, messages: [{ role: "user", content: [{ type: "text", text: "Transcribe exactly what is said in this audio, in its original language. If there is music or other sounds, add one short note in brackets describing them. Reply with the transcript only." }, { type: "input_audio", input_audio: { data: b64, format: "wav" } }] }] }) });
+        if (r.ok) { const j = await r.json(); const t = j?.choices?.[0]?.message?.content; if (t && t.trim()) return { audio: "ok", transcript: t.trim().slice(0, 3000) + (decoded.duration > 60 ? " [only the first minute was heard]" : "") }; }
+      } catch {}
+      await sleep(2000);
+    }
+  } catch {}
+  return { audio: "failed" };
+}
+
+// ---- Attachments: photos and videos the user sends to OcO ----
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+function toJpeg(source, sw, sh, max, q) { const k = Math.min(1, max / Math.max(sw, sh)); const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k)); const x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(source, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", q); }
+async function readImage(file) {
+  const url = URL.createObjectURL(file);
+  try { const im = await loadImg(url); return { kind: "image", src: toJpeg(im, im.naturalWidth, im.naturalHeight, 1024, .8), preview: toJpeg(im, im.naturalWidth, im.naturalHeight, 240, .7) }; }
+  finally { URL.revokeObjectURL(url); }
+}
+async function readVideo(file) {
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = rej; setTimeout(rej, 20000); });
+    const d = isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
+    const n = d < 4 ? 3 : d < 20 ? 5 : 6; const frames = [];
+    for (let i = 0; i < n; i++) {
+      const t = Math.min(d - 0.05, d * (i + 0.5) / n);
+      await new Promise(res => { const done = () => { v.removeEventListener("seeked", done); res(); }; v.addEventListener("seeked", done); v.currentTime = Math.max(0, t); setTimeout(done, 4000); });
+      frames.push(toJpeg(v, v.videoWidth || 640, v.videoHeight || 360, 640, .72));
+    }
+    return { kind: "video", dur: Math.round(d), frames, preview: toJpeg(v, v.videoWidth || 640, v.videoHeight || 360, 240, .7) };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFiles(files) {
+  for (const f of files) {
+    if (pendingAtt.length + attLoading >= 4) break;
+    attLoading++; renderAttach(); updateSend();
+    try { const isV = /^video\//.test(f.type); const a = isV ? await readVideo(f) : await readImage(f); a.id = uid();
+      if (isV) {
+        if (geminiKey() && f.size <= 14 * 1024 * 1024) { const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(f); }); rawVideos.set(a.id, { mime: f.type || "video/mp4", b64 }); a.audio = "gemini"; }
+        else Object.assign(a, await hearVideo(f));
+      }
+      pendingAtt.push(a); }
+    catch { showError(lang === "ar" ? "ما قدرت أقرأ هذا الملف، جرّبي صورة أو فيديو ثاني." : "Couldn’t read that file. Try another photo or video."); }
+    attLoading--; renderAttach(); updateSend();
+  }
+}
+function renderAttach() {
+  const box = $("#attachStrip"); box.hidden = !pendingAtt.length && !attLoading;
+  box.innerHTML = pendingAtt.map(a => `<div class="attach-chip"><img src="${a.preview}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur}s</span>` : ""}<button class="x" data-unatt="${a.id}" aria-label="${w().close}">${icon("x")}</button></div>`).join("") + (attLoading ? `<div class="attach-chip loading"><span class="spinner"></span></div>` : "");
+}
+$("#attachBtn").addEventListener("click", () => {
+  if (busy) return;
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*,video/*"; inp.multiple = true; inp.style.display = "none";
+  inp.addEventListener("change", () => { addFiles([...inp.files]); inp.remove(); });
+  document.body.append(inp); inp.click();
+});
+const comp = $("#composer");
+comp.addEventListener("dragover", e => { e.preventDefault(); comp.classList.add("drag"); });
+comp.addEventListener("dragleave", () => comp.classList.remove("drag"));
+comp.addEventListener("drop", e => { e.preventDefault(); comp.classList.remove("drag"); const files = [...(e.dataTransfer?.files || [])].filter(f => /^(image|video)\//.test(f.type)); if (files.length) addFiles(files); });
+function openDrawer(o) { $("#drawer").classList.toggle("open", o); $("#scrim").classList.toggle("open", o); }
+
+$("#sendBtn").addEventListener("click", () => send(inputText()));
+$("#input").addEventListener("input", () => { if (!inputText().trim() && $("#input").innerHTML !== "") { if (!$("#input").textContent.trim()) $("#input").innerHTML = ""; } updateSend(); });
+$("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(hover: hover)").matches) { e.preventDefault(); send(inputText()); } });
+$("#menuBtn").addEventListener("click", () => openDrawer(true));
+$("#scrim").addEventListener("click", () => openDrawer(false));
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem("oco.lang", lang); render(); }));
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-unatt],[data-new],[data-open],[data-del],[data-idea],[data-copy],[data-dl],[data-retry],[data-dismiss],[data-close],[data-reimg]");
+  if (!t) return;
+  if (t.dataset.unatt) { pendingAtt = pendingAtt.filter(a => a.id !== t.dataset.unatt); renderAttach(); updateSend(); return; }
+  if (t.dataset.new !== undefined) { e.preventDefault(); if (busy) return; currentId = null; openDrawer(false); showError(""); render(); placeCaretEnd(); }
+  else if (t.dataset.open) { if (busy) return; currentId = t.dataset.open; openDrawer(false); showError(""); render(); }
+  else if (t.dataset.del) { if (busy || !confirm(w().delConfirm)) return; convos = convos.filter(c => c.id !== t.dataset.del); if (currentId === t.dataset.del) currentId = null; save(); render(); }
+  else if (t.dataset.idea) { setInput(t.dataset.idea); updateSend(); placeCaretEnd(); }
+  else if (t.dataset.copy) { const m = current()?.messages.find(x => x.id === t.dataset.copy); try { await navigator.clipboard.writeText(m.text); t.innerHTML = icon("check"); t.setAttribute("aria-label", w().copied); setTimeout(() => { t.innerHTML = icon("copy"); }, 2000); } catch {} }
+  else if (t.dataset.dl) { const m = current()?.messages.find(x => x.id === t.dataset.dl); if (m?.image?.src) { const a = document.createElement("a"); a.href = m.image.src; a.download = "OcO-creation.png"; document.body.append(a); a.click(); a.remove(); } }
+  else if (t.dataset.reimg) { const m = current()?.messages.find(x => x.id === t.dataset.reimg); if (m) drawImage(m); }
+  else if (t.dataset.retry !== undefined) { const f = lastFailed; showError(""); if (f) f(); }
+  else if (t.dataset.dismiss !== undefined) showError("");
+  else if (t.dataset.close !== undefined) openDrawer(false);
+});
+
+function setBrainTag() { const t = $("#brainTag"); if (t) t.textContent = geminiKey() ? "· Gemini" : ""; }
+function openKey(o) { $("#keyModal").hidden = !o; if (o) { $("#keyField").textContent = ownKey(); $("#keyStatus").textContent = ownKey() ? "المفتاح محفوظ على هذا الجهاز ✓" : ""; $("#keyStatus").className = "key-status ok"; } }
+$("#gearBtn").addEventListener("click", () => openKey(true));
+$("#keyClose").addEventListener("click", () => openKey(false));
+$("#keyModal").addEventListener("click", e => { if (e.target.id === "keyModal") openKey(false); });
+$("#keyField").addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t.trim()); });
+$("#keyRemove").addEventListener("click", () => { localStorage.removeItem("oco.gkey"); $("#keyField").textContent = ""; $("#keyStatus").textContent = "انحذف مفتاحك، أوكو رجع للحد اليومي المشترك."; $("#keyStatus").className = "key-status ok"; setBrainTag(); });
+$("#keySave").addEventListener("click", async () => {
+  const k = $("#keyField").innerText.replace(/\s+/g, ""); const st = $("#keyStatus");
+  if (!k) { st.textContent = "الصقي المفتاح أول."; st.className = "key-status err"; return; }
+  st.textContent = "أجرّب المفتاح…"; st.className = "key-status";
+  let ok = false, why = "", detail = "";
+  for (const model of GEMINI_MODELS) { try { await callGemini(k, model, "Reply with one word.", [{ role: "user", parts: [{ text: "Say ok" }] }]); ok = true; break; } catch (e) { why = e.status; detail = model + " → " + (e.message || e); if (e.status === 403) break; } }
+  if (ok) { localStorage.setItem("oco.gkey", k); st.textContent = "اشتغل! أوكو الحين يفكر بعقل Gemini 🔥"; st.className = "key-status ok"; setBrainTag(); }
+  else if (why === 429) { localStorage.setItem("oco.gkey", k); st.textContent = "المفتاح محفوظ، بس قوقل تقول الحد خلص مؤقتًا. جربي بعد شوي."; st.className = "key-status err"; setBrainTag(); }
+  else { st.textContent = "المفتاح ما اشتغل. صوّري لي هذي الرسالة: " + detail; st.className = "key-status err"; }
+});
+setBrainTag();
+
+function placeCaretEnd() { const el = $("#input"); el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+// Resume any image that was still drawing when the page closed
+convos.forEach(c => c.messages.forEach(m => { if (m.image && m.image.state === "working") m.image.state = "error"; }));
+render();
+</script>
+</body>
+</html>
