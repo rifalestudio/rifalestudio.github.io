@@ -951,6 +951,17 @@ function updateSend() {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Watchdog: aborts a request that goes silent for too long, without being mistaken for the user pressing stop
+function watchdog(userSignal, ms) {
+  const ctl = new AbortController(); const wd = { signal: ctl.signal, timedOut: false, t: 0 };
+  const fire = () => { wd.timedOut = true; ctl.abort(); };
+  wd.kick = () => { clearTimeout(wd.t); wd.t = setTimeout(fire, ms); };
+  wd.done = () => clearTimeout(wd.t);
+  if (userSignal) { if (userSignal.aborted) ctl.abort(); else userSignal.addEventListener("abort", () => ctl.abort(), { once: true }); }
+  wd.kick(); return wd;
+}
+function timeoutErr(where) { const e = new Error("timeout " + where); e.status = 408; e.timeout = true; return e; }
+let lastDiag = "";
 
 // ---- Gemini (smart brain) when the owner saved a key on this device ----
 const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
@@ -967,7 +978,7 @@ let geminiBlocked = false; // this host blocks calls to Google; stay on the free
 function geminiKey() { if (geminiBlocked) return ""; return ownKey() || (usedToday() < DAILY_SMART ? sharedKey() : ""); }
 function dataUrlParts(u) { const m = /^data:([^;]+);base64,(.*)$/.exec(u || ""); return m ? { mime_type: m[1], data: m[2] } : null; }
 // Read a server-sent-events response, calling onDelta with the full text so far
-async function readSSE(r, pick, onDelta) {
+async function readSSE(r, pick, onDelta, wd) {
   if (!r.body || !r.body.getReader || typeof TextDecoder === "undefined") { const e = new Error("no stream"); e.streamBroken = true; throw e; }
   const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", full = "", end = false;
   const eat = line => {
@@ -978,7 +989,7 @@ async function readSSE(r, pick, onDelta) {
   };
   try {
     while (!end) {
-      const { value, done } = await rd.read(); if (done) break;
+      const { value, done } = await rd.read(); if (done) break; if (wd) wd.kick();
       buf += dec.decode(value, { stream: true });
       let i; while (!end && (i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); eat(line); }
     }
@@ -990,11 +1001,14 @@ async function readSSE(r, pick, onDelta) {
 const geminiPick = j => (j?.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
 async function streamGemini(key, model, body, opts) {
   const url = gUrl(model, "streamGenerateContent", key, "alt=sse");
-  let r;
-  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, signal: opts.signal }); }
-  catch (e) { if (isAbort(e)) throw e; const x = new Error("network: " + (e && e.message || e)); x.status = 0; throw x; }
-  if (!r.ok) { let msg = ""; try { const j = await r.json(); msg = (Array.isArray(j) ? j[0] : j)?.error?.message || ""; } catch {} const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status; throw e; }
-  const txt = await readSSE(r, geminiPick, opts.onDelta);
+  let r; const wd = watchdog(opts.signal, 25000);
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, signal: wd.signal }); }
+  catch (e) { wd.done(); if (wd.timedOut) throw timeoutErr("gemini"); if (isAbort(e)) throw e; const x = new Error("network: " + (e && e.message || e)); x.status = 0; throw x; }
+  if (!r.ok) { wd.done(); let msg = ""; try { const j = await r.json(); msg = (Array.isArray(j) ? j[0] : j)?.error?.message || ""; } catch {} const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status; throw e; }
+  let txt;
+  try { txt = await readSSE(r, geminiPick, opts.onDelta, wd); }
+  catch (e) { wd.done(); if (wd.timedOut) { if (e.partial) return e.partial; throw timeoutErr("gemini-stream"); } throw e; }
+  wd.done();
   if (!txt) { const e = new Error("empty stream"); e.status = 200; throw e; }
   return txt;
 }
@@ -1002,7 +1016,7 @@ async function callGemini(key, model, system, contents, plain, opts) {
   const gen = { temperature: 1, maxOutputTokens: 2048 };
   if (!plain) gen.thinkingConfig = { thinkingBudget: 0 };
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
-  const signal = opts && opts.signal;
+  let signal = opts && opts.signal;
   if (opts && opts.onDelta) {
     // Stream first so the reply appears word by word; fall back to a normal request if streaming fails.
     try { return await streamGemini(key, model, body, opts); }
@@ -1024,8 +1038,9 @@ async function callGemini(key, model, system, contents, plain, opts) {
   ];
   let lastErr;
   for (const t of tries) {
-    let r;
-    try { r = await t(); } catch (e) { if (isAbort(e)) throw e; lastErr = new Error("network: " + (e && e.message || e)); lastErr.status = 0; continue; }
+    let r; const wd = watchdog(signal, 25000); const sig0 = signal; signal = wd.signal;
+    try { r = await t(); } catch (e) { wd.done(); signal = sig0; if (wd.timedOut) throw timeoutErr("gemini"); if (isAbort(e)) throw e; lastErr = new Error("network: " + (e && e.message || e)); lastErr.status = 0; continue; }
+    wd.done(); signal = sig0;
     if (!r.ok) {
       let msg = ""; try { const j = await r.json(); msg = j?.error?.message || ""; } catch {}
       const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status;
@@ -1067,7 +1082,7 @@ async function askGemini(c, key, opts = {}) {
   for (const model of GEMINI_MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try { return await callGemini(key, model, systemPrompt(), contents, false, opts); }
-      catch (e) { if (isAbort(e)) throw e; lastErr = e; if (e.status === 403 || e.status === 401) throw e; if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(700); if (opts.signal && opts.signal.aborted) throw abortErr(); }
+      catch (e) { if (isAbort(e)) throw e; lastErr = e; if (e.status === 403 || e.status === 401 || e.timeout) throw e; if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(700); if (opts.signal && opts.signal.aborted) throw abortErr(); }
     }
   }
   throw lastErr;
@@ -1075,11 +1090,12 @@ async function askGemini(c, key, opts = {}) {
 
 function abortErr() { const e = new Error("aborted"); e.name = "AbortError"; e.aborted = true; return e; }
 async function askAI(c, opts = {}) {
+  lastDiag = "";
   const gk = geminiKey(); const shared = gk && !ownKey();
   if (!gk && !ownKey() && usedToday() >= DAILY_SMART && !c.limitNoted) { c.limitNoted = true; showError(lang === "ar" ? "انتهى حدّ الردود الذكية لهذا اليوم. سيواصل أوكو بالنموذج الأساسي حتى الغد." : "Today's smart replies are used up. OcO continues with its regular brain until tomorrow."); }
   if (gk) {
     try { const t = await askGemini(c, gk, opts); if (shared) countUse(); setBrainTag(); return t; }
-    catch (e) { if (isAbort(e)) throw e; console.warn("OcO: Gemini failed", e); if (e.status === 0) { geminiBlocked = true; setBrainTag(); } else if (e.status === 400 || e.status === 403) { showError(lang === "ar" ? "تعذّر استخدام مفتاح Gemini، فاستُخدم النموذج المجاني. افتح الإعدادات وتحقّق من المفتاح." : "Your Gemini key didn’t work, so the free model was used. Check it in settings."); } }
+    catch (e) { if (isAbort(e)) throw e; lastDiag = "G" + (e.status ?? "?"); console.warn("OcO: Gemini failed", e); if (e.status === 0) { geminiBlocked = true; setBrainTag(); } else if (e.status === 400 || e.status === 403) { showError(lang === "ar" ? "تعذّر استخدام مفتاح Gemini، فاستُخدم النموذج المجاني. افتح الإعدادات وتحقّق من المفتاح." : "Your Gemini key didn’t work, so the free model was used. Check it in settings."); } }
   }
   if (opts.signal && opts.signal.aborted) throw abortErr();
   return await askFree(c, opts);
@@ -1105,16 +1121,18 @@ async function askFree(c, opts = {}) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const streaming = canStream;
-      const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: hasMedia && attempt === 2 ? "openai-large" : "openai", messages: msgs, private: true, ...(streaming ? { stream: true } : {}) }), signal });
+      const wd = watchdog(signal, 30000); let r;
+      try { r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: hasMedia && attempt === 2 ? "openai-large" : "openai", messages: msgs, private: true, ...(streaming ? { stream: true } : {}) }), signal: wd.signal }); } catch (e) { wd.done(); if (wd.timedOut) { lastErr = timeoutErr("free"); break; } throw e; }
       if (!r.ok) throw new Error("status " + r.status);
       let txt;
       if (streaming && /event-stream/i.test(r.headers.get("content-type") || "")) {
-        try { txt = await readSSE(r, j => j?.choices?.[0]?.delta?.content || "", opts.onDelta); }
-        catch (e) { if (isAbort(e)) throw e; canStream = false; throw e; }
+        try { txt = await readSSE(r, j => j?.choices?.[0]?.delta?.content || "", opts.onDelta, wd); }
+        catch (e) { wd.done(); if (wd.timedOut) { if (e.partial) return e.partial; lastErr = timeoutErr("free-stream"); break; } if (isAbort(e)) throw e; canStream = false; throw e; }
       } else {
-        const raw = await r.text(); let data = null; try { data = JSON.parse(raw); } catch {}
+        let raw; try { raw = await r.text(); } catch (e) { wd.done(); if (wd.timedOut) { lastErr = timeoutErr("free"); break; } throw e; } let data = null; try { data = JSON.parse(raw); } catch {}
         txt = data?.choices?.[0]?.message?.content;
       }
+      wd.done();
       if (!txt) { canStream = false; throw new Error("empty"); }
       return txt;
     } catch (e) { if (isAbort(e)) throw e; lastErr = new Error("free: " + ((e && e.message) || e)); await sleep(800); if (signal && signal.aborted) throw abortErr(); }
@@ -1122,8 +1140,9 @@ async function askFree(c, opts = {}) {
   try {
     const last = [...recent].reverse().find(m => m.role === "user");
     const q = `${persona.slice(0, 700)}\n\nUser: ${(last && last.text) || "مرحبا"}\nOcO:`;
-    const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q.slice(-1500)), { signal });
-    if (r.ok) { const t = (await r.text()).trim(); if (t) return t; }
+    const wd = watchdog(signal, 25000);
+    try { const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q.slice(-1500)), { signal: wd.signal });
+      if (r.ok) { const t = (await r.text()).trim(); wd.done(); if (t) return t; } } catch (e) { wd.done(); if (!wd.timedOut) throw e; lastErr = timeoutErr("free-get"); }
   } catch (e) { if (isAbort(e)) throw e; lastErr = new Error((lastErr ? lastErr.message + " | " : "") + "get: " + ((e && e.message) || e)); }
   throw lastErr;
 }
@@ -1321,7 +1340,7 @@ async function reply(c) {
   } else {
     c.pending = false; busy = false; updateSend(); renderMessages();
     console.warn("OcO: reply failed", err);
-    showError(navigator.onLine === false ? w().offline : w().unreachable, () => reply(c));
+    showError((navigator.onLine === false ? w().offline : w().unreachable) + (lastDiag || err ? ` <small style="opacity:.6" dir="ltr">(${esc([lastDiag, err && (err.status ?? err.message)].filter(Boolean).join(" · "))})</small>` : ""), () => reply(c));
   }
   try { $("#input").focus(); } catch {}
 }
