@@ -671,7 +671,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
       <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
     </div>
   </details>
-  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.0</p>
+  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.1</p>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
@@ -1156,12 +1156,54 @@ function quickReply(c) {
   if (gm && q.length > gm[0].length) { greet = /سلام/.test(gm[0]) ? "وعليكم السلام ورحمة الله! " : (/[a-z]/.test(gm[0]) ? "Hey! " : "هلا والله! "); q = q.slice(gm[0].length).trim().replace(/^(يا )?(اوكو|oco) /, ""); }
   const pickOne = e => { const arr = (/[\u0600-\u06FF]/.test(last.text) ? e.ar : (/[a-z]/i.test(last.text) ? e.en : e[lang === "ar" ? "ar" : "en"])) || e.ar; return arr[Math.floor(Math.random() * arr.length)]; };
   for (const e of QUICK_SAFE) if (e.re.test(q)) return pickOne(e);
+  // Several common questions in one message ("سلام! مين سواك؟ كيفك؟ كم عمرك؟"): answer every one of them
+  const multi = multiQuick(qNorm(last.text), /[\u0600-\u06FF]/.test(last.text) ? "ar" : (/[a-z]/i.test(last.text) ? "en" : lang));
+  if (multi) return multi;
   if (q.split(" ").length > 9) return null;
   for (const e of QUICK) if (e.re.test(q)) return greet + pickOne(e);
   // short messages that clearly ask one of the key questions, even with extra words
   const CONTAINS = [["creator", /(مين|من|منو) (اللي |الي )?(سواك|صنعك|طورك|برمجك|صممك|مطورك|صانعك|سوى اوكو|صنع اوكو)|who (made|created|built|developed) you/], ["name", /(ايش|وش|شو|ما) اسمك|what s your name|whats your name/], ["model", /انت (شات ?جي ?بي ?تي|جيميناي|جيمناي|كلود|chat ?gpt|gemini|claude)/], ["video", /(تقدر|تعرف|ممكن) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تولد) ?(لي)? ?(فيديو|فيديوهات)/], ["images", /(تقدر|تعرف|ممكن) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد) ?(لي)? ?(صور|صوره)/], ["voice", /(اكلمك|نتكلم) (فويس|صوت|بالصوت)/], ["can", /(وش|ايش) (تقدر|تعرف) (تسوي|تساعد)|what can you do/]];
   if (q.split(" ").length <= 9) for (const [k, re] of CONTAINS) if (re.test(q)) return greet + pickOne(QUICK.find(e => e.k === k));
   return null;
+}
+const MQ = [
+  ["salam", /(^| )(و ?)?(ال)?سلام( عليكم)?( ورحمه الله)?( وبركاته)?( |$)/],
+  ["greet", /^(اهلا وسهلا|اهلا|اهلين|هلا والله|هلا|هلو|مرحبا|مرحبتين|هاي|hi there|hey there|hello|hi|hey)( |$)/],
+  ["how", /(كيفك|كيف حالك|كيف الحال|شلونك|وش اخبارك|ايش اخبارك|عساك طيب|عساك بخير|كيف امورك|كيف يومك|how are you|how r u|hows it going)/],
+  ["creator", /((مين|من|منو) (اللي |الي )?(سواك|صنعك|طورك|برمجك|صممك|مطورك|صانعك|بناك|سوي ?ك))|who (made|created|built|developed|designed) you|who is your (creator|developer|maker)/],
+  ["name", /((ايش|وش|شو|ما) (هو )?اسمك)|(مين|من) (انت|انتي)( |$)|what s your name|whats your name|what is your name|who are you/],
+  ["age", /(كم عمرك|عمرك كم|متي انصنعت|متي انولدت|how old are you)/],
+  ["model", /(انت|هل انت) (شات ?جي ?بي ?تي|جيميناي|جيمناي|كلود|chat ?gpt|gemini|claude)|are you (chat ?gpt|gemini|claude)/],
+  ["human", /(هل )?(انت|انتي) (انسان|بشر|روبوت|حقيقي|بوت)( |$)|are you (human|real|a robot|a bot)/],
+  ["can", /((وش|ايش) (تقدر|تعرف) (تسوي|تساعد))|what can you do/],
+  ["images", /(تقدر|تعرف|ممكن) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد) ?(لي)? ?(صور|صوره)|can you (draw|make images|create images)/],
+  ["video", /(تقدر|تعرف|ممكن) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تولد) ?(لي)? ?(فيديو|فيديوهات)|can you (make|create) (videos|a video)/],
+  ["voice", /(اكلمك|نتكلم|تتكلم|ترد) (فويس|صوت|بالصوت)/],
+  ["lang", /(تتكلم|تعرف|تفهم) (انجليزي|انقليزي|english)|do you speak english/],
+  ["thanks", /(شكرا|مشكور|يعطيك العافيه|تسلم|thanks|thank you)/],
+  ["bye", /(مع السلامه|باي|في امان الله|تصبح علي خير|bye|goodbye|good night)/]
+];
+const MQ_SHORT = {
+  ar: { salam: "وعليكم السلام ورحمة الله وبركاته 🌿", greet: "هلا والله ومرحبا! 👋", how: "أنا بخير والحمد لله، شكرًا إنك سألت.", creator: "صنعتني ريفال، مطوّرة ومصممة سعودية 🇸🇦، وهي اللي صممت شخصيتي وشكلي وطريقة كلامي.", name: "أنا أوكو (OcO)، مساعد ذكاء اصطناعي.", age: "وعن عمري، ما عندي عمر مثل البشر 😄 بس أنا جديد، وكل يوم ريفال تطوّرني أكثر.", model: "وأنا مو شات جي بي تي ولا غيره، أنا أوكو، وشخصيتي واسمي وشكلي كلها من تصميم ريفال.", human: "وأنا ذكاء اصطناعي، مو إنسان 🙂", can: "أقدر أسولف معك، وأساعدك في الأفكار والكتابة والتصميم، وأرسم لك صور، وتكلمني صوت بعد.", images: "وإيه، أقدر أرسم لك أي صورة تتخيلها 🎨 بس اوصفها لي.", video: "وللحين ما أقدر أصنع فيديو، بس أقدر أحلل أي فيديو ترسله لي وأكتب لك فكرة وسيناريو له 🎬", voice: "وتقدر تكلمني صوت من الزر البرتقالي اللي جنب خانة الكتابة 🎙️", lang: "وأتكلم عربي وإنجليزي وغيرها 🌍", thanks: "والعفو، هذا واجبي 💛", bye: "وفي أمان الله، ارجع لي متى ما بغيت 👋" },
+  en: { salam: "Wa alaikum assalam! 🌿", greet: "Hey! 👋", how: "I'm doing great, thanks for asking.", creator: "I was created by Rifale, a Saudi developer and designer 🇸🇦 She designed my personality, my look and the way I talk.", name: "I'm OcO, an AI assistant.", age: "As for my age, I don't have one like people do 😄 I'm new, and Rifale keeps making me better.", model: "I'm not ChatGPT or any other assistant, I'm OcO, designed by Rifale.", human: "I'm an AI, not a human 🙂", can: "I can chat, help with ideas, writing and design, create images, and talk by voice.", images: "Yes, I can create any image you imagine 🎨 Just describe it.", video: "I can't make videos yet, but I can analyze videos you send and write video ideas 🎬", voice: "You can talk to me by voice with the orange button next to the message box 🎙️", lang: "I speak English, Arabic and more 🌍", thanks: "You're welcome 💛", bye: "Take care, come back anytime 👋" }
+};
+function multiQuick(q, lg) {
+  if (!q || q.split(" ").length > 22) return null;
+  const found = []; let rest = " " + q + " ";
+  for (const [k, re] of MQ) { const m = q.match(re); if (m) { found.push([m.index, k]); rest = rest.replace(m[0].trim(), " "); } }
+  if (found.length < 2) return null;
+  // only when the message is just these common questions (leftover words are fillers)
+  const left = rest.replace(/(^| )(و|يا|اوكو|oco|طيب|و ?بعدين|ثم|and|so|also|then|بس|عاد|انت|انتي|you)(?= |$)/g, " ").trim();
+  if (left && left.split(" ").length > 2) return null;
+  found.sort((a, b) => a[0] - b[0]);
+  const keys = found.map(f => f[1]).filter((k, i, a) => a.indexOf(k) === i);
+  if (keys.includes("salam")) { const i = keys.indexOf("greet"); if (i > -1) keys.splice(i, 1); }
+  keys.sort((a, b) => (["salam", "greet"].includes(b) ? 1 : 0) - (["salam", "greet"].includes(a) ? 1 : 0));
+  const S = MQ_SHORT[lg === "en" ? "en" : "ar"];
+  let out = keys.map(k => S[k]).join(" ");
+  if (!/[؟?]\s*\S*$/.test(out) && !keys.includes("bye")) out += lg === "en" ? " What would you like to do today?" : " وأنت كيفك؟ وش تحب نسوي اليوم؟";
+  if (keys.includes("how") && lg !== "en") out = out.replace(" وأنت كيفك؟ وش تحب نسوي اليوم؟", " وأنت كيفك؟ عساك طيب. وش تحب نسوي اليوم؟");
+  return out;
 }
 async function typeOut(text, opts) {
   if (!opts.onDelta) return;
