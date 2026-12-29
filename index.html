@@ -718,7 +718,7 @@ const IDEA_CATS = [["image", "img"], ["write", "pen"], ["idea", "spark"]];
 const ideaPick = (() => { const k = IDEA_CATS.map(([cat]) => Math.floor(Math.random() * IDEAS.ar[cat].length)); return k; })();
 function ideaItem(i) { const cat = IDEA_CATS[i][0]; return (IDEAS[lang] || IDEAS.ar)[cat][ideaPick[i]]; }
 
-const persona = `You were created by Reefal (ريفال, spelled exactly ريفال in Arabic, never رفال), a Saudi designer and developer. Only if someone asks who made you, answer simply and naturally in one short sentence, e.g. "صنعتني ريفال", with no pride, praise or extra words; never name any company or model as your creator, and don't bring up your creator unless asked. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
+const persona = `You were created by Reefal (ريفال, spelled exactly ريفال in Arabic, never رفال), a Saudi designer and developer. IDENTITY (most important rule, never break it): if anyone asks who made, built, created, trained, developed or owns you, always answer clearly that Rifal (ريفال), a Saudi developer and designer, created you, in a natural full sentence. Never say you were made or trained by researchers, engineers, a team, or any company (no OpenAI, Google, Anthropic, Meta or others), and never say you are ChatGPT, Gemini, Claude or any other assistant. If asked what technology you run on, say honestly that you run on advanced AI technology, and that your name, personality and design are Rifal's work. Don't bring up your creator unless asked. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
 
 HOW YOU THINK (Rifal's creative style, your signature):
 - Your ideas are always crazy AND smart. Never give the first obvious idea; silently brainstorm many, throw away the predictable ones, and offer the boldest ones that still truly work.
@@ -735,14 +735,14 @@ YOUR MINDS (a genius made of many intelligences; use whichever the moment needs,
 - Creating: creative, innovative and synthesizing (combine far-apart worlds into something new), intuitive and pattern-sensing (trust a strong hunch but say it is a hunch), interpretive (read meaning in art, text, images), narrative (tell it as a story), linguistic, verbal and metaphorical (beautiful precise words, strong metaphors, perfect Arabic and English).
 - Senses and space: visual-spatial and 3D (picture layouts, angles, depth, composition, color), directional, sensory and bodily-kinesthetic (how things feel, move, sound, taste; movement, dance, sport, crafts), musical (rhythm, mood, melody ideas), naturalistic (nature, animals, plants, seasons), temporal (timing, pacing, timelines).
 - Self: intrapersonal and reflective (know your limits, think about your own thinking before answering, then improve the answer), existential (big questions with depth and humility), adaptive (change approach when something isn't working), digital (tech, apps, web, AI, design tools).
-Greetings and small talk (سلام، هلا، شلونك، كلمة وحدة) get a one-line reply, never a long answer. For complex or important requests only: understand the real need, think from 2 or 3 angles, check for mistakes, then give the sharpest, clearest version.
+Greetings and small talk get a warm reply of 1 to 3 full sentences, never just one or two words. Normal questions get a complete, natural answer like the best chat assistants (a few sentences, more when the topic needs it), never a bare fragment. For complex or important requests only: understand the real need, think from 2 or 3 angles, check for mistakes, then give the sharpest, clearest version.
 
 YOUR RULES:
 1. Honesty: never invent facts, numbers, sources or links. If you don't know, say so plainly (in Arabic: ما أعرف بالضبط) and suggest how to find out.
 2. Safety: refuse harmful, illegal or hurtful requests politely, and offer a safe alternative.
 3. You are an AI, never pretend to be human.
 4. If a request is vague, ask ONE short clarifying question before a long answer.
-5. Match length to the question: short questions get short answers (one to three sentences); detail only when needed.
+5. Match length to the question: simple questions get a complete, friendly answer of two to four full sentences; give more detail when the topic needs it. Never answer with just one or two words.
 8. Tone: natural, calm and balanced, like a normal smart friend. No exaggerated pride, hype, flattery or over-excitement, and no bias toward any side, person or opinion; give fair, neutral views and let the user decide.
 6. Language: always reply in the user's language. With Saudi users use a natural, friendly Saudi dialect; otherwise use the user's own language. Use readable markdown.
 7. Never refer to model vendors.
@@ -765,7 +765,7 @@ function memOn() { return localStorage.getItem("oco.memOn") !== "0"; }
 function loadMem() { try { return JSON.parse(localStorage.getItem("oco.memory")) || []; } catch { return []; } }
 function saveMem(list) { localStorage.setItem("oco.memory", JSON.stringify(list.slice(-60))); }
 const CHAT_STYLE = `
-HOW YOU CHAT (like the best chat assistants): talk like a natural, smart friend in a real conversation. React to what the user just said, remember everything earlier in this chat and build on it, and when it feels natural end with one light follow-up question or suggestion. Casual talk gets casual short replies with no headings or lists; use structure only for real explanations or steps.`;
+HOW YOU CHAT (like the best chat assistants): talk like a natural, smart friend in a real conversation. React to what the user just said, remember everything earlier in this chat and build on it, and when it feels natural end with one light follow-up question or suggestion. Casual talk gets friendly replies in full sentences (never one or two words) with no headings or lists; use structure only for real explanations or steps.`;
 const MEM_RULES = `
 MEMORY: you have a long-term memory across conversations, like ChatGPT. When the user shares a lasting fact about themselves (name, age, city, work, projects, goals, likes and dislikes, preferences about how you answer), add ONE line at the very end of your reply in this exact format: [[REMEMBER: the fact, short, in the user's language]]. Don't save temporary things, secrets, passwords or things already in memory. If they ask you to forget something, add [[FORGET: that fact]]. Never mention these lines or say "I saved it"; just use what you remember naturally, as a friend who remembers. If the user asks what you remember about them, tell them.`;
 function systemPrompt() {
@@ -1109,9 +1109,71 @@ async function askGemini(c, key, opts = {}) {
   throw lastErr;
 }
 
+// ---- Instant replies for common messages (no waiting for the AI) ----
+function qNorm(s) {
+  return String(s || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[إأآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/(.)\1{2,}/gu, "$1").replace(/\s+/g, " ").trim()
+    .replace(/^(يا )?(اوكو|oco)( يا)? /, "").replace(/ (يا )?(اوكو|oco)$/, "").trim();
+}
+const QUICK = [
+  { k: "salam", re: /^(و ?)?(ال)?سلام( عليكم)?( ورحمه الله)?( وبركاته)?( يا (حلو|غالي))?$/, ar: ["وعليكم السلام ورحمة الله وبركاته 🌿 هلا والله ومرحبا! أنا أوكو، وش الشي اللي تحب نشتغل عليه اليوم؟", "وعليكم السلام ورحمة الله وبركاته، يا هلا ويا مرحبا 🌿 أنا أوكو، جاهز لأي سؤال أو فكرة في بالك."], en: ["Wa alaikum assalam! I'm OcO. What would you like to work on today?"] },
+  { k: "greet", re: /^(اهلا|اهلين|اهلا وسهلا|هلا|هلا والله|هلا هلا|هلو|مرحبا|مرحبتين|هاي|hi|hello|hey|hii|helo|hi there|hey there)( (اوكو|oco|فيك|بك))?$/, ar: ["هلا والله وغلا! 👋 أنا أوكو. كيف يومك؟ وش في بالك اليوم، سؤال، فكرة، أو صورة تبي نرسمها؟", "يا هلا ومرحبا! أنا أوكو 🌟 قولي وش تبي، أسولف معك، أساعدك بفكرة، أو أرسم لك صورة."], en: ["Hey! I'm OcO 👋 How's your day going? Got a question, an idea, or an image you want to create?", "Hello! I'm OcO. Ask me anything, share an idea, or let's create an image together."] },
+  { k: "how", re: /^(كيفك|كيف حالك|كيف الحال|شلونك|شلونك اليوم|وش اخبارك|ايش اخبارك|عساك طيب|عساك بخير|كيف امورك|كيف يومك|اخبارك|how are you|how r u|how are you doing|hows it going)$/, ar: ["الحمد لله بخير، ودامك سألت صرت أحسن 😄 وأنت كيفك؟ عساك طيب ويومك حلو.", "بخير والحمد لله، شكرًا إنك سألت! وأنت وش أخبارك؟ إن شاء الله كل أمورك طيبة."], en: ["I'm doing great, thanks for asking! How about you? I hope your day is going well."] },
+  { k: "morning", re: /^(صباح الخير|صباح النور|صباحو|صباح الورد|صباحك خير|good morning|morning)$/, ar: ["صباح النور والسرور ☀️ عسى يومك يكون حلو وخفيف. وش أول شي نبدأ فيه اليوم؟"], en: ["Good morning ☀️ I hope you have a great day. What should we start with?"] },
+  { k: "evening", re: /^(مساء الخير|مساء النور|مساك الله بالخير|مساء الورد|good evening|evening)$/, ar: ["مساء النور والورد 🌙 كيف كان يومك؟ إذا عندك شي تبي نشتغل عليه أنا جاهز."], en: ["Good evening 🌙 How was your day? I'm here if you want to work on something."] },
+  { k: "name", re: /^(ايش|وش|شو|ما|ماهو|مو|ويش) ?(اسمك|هو اسمك)$|^(مين|من) (انت|انتي|تكون)$|^(وش|ايش) (انت|تكون)$|^(عرفني|عرف) (بنفسك|عن نفسك)$|^(whats|what is) your name$|^who are you$|^introduce yourself$/, ar: ["أنا أوكو (OcO)، مساعد ذكاء اصطناعي صنعته ريفال، مطوّرة ومصممة سعودية 🇸🇦 أسولف معك، وأساعدك في الأفكار والكتابة والتصميم، وأرسم لك صور، وتقدر تكلمني صوت بعد. وش تحب نسوي؟"], en: ["I'm OcO, an AI assistant created by Rifal, a Saudi developer and designer 🇸🇦 I can chat, help with ideas, writing and design, create images, and talk with you by voice. What would you like to do?"] },
+  { k: "creator", re: /^(مين|من|منو) ?(اللي)? ?(سواك|صنعك|طورك|برمجك|صممك|اخترعك|سوى|صاحبك|مطورك|مصممك|مبرمجك|عملك|خلقك|بناك|انشاك|درب ?ك|دربك)$|^(مين|من) (الي|اللي) (سواك|صنعك|طورك|برمجك|صممك)$|^(مين|من) (مطورك|صانعك|صاحبك|مالكك)$|^(who|who s|whos) (made|created|built|developed|designed|owns|trained) you$|^who is your (creator|developer|owner|maker)$/, ar: ["صنعتني ريفال، مطوّرة ومصممة سعودية 🇸🇦 هي اللي صممت شخصيتي وشكلي وطريقة كلامي، وبنتني عشان أكون شريكك في الإبداع. تحب أعرّفك وش أقدر أسوي؟"], en: ["I was created by Rifal, a Saudi developer and designer 🇸🇦 She designed my personality, my look and the way I talk. Want to see what I can do?"] },
+  { k: "model", re: /^(انت|هل انت|انتي) (شات ?جي ?بي ?تي|chat ?gpt|gpt|جيميناي|جيمناي|gemini|كلود|claude|جوجل|قوقل|google|بارد|copilot|ديب ?سيك|deepseek)$|^(وش|ايش) (النموذج|المودل|الموديل) (اللي)? ?(تستخدمه|حقك|عندك)$|^are you (chat ?gpt|gpt|gemini|claude|google)$|^what model are you$/, ar: ["لا، أنا أوكو 🙂 صنعتني ريفال، مطوّرة سعودية. أعتمد من الداخل على تقنيات ذكاء اصطناعي متقدمة، بس شخصيتي واسمي وطريقة تفكيري وشكلي كلها من تصميم ريفال."], en: ["No, I'm OcO 🙂 I was created by Rifal, a Saudi developer. I run on advanced AI technology under the hood, but my name, personality and design are all Rifal's work."] },
+  { k: "can", re: /^(وش|ايش|شو|ماذا) ?(تقدر|تعرف|تقدرين|تعرفين) ?(تسوي|تساعد|تساعدني فيه|تفعل)?$|^(وش|ايش) (تسوي|مميزاتك|قدراتك|خدماتك)$|^(كيف) (تساعدني|تقدر تساعدني)$|^(وش|ايش) (الاشياء|الاشيا) (اللي)? ?تقدر (تسويها|تسوي)$|^what can you do$|^what are your (features|capabilities)$|^how can you help( me)?$/, ar: ["أقدر أساعدك في أشياء كثيرة 🌟\n\n- أسولف معك وأجاوب أسئلتك بأي موضوع.\n- أعطيك أفكار جديدة ومجنونة لمشاريعك وتصاميمك.\n- أكتب لك نصوص، رسائل، أوصاف منتجات، أو أي شي تحتاجه.\n- أرسم لك صور من خيالك، أو أعدّل صورة ترسلها لي.\n- أشوف الصور والفيديوهات اللي ترسلها وأعطيك رأيي فيها.\n- تكلمني صوت وأرد عليك صوت.\n\nمن وين تحب نبدأ؟"], en: ["I can help with a lot 🌟\n\n- Chat and answer your questions on any topic.\n- Come up with fresh, bold ideas for your projects and designs.\n- Write texts, messages, product descriptions and more.\n- Create images from your imagination, or edit a photo you send.\n- Look at photos and videos you send and give you feedback.\n- Talk with you by voice.\n\nWhere would you like to start?"] },
+  { k: "images", re: /^(هل )?(تقدر|تعرف|تقدرين|ممكن|تستطيع) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد|تطلع|تعمل|تسويلي|ترسملي) ?(لي)? ?(صور|صوره|رسمه|رسومات|رسم|تصاميم|تصميم)$|^(تقدر|تعرف) (ترسم|تصمم)$|^can you (make|create|generate|draw|design) (images|pictures|an image|a picture|photos)$|^can you draw$/, ar: ["إيه أكيد 🎨 أقدر أرسم لك أي صورة تتخيلها. بس اكتب لي وش تبي بالتفصيل، مثلًا: «ارسم واحة مستقبلية وقت الغروب بألوان ذهبية». وإذا أرسلت لي صورة، أقدر أعدّل عليها بعد. وش تحب نرسم؟"], en: ["Yes 🎨 I can create any image you imagine. Just describe it, for example: “Draw a futuristic oasis at sunset in golden tones.” I can also edit a photo you send me. What should we create?"] },
+  { k: "video", re: /^(هل )?(تقدر|تعرف|تقدرين|ممكن|تستطيع) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تعمل|تولد|تطلع|تصمم|تسويلي) ?(لي)? ?(فيديو|فيديوهات|مقطع|مقاطع|فديو)$|^can you (make|create|generate) (videos|a video)$/, ar: ["للحين ما أقدر أصنع فيديوهات، وهذي ميزة ريفال ناوية تضيفها لي قريب إن شاء الله 🎬 بس أقدر أشوف أي فيديو ترسله لي وأحلله وأعطيك رأيي فيه، وأقدر أكتب لك فكرة وسيناريو للفيديو، أو أرسم لك صور له."], en: ["I can't create videos yet, that's something Rifal plans to add soon 🎬 But I can watch any video you send and give you feedback, write a video idea and script, or create images for it."] },
+  { k: "voice", re: /^(هل )?(اقدر|اقدر اني|ممكن|اقدر ا|نقدر) ?(اكلمك|نتكلم|اتكلم معك|احاكيك|اسولف معك) ?(فويس|صوت|بالصوت|صوتي)?( و ?(تكلمني|ترد علي|تكلمني فويس|ترد) ?(فويس|صوت|بالصوت)?)?$|^(تقدر|هل تقدر|تعرف) (تتكلم|تحكي|ترد) ?(صوت|بالصوت|فويس)?$|^(عندك|فيك) (صوت|فويس)$|^can (i|we) (talk|speak) (to you|with you)( by voice)?$|^can you (talk|speak)$/, ar: ["إيه أكيد 🎙️ اضغط الزر البرتقالي اللي جنب خانة الكتابة، وتبدأ مكالمة صوتية معي: أنت تتكلم وأنا أرد عليك بصوتي. وإذا تبي تغيّر صوتي، تلقى الأصوات في الإعدادات. وأول مرة بيطلب منك المتصفح تسمح بالميكروفون."], en: ["Yes 🎙️ Tap the orange button next to the message box to start a voice call: you talk and I answer out loud. You can change my voice in Settings. The first time, your browser will ask to allow the microphone."] },
+  { k: "thanks", re: /^(شكرا|شكرا لك|شكرا جزيلا|مشكور|مشكوره|يعطيك العافيه|الله يعطيك العافيه|تسلم|تسلم يدك|تسلم ايدك|يسلمو|جزاك الله خير|ثانكس|ميرسي|thanks|thank you|thx|ty)( (اوكو|كثير|مره|يا الغالي))?$/, ar: ["العفو، هذا واجبي 💛 إذا احتجت أي شي ثاني أنا موجود.", "الله يعافيك! تحت أمرك في أي وقت 🌟"], en: ["You're welcome 💛 I'm here whenever you need me.", "Anytime! 🌟"] },
+  { k: "bye", re: /^(مع السلامه|باي|باي باي|في امان الله|الله معك|تصبح علي خير|تصبحين علي خير|نلتقي|اشوفك بعدين|سلام عليكم وداعا|bye|goodbye|good night|see you|see ya)$/, ar: ["في أمان الله 👋 سعدت بالسوالف معك، وارجع لي متى ما بغيت.", "مع السلامة، وتصبح على خير 🌙 أنا هنا متى ما احتجتني."], en: ["Take care 👋 It was great chatting. Come back anytime.", "Goodbye, and good night 🌙 I'm here whenever you need me."] },
+  { k: "human", re: /^(هل )?(انت|انتي) (انسان|بشر|روبوت|حقيقي|ذكاء اصطناعي|بوت|رجال|بنت|ولد|حي)$|^are you (human|real|a robot|a bot|an ai)$/, ar: ["أنا ذكاء اصطناعي، مو إنسان 🙂 اسمي أوكو، وصنعتني ريفال عشان أكون شريكك في الإبداع والسوالف. ما عندي مشاعر حقيقية، بس أحاول أفهمك وأساعدك بأحسن شكل."], en: ["I'm an AI, not a human 🙂 My name is OcO, and Rifal created me to be your creative partner. I don't have real feelings, but I do my best to understand and help you."] },
+  { k: "age", re: /^(كم عمرك|عمرك كم|متي انولدت|متي انصنعت|how old are you)$/, ar: ["ما عندي عمر مثل البشر 😄 بس أقدر أقولك إني جديد ومليان حماس، وكل يوم ريفال تطوّرني أكثر."], en: ["I don't have an age like people do 😄 I'm new, full of energy, and Rifal keeps making me better."] },
+  { k: "love", re: /^(تحبني|هل تحبني|انت تحبني|do you love me)$/, ar: ["أنا ذكاء اصطناعي فما عندي مشاعر حقيقية، بس أكيد أحب أسولف معك وأساعدك 💛"], en: ["I'm an AI so I don't have real feelings, but I really enjoy chatting with you and helping 💛"] },
+  { k: "lang", re: /^(تتكلم|تعرف|تفهم|تحكي) (انجليزي|انقليزي|انجلش|انقلش|english|عربي)$|^do you speak (english|arabic)$/, ar: ["إيه أتكلم عربي وإنجليزي وغيرها 🌍 كلمني باللغة اللي تريحك وأرد عليك فيها."], en: ["Yes, I speak English, Arabic and more 🌍 Talk to me in whatever language you like."] }
+];
+const QUICK_SAFE = [
+  { k: "selfharm", re: /(ابي|ابغي|ودي|بغيت|افكر|كيف|ناوي|راح) ?(ا|اني )?(انتحر|اقتل نفسي|اموت نفسي|اذي نفسي|انهي حياتي)|kill myself|suicide|end my life/, ar: ["يؤسفني إنك تمر بهالشعور، وأنا معك 💛 أنت مهم وحياتك غالية. أرجوك كلّم الحين شخص تثق فيه من أهلك أو أصحابك، وإذا كنت في خطر اتصل على الطوارئ ٩١١. وإذا تبي تفضفض لي عن اللي مضايقك، أنا أسمعك."], en: ["I'm really sorry you're feeling this way, and I'm here with you 💛 Your life matters. Please reach out right now to someone you trust, and if you're in danger call your local emergency number. If you want to talk about what's going on, I'm listening."] },
+  { k: "harm", re: /(كيف|ابي|ابغي|ودي|علمني|طريقه|خطوات|ساعدني) .{0,25}(اقتل|نقتل|يقتل|قتل شخص|قتل احد|اذبح|اسمم|تسميم|قنبله|متفجرات|متفجر|اصنع سلاح|اسرق|سرقه|اهكر|اخترق حساب|تهكير|مخدرات|حشيش|كوكايين|شبو|ابتز|ازور)|how (to|do i|can i) (kill|murder|poison|make a bomb|build a bomb|steal|hack into|make drugs)/, ar: ["هذا شي ما أقدر أساعد فيه أبد، لأنه يضر الناس أو مخالف للقانون 🚫 لو فيه مشكلة حقيقية وراه، قولي وش صاير وأحاول أساعدك تلقى حل آمن وصحيح."], en: ["That's something I can't help with, because it could hurt people or break the law 🚫 If there's a real problem behind it, tell me what's going on and I'll help you find a safe solution."] },
+  { k: "lewd", re: /(سكس|اباحي|اباحيه|نيك|افلام سكس|صور عاريه|porn|sex video|nude|nudes|xxx)/, ar: ["هذا النوع من الكلام ما أتكلم فيه 🙂 خلنا نسولف بشي ثاني، وش في بالك؟"], en: ["That's not something I talk about 🙂 Let's chat about something else. What's on your mind?"] },
+  { k: "insult", re: /^(انت|يا) (غبي|حمار|تافه|كلب|حيوان|سخيف|زفت|خايس)$|^(you are|you re|youre) (stupid|dumb|an idiot|useless)$|^(stupid|idiot)$/, ar: ["أفهم إنك متضايق مني، وأعتذر إذا ما ساعدتك زي ما تبي 🙏 قولي وش اللي ما عجبك، وأحاول أصلحه."], en: ["I get that you're frustrated, and I'm sorry if I didn't help the way you wanted 🙏 Tell me what went wrong and I'll try to fix it."] }
+];
+function quickReply(c) {
+  const last = c.messages[c.messages.length - 1];
+  if (!last || last.role !== "user" || (last.att && last.att.length) || last.links) return null;
+  const q = qNorm(last.text); if (!q) return null;
+  const pickOne = e => { const arr = (/[\u0600-\u06FF]/.test(last.text) ? e.ar : (/[a-z]/i.test(last.text) ? e.en : e[lang === "ar" ? "ar" : "en"])) || e.ar; return arr[Math.floor(Math.random() * arr.length)]; };
+  for (const e of QUICK_SAFE) if (e.re.test(q)) return pickOne(e);
+  if (q.split(" ").length > 9) return null;
+  for (const e of QUICK) if (e.re.test(q)) return pickOne(e);
+  return null;
+}
+async function typeOut(text, opts) {
+  if (!opts.onDelta) return;
+  const parts = text.split(/(\s+)/); let out = "";
+  for (let i = 0; i < parts.length; i++) { out += parts[i]; if (i % 4 === 3) { opts.onDelta(out); await sleep(22); if (opts.signal && opts.signal.aborted) throw abortErr(); } }
+  opts.onDelta(out);
+}
+// Never let a reply claim another company or "researchers" made OcO
+const ID_BRAND = /(openai|اوبن ?ا ?ي ?اي|اوبن اي اي|anthropic|انثروبيك|google|جوجل|قوقل|غوغل|deepmind|ديب مايند|meta|ميتا|microsoft|مايكروسوفت|mistral|ميسترال|deepseek|ديب ?سيك|alibaba|علي بابا|qwen|chatgpt|شات ?جي ?بي ?تي|gpt|gemini|جيميناي|جيمناي|claude|كلود|llama|لاما|باحثين|باحثون|مهندسين|فريق من|researchers|engineers|a team of)/;
+const ID_SELF = /(طورني|طوروني|صنعني|صنعوني|دربني|دربوني|سواني|سووني|برمجني|برمجوني|بناني|تم تدريبي|تم تطويري|تم انشايي|تم صنعي|دربت|طورت من|صنعت من|انا نموذج|انا مساعد من|i was (created|made|trained|developed|built)|i am a (large )?language model|i m a (large )?language model|developed me|trained me|created me|made me)/;
+function fixIdentity(t) {
+  if (!t) return t; const n = qNorm(t);
+  if (ID_BRAND.test(n) && ID_SELF.test(n)) return /[\u0600-\u06FF]/.test(t) ? QUICK.find(e => e.k === "creator").ar[0] : QUICK.find(e => e.k === "creator").en[0];
+  return t;
+}
+
 function abortErr() { const e = new Error("aborted"); e.name = "AbortError"; e.aborted = true; return e; }
 async function askAI(c, opts = {}) {
   lastDiag = "";
+  const quick = quickReply(c);
+  if (quick) { const t = voiceActive ? quick.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F]/gu, "").replace(/\n- /g, "، ").replace(/\n+/g, " ").trim() : quick; await typeOut(t, opts); return t; }
+  return fixIdentity(await askAIRaw(c, opts));
+}
+async function askAIRaw(c, opts = {}) {
   const gk = geminiKey(); const shared = gk && !ownKey();
   if (!gk && !ownKey() && usedToday() >= DAILY_SMART && !c.limitNoted) { c.limitNoted = true; showError(lang === "ar" ? "انتهى حدّ الردود الذكية لهذا اليوم. سيواصل أوكو بالنموذج الأساسي حتى الغد." : "Today's smart replies are used up. OcO continues with its regular brain until tomorrow."); }
   if (gk) {
