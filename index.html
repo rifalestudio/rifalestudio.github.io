@@ -4,31 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OcO · أوكو</title>
+<meta name="description" content="أوكو، شريكك في الإبداع: محادثة، وصور، ومحادثات صوتية.">
+<meta name="theme-color" content="#121110">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OcO · أوكو">
+<meta property="og:description" content="أوكو، شريكك في الإبداع: محادثة، وصور، ومحادثات صوتية.">
+<meta property="og:image" content="https://rifalestudio.github.io/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OcO">
+<link rel="manifest" id="manifestLink">
+<link rel="apple-touch-icon" id="appleIcon">
+<script>(function(){try{var l=localStorage.getItem("oco.lang")||"ar";document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: dark;
-  --font-sans: "IBM Plex Sans Arabic", "Inter", sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Familjen Grotesk", sans-serif;
+  --font-latin: "Familjen Grotesk", "IBM Plex Sans Arabic", sans-serif;
   --radius: 0.875rem;
-  --background: oklch(0.115 0.003 65);
-  --foreground: oklch(0.94 0.012 85);
-  --card: oklch(0.16 0.005 65);
-  --popover: oklch(0.19 0.005 65);
+  --background: oklch(0.13 0.004 70);
+  --foreground: oklch(0.94 0.01 70);
+  --card: oklch(0.18 0.006 70);
+  --popover: oklch(0.22 0.008 70);
+  --raised: oklch(0.27 0.01 70);
   --primary: oklch(0.78 0.145 70);
-  --primary-foreground: oklch(0.15 0.015 65);
-  --secondary: oklch(0.21 0.008 65);
-  --muted-foreground: oklch(0.64 0.012 75);
-  --accent: oklch(0.24 0.018 65);
+  --primary-foreground: oklch(0.2 0.04 70);
+  --secondary: oklch(0.21 0.008 70);
+  --muted-foreground: oklch(0.66 0.018 260);
+  --accent: oklch(0.25 0.012 70);
   --destructive: oklch(0.7 0.17 30);
-  --border: oklch(0.29 0.008 65);
+  --border: oklch(0.85 0.02 70 / .13);
   --flame: oklch(0.67 0.19 45);
-  --gold-light: oklch(0.9 0.11 85);
+  --gold-light: oklch(0.9 0.09 70);
   --success: oklch(0.74 0.12 155);
-  --sidebar: oklch(0.135 0.004 65);
-  --gradient-gold: linear-gradient(125deg, var(--gold-light), var(--primary) 55%, var(--flame));
-  --shadow-gold: 0 0 32px color-mix(in oklab, var(--primary) 12%, transparent);
+  --sidebar: oklch(0.15 0.005 70);
+  --gradient-gold: linear-gradient(in oklch 125deg, var(--gold-light), var(--primary) 55%, var(--flame));
+  --shadow-gold: 0 1px 2px rgba(0,0,0,.18), 0 4px 8px rgba(0,0,0,.18), 0 12px 24px rgba(0,0,0,.2);
+  --shadow-layer: 0 1px 2px rgba(0,0,0,.2), 0 4px 8px rgba(0,0,0,.2), 0 12px 24px rgba(0,0,0,.24);
 }
 * { box-sizing: border-box; border-color: var(--border); }
 html, body { margin: 0; height: 100%; }
@@ -55,80 +73,81 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 
 .oco-app { display: flex; height: 100dvh; min-height: 550px; overflow: hidden; }
 .oco-sidebar { width: 264px; flex-shrink: 0; display: flex; flex-direction: column; padding: 35px 23px 18px; background: var(--sidebar); border-inline-end: 1px solid var(--border); }
-.oco-wordmark { display: flex; align-items: center; justify-content: center; gap: 11px; font-family: Inter, sans-serif; font-size: 35px; font-weight: 600; letter-spacing: -2px; }
+.oco-wordmark { display: flex; align-items: center; justify-content: center; gap: 11px; font-family: var(--font-latin); font-size: 36px; font-weight: 600; letter-spacing: -2px; }
 .brand-period { color: var(--primary); }
 .brand-orbit { display: inline-block; width: 24px; height: 24px; flex-shrink: 0; border: 3px solid var(--primary); border-right-color: var(--flame); border-bottom-color: var(--gold-light); border-radius: 50%; box-shadow: 0 0 13px color-mix(in oklab, var(--primary) 20%, transparent); transform: rotate(-30deg); }
 .brand-orbit.small { width: 16px; height: 16px; border-width: 2px; }
-.brand-tagline { text-align: center; margin: 7px 0 32px; font-size: 10px; color: var(--muted-foreground); letter-spacing: .4px; }
-.new-chat-button { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); color: var(--primary); background: color-mix(in oklab, var(--primary) 4%, var(--sidebar)); font-size: 12px; border-radius: 9px; }
+.brand-tagline { text-align: center; margin: 7px 0 32px; font-size: 11.1px; color: var(--muted-foreground); letter-spacing: .4px; }
+.new-chat-button { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 14px; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); color: var(--primary); background: color-mix(in oklab, var(--primary) 4%, var(--sidebar)); font-size: 13.3px; border-radius: 9px; }
 .new-chat-button .end { margin-inline-start: auto; opacity: .6; width: 14px; height: 14px; }
-.sidebar-label { margin: 32px 8px 15px; color: var(--muted-foreground); font-size: 10px; }
+.sidebar-label { margin: 32px 8px 15px; color: var(--muted-foreground); font-size: 11.1px; }
 .history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .history-row { display: flex; align-items: center; border-radius: 8px; transition: background 160ms, color 160ms; color: var(--muted-foreground); }
-.history-row:hover, .history-row.active { background: var(--accent); color: var(--foreground); }
-.history-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px 10px; font-size: 12px; text-align: start; }
+@media (hover: hover) { .history-row:hover, .history-row.active { background: var(--accent); color: var(--foreground); } }
+.history-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 12px 10px; font-size: 13.3px; text-align: start; }
 .history-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-del { width: 32px; height: 32px; display: none; align-items: center; justify-content: center; opacity: .6; }
-.history-row:hover .history-del, .history-row.active .history-del { display: flex; }
-.history-del:hover { color: var(--destructive); opacity: 1; }
+@media (hover: hover) { .history-row:hover .history-del, .history-row.active .history-del { display: flex; } }
+@media (hover: hover) { .history-del:hover { color: var(--destructive); opacity: 1; } }
 .history-empty { margin: 40px 5px; text-align: center; color: var(--muted-foreground); }
 .history-empty svg { width: 28px; height: 28px; margin: 0 auto 15px; opacity: .45; display: block; }
-.history-empty p { font-size: 12px; margin-bottom: 8px; }
-.history-empty span { display: block; font-size: 10px; line-height: 1.9; opacity: .75; }
-.sidebar-note { display: flex; gap: 9px; align-items: center; margin: 15px 0; border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 15px 11px; font-size: 10px; color: var(--muted-foreground); }
+.history-empty p { font-size: 13.3px; margin-bottom: 8px; }
+.history-empty span { display: block; font-size: 11.1px; line-height: 1.9; opacity: .75; }
+.sidebar-note { display: flex; gap: 9px; align-items: center; margin: 15px 0; border: 1px solid var(--border); background: var(--card); border-radius: 10px; padding: 15px 11px; font-size: 11.1px; color: var(--muted-foreground); }
 .sidebar-note svg { color: var(--primary); }
 .sidebar-account { display: flex; align-items: center; gap: 10px; padding-top: 18px; border-top: 1px solid var(--border); }
 .account-avatar { display: flex; justify-content: center; align-items: center; width: 35px; height: 35px; border: 1px solid var(--border); border-radius: 50%; color: var(--primary); background: var(--accent); }
 .account-text { min-width: 0; flex: 1; }
-.account-text div:first-child { font-size: 14px; }
-.account-text div:last-child { margin-top: 4px; font-size: 10px; color: var(--muted-foreground); }
+.account-text div:first-child { font-size: 13.3px; }
+.account-text div:last-child { margin-top: 4px; font-size: 11.1px; color: var(--muted-foreground); }
 
 .oco-workspace { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .oco-header { height: 78px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid color-mix(in oklab, var(--border) 65%, transparent); padding: 0 36px; }
 .header-start { display: flex; min-width: 0; align-items: center; gap: 12px; }
 .icon-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
-.icon-btn:hover { background: var(--accent); }
+@media (hover: hover) { .icon-btn:hover { background: var(--accent); } }
 .icon-btn svg { width: 20px; height: 20px; }
 .menu-btn { display: none; }
-.header-name { font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -.8px; }
+.header-name { font-family: var(--font-latin); font-size: 16px; font-weight: 600; letter-spacing: -.8px; }
 .header-divider { width: 1px; height: 16px; background: var(--border); }
-.header-title { font-size: 12px; color: var(--muted-foreground); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-title { font-size: 13.3px; color: var(--muted-foreground); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .header-end { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
-.online-label { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--muted-foreground); }
+.online-label { display: flex; align-items: center; gap: 7px; font-size: 11.1px; color: var(--muted-foreground); }
 .online-label i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); box-shadow: 0 0 7px color-mix(in oklab, var(--success) 30%, transparent); }
 .language-toggle { display: flex; direction: ltr; padding: 3px; border: 1px solid var(--border); background: var(--card); border-radius: 7px; }
-.language-toggle button { min-width: 30px; height: 25px; font-size: 10px; color: var(--muted-foreground); border-radius: 4px; }
+.language-toggle button { min-width: 30px; height: 25px; font-size: 11.1px; color: var(--muted-foreground); border-radius: 4px; }
 .language-toggle button[aria-pressed=true] { color: var(--primary); background: var(--accent); }
 
 .oco-main { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.oco-welcome { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; min-height: 0; text-align: center; padding: 25px 30px 38px; overflow-y: auto; }
-.welcome-emblem { width: 255px; height: 235px; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, color-mix(in oklab, var(--primary) 10%, transparent), transparent 65%); }
+.oco-welcome { display: flex; flex-direction: column; align-items: center; justify-content: safe center; flex: 1; min-height: 0; text-align: center; padding: 25px 30px 38px; overflow-y: auto; }
+.welcome-emblem { width: 255px; height: 235px; display: flex; align-items: center; justify-content: center; background: radial-gradient(in oklch ellipse at center, color-mix(in oklab, var(--primary) 10%, transparent), transparent 65%); }
 /* Glowing gold ring */
 .ring { position: relative; width: 170px; height: 170px; }
 .ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; padding: 22px;
-  background: conic-gradient(from 200deg, oklch(0.55 0.15 55), var(--gold-light), oklch(0.82 0.16 75), var(--flame), oklch(0.5 0.14 50), var(--gold-light), oklch(0.7 0.17 60), oklch(0.55 0.15 55));
+  background: conic-gradient(in oklch from 200deg, oklch(0.55 0.15 70), var(--gold-light), oklch(0.82 0.16 70), var(--flame), oklch(0.5 0.14 70), var(--gold-light), oklch(0.7 0.17 70), oklch(0.55 0.15 70));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  filter: drop-shadow(0 0 10px oklch(0.75 0.17 60 / .75)) drop-shadow(0 0 28px oklch(0.67 0.19 45 / .45));
+  filter: drop-shadow(0 0 10px oklch(0.75 0.17 70 / .75)) drop-shadow(0 0 28px oklch(0.67 0.19 45 / .45));
   animation: spin 14s linear infinite; }
-.ring::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid oklch(0.95 0.08 90 / .55); filter: blur(1.5px); }
+.ring::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 2px solid oklch(0.95 0.06 70 / .55); filter: blur(1.5px); }
 .spark { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: oklch(0.85 0.16 70); box-shadow: 0 0 6px var(--flame); opacity: 0; animation: spark 3.2s ease-out infinite; }
 @keyframes spark { 0% { opacity: 0; transform: translate(0,0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
 .ring.sm { width: 110px; height: 110px; }
+.welcome-emblem canvas.oco-fire { filter: drop-shadow(0 0 12px oklch(0.75 0.17 60 / .55)) drop-shadow(0 0 32px oklch(0.67 0.19 45 / .3)); }
 .ring.sm::before { padding: 14px; }
 .ring.sm::after { inset: 6px; }
 
-.welcome-eyebrow { display: flex; align-items: center; gap: 11px; font-size: 9px; letter-spacing: 2px; color: var(--muted-foreground); margin: 6px 0 22px; }
+.welcome-eyebrow { display: flex; align-items: center; gap: 11px; font-size: 11.1px; letter-spacing: 2px; color: var(--muted-foreground); margin: 6px 0 22px; }
 .welcome-eyebrow span { width: 24px; height: 1px; background: color-mix(in oklab, var(--primary) 50%, transparent); }
 .oco-welcome h1 { font-size: clamp(30px, 3.3vw, 44px); font-weight: 600; letter-spacing: -1.3px; line-height: 1.5; text-wrap: balance; }
 .oco-welcome h2 { font-size: clamp(21px, 2.3vw, 30px); font-weight: 500; margin-top: 3px; line-height: 1.7; letter-spacing: -.5px; }
-.welcome-description { font-size: 12px; line-height: 2; color: var(--muted-foreground); margin-top: 13px; text-wrap: pretty; }
+.welcome-description { font-size: 13.3px; line-height: 2; color: var(--muted-foreground); margin-top: 13px; text-wrap: pretty; }
 .idea-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 705px; margin-top: 47px; }
-.idea-card { position: relative; text-align: start; padding: 21px 17px; min-height: 124px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(135deg, var(--card), var(--background)); transition: border-color 180ms, transform 180ms, background 180ms; }
+.idea-card { position: relative; text-align: start; padding: 21px 17px; min-height: 124px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(in oklch 135deg, var(--card), var(--background)); transition: border-color 180ms, transform 180ms, background 180ms; }
 @media (hover: hover) { .idea-card:hover { border-color: color-mix(in oklab, var(--primary) 60%, var(--border)); transform: translateY(-3px); background: var(--card); } }
 .idea-icon { display: block; margin-bottom: 14px; color: var(--primary); }
 .idea-icon svg { width: 20px; height: 20px; }
-.idea-card strong { display: block; font-size: 12px; font-weight: 500; }
-.idea-card small { display: block; margin-top: 7px; font-size: 10px; line-height: 1.8; color: var(--muted-foreground); }
+.idea-card strong { display: block; font-size: 13.3px; font-weight: 500; }
+.idea-card small { display: block; margin-top: 7px; font-size: 11.1px; line-height: 1.8; color: var(--muted-foreground); }
 .idea-arrow { position: absolute; top: 22px; inset-inline-end: 17px; color: var(--muted-foreground); width: 14px !important; height: 14px !important; }
 [dir=rtl] .idea-arrow { transform: scaleX(-1); }
 
@@ -137,90 +156,90 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .oco-message { display: flex; flex-direction: column; gap: 8px; max-width: 100%; }
 .oco-message.is-user { align-items: flex-end; }
 .oco-message.is-assistant { align-items: flex-start; }
-.oco-message-content { line-height: 1.9; font-size: 14px; max-width: 100%; overflow-wrap: anywhere; }
+.oco-message-content { line-height: 1.9; font-size: 13.3px; max-width: 100%; overflow-wrap: anywhere; }
 .is-user .oco-message-content { max-width: 85%; background: var(--secondary); border: 1px solid var(--border); border-radius: 16px 16px 4px 16px; padding: 14px 19px; white-space: pre-wrap; }
 [dir=rtl] .is-user .oco-message-content { border-radius: 16px 16px 16px 4px; }
 .is-assistant .oco-message-content { width: 100%; }
 .oco-message-content p { margin: 0 0 10px; } .oco-message-content p:last-child { margin-bottom: 0; }
 .oco-message-content ul, .oco-message-content ol { margin: 0 0 10px; padding-inline-start: 22px; }
 .oco-message-content h3, .oco-message-content h4 { margin: 18px 0 6px; font-weight: 600; line-height: 1.4; }
-.oco-message-content code { background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-size: 12.5px; direction: ltr; unicode-bidi: isolate; }
+.oco-message-content code { background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-size: 13.3px; direction: ltr; unicode-bidi: isolate; }
 .oco-message-content pre { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; direction: ltr; text-align: left; }
 .oco-message-content pre code { border: 0; padding: 0; background: none; }
 .oco-message-content strong { font-weight: 600; }
-.message-brand { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; }
+.message-brand { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; font-family: var(--font-latin); font-size: 13.3px; font-weight: 600; }
 .copy-message { display: inline-flex; color: var(--muted-foreground); padding: 8px; border-radius: 5px; }
-.copy-message:hover { color: var(--primary); background: var(--accent); }
+@media (hover: hover) { .copy-message:hover { color: var(--primary); background: var(--accent); } }
 .copy-message svg { width: 14px; height: 14px; }
-.oco-tool { width: 100%; max-width: 480px; margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px 14px; font-size: 13px; }
+.oco-tool { width: 100%; max-width: 480px; margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px 14px; font-size: 13.3px; }
 .oco-tool .head { display: flex; align-items: center; gap: 8px; }
 .oco-tool .head svg { color: var(--primary); }
-.oco-tool .state { margin-inline-start: auto; font-size: 11px; color: var(--muted-foreground); }
+.oco-tool .state { margin-inline-start: auto; font-size: 11.1px; color: var(--muted-foreground); }
 .oco-tool .state.ok { color: var(--success); } .oco-tool .state.err { color: var(--destructive); }
-.oco-tool p { margin-top: 8px; font-size: 12px; color: var(--muted-foreground); line-height: 1.8; }
+.oco-tool p { margin-top: 8px; font-size: 13.3px; color: var(--muted-foreground); line-height: 1.8; }
 .generated-image { max-width: 480px; width: 100%; margin: 7px 0; }
 .generated-image .frame { width: 100%; aspect-ratio: 1; border-radius: 12px; background: var(--card); border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .generated-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.image-download { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; height: 36px; padding: 0 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); }
-.image-download:hover { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); }
-.shimmer { background: linear-gradient(90deg, var(--muted-foreground) 35%, var(--gold-light) 50%, var(--muted-foreground) 65%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
-.typing-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.image-download { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13.3px; height: 36px; padding: 0 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); }
+@media (hover: hover) { .image-download:hover { border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); } }
+.shimmer { background: linear-gradient(in oklch 90deg, var(--muted-foreground) 35%, var(--gold-light) 50%, var(--muted-foreground) 65%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2s linear infinite; }
+.typing-row { display: flex; align-items: center; gap: 12px; font-size: 13.3px; }
 .typing-dots { display: flex; gap: 4px; }
 .typing-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); animation: oco-dot 1.4s infinite; }
 .typing-dots i:nth-child(2) { animation-delay: .2s; } .typing-dots i:nth-child(3) { animation-delay: .4s; }
 
 .composer-area { width: 100%; max-width: 785px; margin: 0 auto; padding: 0 28px 15px; }
-.chat-error { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 10px 14px; border: 1px solid color-mix(in oklab, var(--destructive) 35%, var(--border)); border-radius: 10px; background: var(--card); color: var(--destructive); font-size: 12px; line-height: 1.8; }
-.chat-error .retry { color: var(--primary); font-size: 12px; white-space: nowrap; }
+.chat-error { display: flex; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 10px 14px; border: 1px solid color-mix(in oklab, var(--destructive) 35%, var(--border)); border-radius: 10px; background: var(--card); color: var(--destructive); font-size: 13.3px; line-height: 1.8; }
+.chat-error .retry { color: var(--primary); font-size: 13.3px; white-space: nowrap; }
 .oco-composer { border: 1px solid color-mix(in oklab, var(--primary) 22%, var(--border)); border-radius: 16px; background: var(--card); box-shadow: 0 5px 45px color-mix(in oklab, var(--background) 70%, transparent); }
-.oco-textarea { display: block; width: 100%; min-height: 65px; max-height: 160px; padding: 20px 22px 6px; font-size: 13px; line-height: 1.8; background: transparent; border: 0; resize: none; color: var(--foreground); outline: none; }
+.oco-textarea { display: block; width: 100%; min-height: 65px; max-height: 160px; padding: 20px 22px 6px; font-size: 13.3px; line-height: 1.8; background: transparent; border: 0; resize: none; color: var(--foreground); outline: none; }
 .oco-textarea { overflow-y: auto; white-space: pre-wrap; word-break: break-word; cursor: text; }
 .oco-textarea:empty::before { content: attr(data-placeholder); color: var(--muted-foreground); pointer-events: none; }
 .oco-textarea[aria-disabled=true] { opacity: .6; pointer-events: none; }
 .oco-composer-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 15px 13px; }
-.composer-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.composer-brand { display: flex; align-items: center; gap: 8px; font-size: 13.3px; color: var(--muted-foreground); }
 .composer-brand b { font-weight: 500; }
 .composer-dot { opacity: .4; }
 .oco-send { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
 .oco-send svg { width: 20px; height: 20px; }
 .oco-send:disabled { opacity: .65; }
-.gear-btn { width: 36px; height: 36px; color: #f3c27a; }
-.brain-tag { font-weight: 600; color: #f3c27a; margin-inline-start: 4px; }
+.gear-btn { width: 36px; height: 36px; color: var(--primary); }
+.brain-tag { font-weight: 600; color: var(--primary); margin-inline-start: 4px; }
 .key-modal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; padding: 18px; }
 .key-modal[hidden] { display: none; }
-.key-card { width: min(440px, 100%); background: #0d0b09; border: 1px solid rgba(255,190,90,.35); border-radius: 18px; padding: 22px; color: #eee; box-shadow: 0 20px 60px rgba(255,140,30,.12); }
-.key-card h3 { font-size: 18px; margin: 0 0 8px; color: #f3c27a; }
-.key-card p, .key-card li { font-size: 13px; line-height: 1.8; color: #cfc6bb; }
+.key-card { width: min(440px, 100%); background: var(--popover); border: 1px solid oklch(0.78 0.145 70 / .35); border-radius: 18px; padding: 22px; color: var(--foreground); box-shadow: 0 20px 60px oklch(0.78 0.145 70 / .12); }
+.key-card h3 { font-size: 16px; margin: 0 0 8px; color: var(--primary); }
+.key-card p, .key-card li { font-size: 13.3px; line-height: 1.8; color: var(--foreground); }
 .key-card ol { margin: 8px 0 12px; padding-inline-start: 20px; }
-.key-card a { color: #f3c27a; text-decoration: underline; }
-.key-field { min-height: 44px; border: 1px solid rgba(255,190,90,.35); border-radius: 12px; padding: 11px 13px; font-size: 13px; word-break: break-all; background: #151210; outline: none; }
-.key-field:empty::before { content: attr(data-placeholder); color: #776c60; }
-.key-status { font-size: 12px; min-height: 18px; margin: 8px 0; }
-.key-status.ok { color: #7bd88f; } .key-status.err { color: #ff8a7a; }
+.key-card a { color: var(--primary); text-decoration: underline; }
+.key-field { min-height: 44px; border: 1px solid oklch(0.78 0.145 70 / .35); border-radius: 12px; padding: 11px 13px; font-size: 13.3px; word-break: break-all; background: var(--card); outline: none; }
+.key-field:empty::before { content: attr(data-placeholder); color: var(--muted-foreground); }
+.key-status { font-size: 13.3px; min-height: 18px; margin: 8px 0; }
+.key-status.ok { color: var(--success); } .key-status.err { color: var(--destructive); }
 .key-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .key-save { padding: 10px 16px; border-radius: 10px; font-weight: 600; }
-.key-remove, .key-close { padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,190,90,.25); color: #cfc6bb; }
+.key-remove, .key-close { padding: 10px 14px; border-radius: 10px; border: 1px solid oklch(0.78 0.145 70 / .25); color: var(--foreground); }
 .send-group { display: flex; align-items: center; gap: 8px; }
-.attach-btn { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,190,90,.28); color: #f3c27a; background: rgba(255,170,60,.06); cursor: pointer; }
+.attach-btn { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.78 0.145 70 / .28); color: var(--primary); background: oklch(0.78 0.145 70 / .06); cursor: pointer; }
 .attach-btn svg { width: 19px; height: 19px; }
-.attach-btn:hover { background: rgba(255,170,60,.14); }
+@media (hover: hover) { .attach-btn:hover { background: oklch(0.78 0.145 70 / .14); } }
 .attach-strip { display: flex; gap: 8px; padding: 12px 15px 0; overflow-x: auto; }
-.attach-chip { position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,190,90,.35); background: #111; }
+.attach-chip { position: relative; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid oklch(0.78 0.145 70 / .35); background: var(--card); }
 .attach-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .attach-chip .x { position: absolute; top: 3px; inset-inline-end: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,.75); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0; }
 .attach-chip .x svg { width: 12px; height: 12px; }
-.attach-chip .vid, .user-media .vid { position: absolute; bottom: 4px; inset-inline-start: 4px; background: rgba(0,0,0,.7); color: #ffcf8a; border-radius: 6px; padding: 1px 5px; font-size: 10px; display: flex; gap: 3px; align-items: center; }
+.attach-chip .vid, .user-media .vid { position: absolute; bottom: 4px; inset-inline-start: 4px; background: rgba(0,0,0,.7); color: var(--gold-light); border-radius: 6px; padding: 1px 5px; font-size: 11.1px; display: flex; gap: 3px; align-items: center; }
 .attach-chip .vid svg, .user-media .vid svg { width: 9px; height: 9px; fill: currentColor; }
-.attach-chip.loading { display: flex; align-items: center; justify-content: center; font-size: 10px; color: #f3c27a; }
+.attach-chip.loading { display: flex; align-items: center; justify-content: center; font-size: 11.1px; color: var(--primary); }
 .user-media { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-bottom: 6px; }
-.user-media .m { position: relative; width: 120px; height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,190,90,.3); }
+.user-media .m { position: relative; width: 120px; height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid oklch(0.78 0.145 70 / .3); }
 .user-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.oco-composer.drag { outline: 2px dashed rgba(255,190,90,.6); outline-offset: 3px; }
+.oco-composer.drag { outline: 2px dashed oklch(0.78 0.145 70 / .6); outline-offset: 3px; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin .8s linear infinite; }
-.composer-disclaimer { margin-top: 12px; font-size: 9px; text-align: center; color: var(--muted-foreground); opacity: .8; }
-.oco-footer { display: flex; align-items: center; justify-content: center; gap: 7px; height: 48px; flex-shrink: 0; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); font-size: 9px; color: var(--muted-foreground); position: relative; }
+.composer-disclaimer { margin-top: 12px; font-size: 11.1px; text-align: center; color: var(--muted-foreground); opacity: .8; }
+.oco-footer { display: flex; align-items: center; justify-content: center; gap: 7px; height: 48px; flex-shrink: 0; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); font-size: 11.1px; color: var(--muted-foreground); position: relative; }
 .oco-footer svg { width: 12px; height: 12px; color: var(--primary); }
-.footer-wordmark { position: absolute; inset-inline-end: 30px; font-family: Inter, sans-serif; font-size: 12px; letter-spacing: -1px; opacity: .55; }
+.footer-wordmark { position: absolute; inset-inline-end: 30px; font-family: var(--font-latin); font-size: 13.3px; letter-spacing: -1px; opacity: .55; }
 
 /* Mobile drawer */
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity 200ms ease-out; z-index: 40; }
@@ -234,29 +253,309 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 @media (max-width: 1023px) { .oco-sidebar { display: none; } .menu-btn { display: flex; } .oco-header { padding: 0 22px; height: 70px; } }
 @media (max-width: 600px) {
   .oco-header { height: 65px; padding: 0 15px; }
-  .online-label { font-size: 9px; gap: 5px; }
-  .header-divider, .header-title { display: none; }
+  .online-label { font-size: 11.1px; gap: 5px; }
+  @media (max-width: 1023px) { .header-divider, .header-title { display: none; } }
   .oco-welcome { padding: 5px 20px 25px; justify-content: flex-start; }
   .welcome-emblem { width: 205px; height: 185px; }
-  .ring { width: 140px; height: 140px; } .ring::before { padding: 18px; }
-  .welcome-eyebrow { margin: 0 0 14px; font-size: 8px; letter-spacing: 1.5px; }
-  .oco-welcome h1 { font-size: 29px; letter-spacing: -.7px; }
-  .oco-welcome h2 { font-size: 21px; letter-spacing: -.4px; }
-  .welcome-description { font-size: 11px; max-width: 310px; margin-top: 10px; }
+  .welcome-eyebrow { margin: 0 0 14px; font-size: 11.1px; letter-spacing: 1.5px; }
+  .oco-welcome h1 { font-size: 24px; letter-spacing: -.7px; }
+  .oco-welcome h2 { font-size: 24px; letter-spacing: -.4px; }
+  .welcome-description { font-size: 11.1px; max-width: 310px; margin-top: 10px; }
   .idea-grid { gap: 8px; margin-top: 29px; }
   .idea-card { padding: 14px 10px; min-height: 109px; border-radius: 10px; }
   .idea-icon { margin-bottom: 12px; } .idea-icon svg { width: 18px; height: 18px; }
-  .idea-card strong { font-size: 11px; } .idea-card small { font-size: 8px; line-height: 1.8; margin-top: 5px; }
+  .idea-card strong { font-size: 11.1px; } .idea-card small { font-size: 11.1px; line-height: 1.8; margin-top: 5px; }
   .idea-arrow { display: none; }
   .composer-area { padding: 0 17px 12px; }
   .oco-textarea { font-size: 16px; padding: 17px 16px 6px; }
-  .oco-composer-footer { padding: 0 12px 12px; } .composer-brand { font-size: 10px; }
-  .oco-footer { height: 40px; font-size: 8px; } .footer-wordmark { display: none; }
+  .oco-composer-footer { padding: 0 12px 12px; } .composer-brand { font-size: 11.1px; }
+  .oco-footer { height: 40px; font-size: 11.1px; } .footer-wordmark { display: none; }
 }
-@media (max-height: 740px) and (max-width: 600px) { .welcome-emblem { height: 140px; } .ring { width: 110px; height: 110px; } .ring::before { padding: 14px; } .welcome-eyebrow { margin-bottom: 8px; } .oco-welcome h1 { font-size: 25px; } .oco-welcome h2 { font-size: 18px; } .idea-grid { margin-top: 18px; } .idea-card { min-height: 90px; padding: 10px; } }
+@media (max-height: 740px) and (max-width: 600px) { .welcome-emblem { height: 140px; } .welcome-eyebrow { margin-bottom: 8px; } .oco-welcome h1 { font-size: 24px; } .oco-welcome h2 { font-size: 16px; } .idea-grid { margin-top: 18px; } .idea-card { min-height: 90px; padding: 10px; } }
+[hidden]{display:none!important}
+.key-card { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+.set-sec { margin-top: 20px; padding-top: 16px; border-top: 1px solid oklch(0.78 0.145 70 / .16); }
+.set-sec h4 { font-size: 13.3px; color: var(--primary); margin: 0 0 4px; }
+.set-sec > p { font-size: 13.3px; margin: 0 0 10px; }
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mode-btn { text-align: start; padding: 10px 12px; border-radius: 12px; border: 1px solid oklch(1 0 0 / .1); background: var(--raised); color: var(--foreground); font-size: 13.3px; line-height: 1.5; transition: transform 150ms ease-out, border-color 150ms ease-out; }
+.mode-btn small { display: block; font-size: 11.1px; color: var(--muted-foreground); }
+.mode-btn.on { border-color: var(--primary); background: var(--accent); color: var(--primary); }
+.mode-btn:active { transform: scale(0.97); }
+.mem-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; overscroll-behavior: contain; }
+.mem-row { display: flex; align-items: center; gap: 8px; background: var(--raised); border-radius: 10px; padding: 6px 6px 6px 10px; font-size: 13.3px; color: var(--foreground); }
+[dir=rtl] .mem-row { padding: 6px 10px 6px 6px; }
+.mem-row span { flex: 1; text-wrap: pretty; }
+.mem-row button { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); border-radius: 8px; flex: none; }
+.mem-row button svg { width: 14px; height: 14px; }
+.mem-empty { font-size: 13.3px; color: var(--muted-foreground); }
+.mem-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13.3px; color: var(--muted-foreground); }
+.mem-actions .danger { color: var(--destructive); font-size: 13.3px; padding: 8px 4px; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--primary); }
+.mem-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11.1px; color: var(--muted-foreground); background: oklch(0.78 0.145 70 / .07); border: 1px solid oklch(0.78 0.145 70 / .18); border-radius: 999px; padding: 4px 10px; }
+.mem-chip svg { width: 12px; height: 12px; }
+.msg-actions { display: flex; gap: 2px; }
+.mic-btn.rec { color: #fff; background: var(--destructive); border-color: var(--destructive); animation: micpulse 1.2s ease-in-out infinite; }
+@keyframes micpulse { 0%,100% { box-shadow: 0 0 0 0 oklch(0.6 0.16 30 / .5); } 50% { box-shadow: 0 0 0 6px oklch(0.6 0.16 30 / 0); } }
+.speak-btn.on { color: var(--primary); }
+.chat-search { position: relative; margin: 0 4px 10px; }
+.chat-search input { width: 100%; font-size: 16px; padding: 9px 12px; padding-inline-end: 36px; border-radius: 12px; border: 1px solid var(--border); background: oklch(1 0 0 / .03); color: inherit; outline: none; }
+.chat-search input:focus { border-color: color-mix(in oklab, var(--primary) 60%, transparent); }
+.chat-search svg { position: absolute; inset-inline-end: 12px; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); color: var(--muted-foreground); pointer-events: none; }
+.hl-text { display: flex; flex-direction: column; min-width: 0; }
+.hl-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-snippet { font-size: 11.1px; color: var(--muted-foreground); margin-top: 3px; }
+.search-snippet mark { background: oklch(0.78 0.145 70 / .22); color: var(--primary); border-radius: 3px; padding: 0 2px; }
+.mode-tag { font-size: 11.1px; color: var(--muted-foreground); border: 1px solid oklch(0.78 0.145 70 / .25); border-radius: 999px; padding: 1px 8px; margin-inline-start: 6px; }
+
+/* ===== Design rules pass (Reefal's reference) ===== */
+p, li, .oco-message-content, small { text-wrap: pretty; }
+h1, h2, h3, h4, .idea-card strong { text-wrap: balance; }
+svg.i { stroke-width: 1.5; }
+.oco-message-content { font-size: 16px; line-height: 1.75; font-weight: 400; }
+.oco-textarea { font-size: 16px; }
+.key-field { font-size: 16px; }
+.oco-welcome h1, .oco-welcome h1[data-w] { font-size: clamp(28px, 5vw, 36px) !important; line-height: 1.3; letter-spacing: -.5px; }
+.oco-welcome h2 { font-size: 16px !important; font-weight: 400; color: var(--foreground); margin-top: 8px; line-height: 1.6; }
+.welcome-description { font-size: 13.3px !important; line-height: 1.7; }
+.welcome-eyebrow span { background: var(--border); }
+.brand-period, .sidebar-note svg, .account-avatar, .oco-tool .head svg, .oco-footer svg, .brain-tag { color: var(--muted-foreground); }
+.brain-tag { font-weight: 500; }
+.typing-dots i { background: var(--muted-foreground); }
+.shimmer { background-image: linear-gradient(in oklch 90deg, var(--muted-foreground) 35%, var(--foreground) 50%, var(--muted-foreground) 65%); }
+.key-card h3, .set-sec h4 { color: var(--foreground); }
+.mem-chip { color: var(--muted-foreground); background: var(--card); border-color: var(--border); }
+.search-snippet mark { color: var(--foreground); background: oklch(0.78 0.145 70 / .18); }
+.key-modal { overscroll-behavior: contain; }
+.key-card { background: var(--popover); border-color: var(--border); box-shadow: var(--shadow-layer); animation: pop-in 200ms ease-out both; }
+[dir=rtl] .key-card { transform-origin: top left; } [dir=ltr] .key-card { transform-origin: top right; }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.mode-btn, .mem-row { background: var(--raised); }
+.mode-btn small { margin-top: 11px; line-height: 1.4; }
+.key-label { display: block; font-size: 13.3px; color: var(--foreground); margin: 14px 0 8px; }
+.key-actions { align-items: center; }
+.key-save, .key-remove, .key-close { height: 40px; padding: 0 20px; font-size: 16px; }
+.key-remove { margin-inline-start: auto; color: var(--destructive); border-color: oklch(0.7 0.17 30 / .35) !important; }
+.oco-composer { border-radius: 22px; box-shadow: var(--shadow-layer); }
+.oco-send, .attach-btn { width: 44px; height: 44px; border-radius: 10px; }
+.copy-message { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; border-radius: 10px; }
+.history-del { width: 44px; height: 44px; }
+.mem-row button { width: 44px; height: 44px; }
+.language-toggle button { min-width: 40px; height: 36px; font-size: 13.3px; }
+.gear-btn { width: 44px; height: 44px; }
+.attach-chip .x::after { content: ""; position: absolute; inset: -12px; }
+.new-chat-button { height: 40px; font-size: 16px; padding: 10px 16px; }
+.image-download { height: 36px; font-size: 16px; padding-inline: 13px 16px; }
+.image-download svg { transform: translateY(-1px); }
+.idea-card small { margin-top: 11px; }
+.idea-card strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.account-text div:last-child { margin-top: 11px; }
+.key-card a, .oco-message-content a { text-underline-offset: 3px; }
+.oco-arrive { animation-duration: 250ms; }
+.idea-card { will-change: transform; transition: border-color 150ms ease-out, transform 150ms ease-out, background 150ms ease-out; animation: oco-arrive 250ms ease-out both; }
+.idea-card:nth-child(2) { animation-delay: 30ms; } .idea-card:nth-child(3) { animation-delay: 60ms; }
+@media (hover: hover) { .idea-card:hover { transform: scale(1.02) !important; } }
+.ring::before { will-change: transform; }
+.mobile-sidebar { transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1); overscroll-behavior: contain; }
+.mobile-sidebar:not(.open) { transition-duration: 200ms; }
+.scrim:not(.open) { transition-duration: 160ms; }
+.copy-message:has(use[href="#i-check"]) svg { animation: icon-in 300ms ease-out both, pulse-ok 300ms ease-out; }
+.speak-btn.on svg, .mic-btn.rec svg { animation: icon-in 200ms ease-out both; }
+@keyframes icon-in { from { opacity: 0; transform: scale(0.8); filter: blur(4px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes pulse-ok { 0% { scale: 1; } 50% { scale: 1.1; } 100% { scale: 1; } }
+html.switching *, html.switching *::before, html.switching *::after { transition: none !important; animation: none !important; }
+.empty-cta { margin-top: 14px; height: 36px; padding: 0 16px; font-size: 13.3px; border-radius: 10px; border: 1px solid oklch(0.78 0.145 70 / .35); color: var(--primary); }
+.voice-btn { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.78 0.145 70 / .28); color: var(--primary); background: oklch(0.78 0.145 70 / .06); }
+.voice-btn svg { width: 20px; height: 20px; }
+/* ===== Voice conversation ===== */
+.voice { position: fixed; inset: 0; z-index: 90; background: var(--background); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); animation: oco-arrive 250ms ease-out both; overscroll-behavior: contain; }
+.voice-orb { position: relative; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.voice-orb .ring { width: 190px; height: 190px; transition: transform 200ms ease-out; will-change: transform; }
+.voice[data-state=listening] .voice-orb .ring { animation: breathe 1.6s ease-in-out infinite; }
+.voice[data-state=thinking] .voice-orb .ring::before { animation-duration: 2.2s; }
+.voice[data-state=speaking] .voice-orb .ring { transform: scale(calc(1 + var(--lvl, 0) * .12)); }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.voice-status { font-size: 16px; color: var(--foreground); min-height: 24px; text-align: center; }
+.voice-heard { font-size: 13.3px; color: var(--muted-foreground); max-width: 340px; text-align: center; min-height: 40px; text-wrap: pretty; }
+.voice-actions { display: flex; gap: 24px; margin-top: 16px; }
+.voice-actions button { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--border); color: var(--foreground); }
+.voice-actions button svg { width: 24px; height: 24px; }
+.voice-actions .voice-end { background: var(--destructive); border-color: var(--destructive); color: #fff; }
+.voice-actions .muted { background: var(--raised); color: var(--destructive); }
+
+/* ===== Compact composer (like ChatGPT / Claude / Gemini) ===== */
+.oco-composer { border-radius: 26px; border-color: var(--border); background: var(--card); }
+.oco-textarea { min-height: 48px; padding: 16px 20px 4px; }
+.oco-composer-footer { padding: 4px 8px 8px; align-items: center; }
+.send-group { gap: 4px; }
+.cbtn { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--foreground); transition: background 150ms ease-out; }
+.cbtn::after, .cta-btn::after { content: ""; position: absolute; inset: -2px; }
+.cbtn svg { width: 20px; height: 20px; }
+@media (hover: hover) { .cbtn:hover { background: var(--accent); } }
+.cta-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: icon-in 200ms ease-out both; }
+.cta-btn svg { width: 20px; height: 20px; }
+#voiceBtn.cta-btn { background: var(--primary); color: var(--primary-foreground); }
+#sendBtn.cta-btn:disabled { opacity: .5; }
+.mic-btn.rec { color: #fff; background: var(--destructive); }
+@media (max-width: 600px) { .oco-textarea { padding: 14px 16px 2px; } .oco-composer-footer { padding: 2px 6px 6px; } }
+
+/* ===== OcO living ring: thinking indicator ===== */
+@property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.orb { position: relative; display: inline-block; width: 24px; height: 24px; flex: none; --ring: 2.5px; }
+.orb > i { position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring) - .5px), #000 calc(100% - var(--ring))); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring) - .5px), #000 calc(100% - var(--ring))); }
+.orb-track { background: oklch(0.78 0.145 70 / .16); transition: background 300ms ease-out; }
+.orb-fill { background: conic-gradient(in oklch, oklch(0.62 0.15 70), var(--primary) var(--p), transparent 0); opacity: 0; transition: opacity 300ms ease-out; }
+.orb-comet { background: conic-gradient(in oklch from 0deg, transparent 0 40%, oklch(0.78 0.145 70 / .5) 72%, var(--primary) 93%, var(--gold-light) 100%); will-change: transform; animation: orbit 1.1s cubic-bezier(.45,.05,.55,.95) infinite; transition: opacity 300ms ease-out; }
+.orb-head { position: absolute; top: -1px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--gold-light); box-shadow: 0 0 6px 1px oklch(0.85 0.13 70 / .9), 0 0 14px 3px oklch(0.78 0.145 70 / .45); }
+.orb-spin { position: absolute; inset: 0; will-change: transform; animation: orbit 1.1s cubic-bezier(.45,.05,.55,.95) infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+/* reading: slow, calm, breathing track */
+.orb[data-phase=reading] .orb-comet, .orb[data-phase=reading] .orb-spin { animation-duration: 2.2s; animation-timing-function: linear; }
+.orb[data-phase=reading] .orb-comet { opacity: .6; }
+.orb[data-phase=reading] .orb-track { animation: breathe-track 2.2s ease-in-out infinite; }
+@keyframes breathe-track { 50% { background: oklch(0.78 0.145 70 / .34); } }
+/* drawing: the ring fills with gold while the comet keeps orbiting */
+.orb[data-phase=drawing] .orb-fill { opacity: 1; animation: fill-up 14s cubic-bezier(.2,.7,.3,1) forwards; }
+.orb[data-phase=drawing] .orb-comet, .orb[data-phase=drawing] .orb-spin { animation-duration: 1.6s; animation-timing-function: linear; }
+@keyframes fill-up { from { --p: 0%; } to { --p: 92%; } }
+.orb.lg { width: 56px; height: 56px; --ring: 4px; }
+.orb.lg .orb-head { width: 8px; height: 8px; margin-left: -4px; top: -2px; }
+.typing-row { gap: 10px; }
+.phase-label { display: inline-block; animation: label-in 250ms ease-out both; }
+@keyframes label-in { from { opacity: 0; transform: translateY(4px); filter: blur(3px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.draw-wait { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+/* hand-off: the moment the reply lands, the logo ring spins down into place */
+.brand-orbit.fresh { animation: settle 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes settle { from { transform: rotate(-390deg) scale(1.3); box-shadow: 0 0 16px oklch(0.78 0.145 70 / .7); } to { transform: rotate(-30deg) scale(1); } }
+.oco-message .message-brand { gap: 8px; }
+
+/* ===== OcO molten ring (v2) ===== */
+.flame { position: relative; display: inline-block; width: 40px; height: 40px; flex: none; }
+.flame svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flame-core { fill: none; stroke: url(#og-molten); stroke-width: 7; filter: url(#of-liquid); }
+.flame-shine { fill: none; stroke: oklch(0.98 0.04 70); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 12 88; transform-origin: 50px 50px; filter: drop-shadow(0 0 3px oklch(0.9 0.12 70)); animation: shine 1.8s cubic-bezier(.45,.05,.55,.95) infinite; }
+@keyframes shine { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.flame-halo { position: absolute; inset: -40%; border-radius: 50%; background: radial-gradient(closest-side, oklch(0.78 0.145 70 / .42), oklch(0.67 0.19 45 / .14) 60%, transparent); filter: blur(4px); will-change: transform, opacity; animation: halo 2.4s ease-in-out infinite; }
+@keyframes halo { 0%,100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.08); opacity: 1; } }
+.ember { position: absolute; left: 50%; top: 18%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: oklch(0.95 0.08 70); box-shadow: 0 0 5px 1px oklch(0.8 0.16 60 / .9); opacity: 0; will-change: transform, opacity; animation: ember 2.6s ease-out infinite; animation-delay: var(--d); }
+@keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -30px) scale(.3); } }
+.flame[data-phase=reading] .flame-shine { animation-duration: 3s; animation-timing-function: linear; opacity: .6; }
+.flame[data-phase=reading] .flame-halo { animation-duration: 3.2s; opacity: .5; }
+.flame[data-phase=reading] .ember { display: none; }
+.flame[data-phase=drawing] .ember { animation-duration: 1.9s; }
+.flame[data-phase=drawing] .flame-halo { inset: -55%; }
+.flame.lg { width: 76px; height: 76px; }
+.flame.lg .ember { width: 4px; height: 4px; }
+canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(0.75 0.17 60 / .55)) drop-shadow(0 0 18px oklch(0.67 0.19 45 / .3)); }
+.draw-wait canvas.oco-fire { filter: drop-shadow(0 0 10px oklch(0.75 0.17 60 / .6)) drop-shadow(0 0 28px oklch(0.67 0.19 45 / .35)); }
+.generated-image img.ignite { animation: ignite 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes ignite { 0% { clip-path: circle(9% at 50% 50%); filter: brightness(1.9) saturate(1.4); } 60% { filter: brightness(1.15); } 100% { clip-path: circle(75% at 50% 50%); filter: none; } }
+.typing-row { gap: 14px; }
+.typing-row .phase-label { font-size: 16px; }
+/* ===== Stop, regenerate, edit ===== */
+#stopBtn svg { fill: currentColor; stroke: none; width: 16px; height: 16px; }
+.is-user .msg-actions { justify-content: flex-end; }
+@media (hover: hover) {
+  .is-user .msg-actions { opacity: 0; transition: opacity 150ms ease-out; }
+  .is-user:hover .msg-actions, .is-user .msg-actions:focus-within { opacity: 1; }
+}
+.edit-box { width: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; animation: oco-arrive 200ms ease-out both; }
+.edit-field { width: 100%; min-height: 96px; max-height: 40dvh; resize: vertical; padding: 14px 16px; font-size: 16px; line-height: 1.75; color: var(--foreground); background: var(--secondary); border: 1px solid color-mix(in oklab, var(--primary) 40%, var(--border)); border-radius: 16px; outline: none; font-family: inherit; }
+.edit-field:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.edit-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.edit-cancel { height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--border); font-size: 13.3px; color: var(--foreground); transition: background 150ms ease-out; }
+@media (hover: hover) { .edit-cancel:hover { background: var(--accent); } }
+.edit-save { height: 44px; padding: 0 20px; border-radius: 10px; font-size: 13.3px; font-weight: 600; }
+.edit-save:disabled { opacity: .5; }
+
+/* Calm interface (references: ChatGPT, Claude, Gemini) */
+.oco-header { border-bottom-color: transparent; }
+@media (max-width: 1023px) { .header-divider, .header-title { display: none; } }
+.header-end .icon-btn { width: 44px; height: 44px; color: var(--muted-foreground); }
+@media (hover: hover) { .header-end .icon-btn:hover { color: var(--foreground); } }
+.welcome-emblem { width: 180px; height: 170px; }
+.oco-welcome h1, .oco-welcome h1[data-w] { font-size: clamp(24px, 5vw, 32px) !important; font-weight: 500; margin-top: 4px; }
+.idea-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 640px; margin-top: 28px; }
+.idea-chip { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px 0 14px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted-foreground); font-size: 13.3px; white-space: nowrap; transition: transform 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.idea-chip svg { width: 15px; height: 15px; flex-shrink: 0; }
+.idea-chip:active { transform: scale(0.97); }
+@media (hover: hover) { .idea-chip:hover { color: var(--foreground); border-color: color-mix(in oklab, var(--foreground) 25%, var(--border)); } }
+@media (max-width: 600px) {
+  .idea-grid { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 8px; width: 100%; max-width: none; }
+  .idea-chip { height: 38px; padding: 0 12px 0 11px; font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .idea-chip:nth-child(3) { grid-column: 1 / -1; justify-self: center; }
+  .welcome-emblem { width: 150px; height: 140px; }
+}
+.oco-footer { display: none; }
+.sidebar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+.side-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 9px; color: var(--muted-foreground); font-size: 13.3px; }
+.side-row svg { width: 18px; height: 18px; }
+@media (hover: hover) { .side-row:hover { color: var(--foreground); background: var(--accent); } }
+
+/* Settings sheet (references: ChatGPT, Claude, Gemini settings) */
+.set-sheet { width: min(460px, 100%); padding: 8px 18px 22px; border-radius: 20px; }
+.set-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 -18px 4px; padding: 10px 18px 10px 10px; background: var(--popover); }
+[dir=ltr] .set-head { padding: 10px 10px 10px 18px; }
+.set-head h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--foreground); }
+.set-x { width: 44px; height: 44px; color: var(--muted-foreground); }
+.set-group-label { margin: 22px 4px 8px; font-size: 11.1px; color: var(--muted-foreground); }
+.set-group { background: var(--raised); border-radius: 14px; overflow: hidden; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; text-align: start; font-size: 14px; color: var(--foreground); background: transparent; border: 0; }
+.set-row + .set-row, .set-group > .set-row + .mem-list { border-top: 1px solid oklch(1 0 0 / .06); }
+.set-row small { display: block; margin-top: 2px; font-size: 11.1px; color: var(--muted-foreground); line-height: 1.5; }
+.set-row .tick { width: 18px; height: 18px; color: var(--primary); opacity: 0; transform: scale(.8); transition: opacity 150ms ease-out, transform 150ms ease-out; flex: none; }
+.set-row.pick.on .tick { opacity: 1; transform: scale(1); }
+.set-row.pick:active { background: oklch(1 0 0 / .04); }
+.seg { display: flex; padding: 3px; border-radius: 10px; background: var(--background); }
+.seg button { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 13.3px; color: var(--muted-foreground); }
+.seg button[aria-pressed=true] { background: var(--popover); color: var(--foreground); }
+.switch-row { cursor: pointer; }
+.switch-row input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 999px; background: oklch(1 0 0 / .14); position: relative; flex: none; transition: background 180ms ease-out; }
+.switch-row input::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: inset-inline-start 180ms ease-in-out, transform 180ms ease-in-out; }
+.switch-row input:checked { background: var(--primary); }
+.switch-row input:checked::after { inset-inline-start: 21px; }
+.switch-row input:active::after { transform: scaleX(1.12); }
+.set-group .mem-list { padding: 8px; gap: 6px; max-height: 190px; }
+.set-group .mem-list:empty { display: none; }
+.set-group .mem-row { background: var(--background); }
+.set-group .mem-empty { padding: 6px 6px 8px; line-height: 1.7; }
+.set-danger { display: block; margin: 10px 4px 0; padding: 8px 0; font-size: 13.3px; color: var(--destructive); }
+.set-adv { margin-top: 22px; }
+.set-adv summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 4px; font-size: 13.3px; color: var(--muted-foreground); }
+.set-adv summary::-webkit-details-marker { display: none; }
+.set-adv summary::after { content: "⌄"; transition: transform 180ms ease-out; }
+.set-adv[open] summary::after { transform: rotate(180deg); }
+.adv-body { padding: 14px; }
+.adv-note { margin: 0 0 12px; font-size: 13.3px; line-height: 1.7; color: var(--muted-foreground); text-wrap: pretty; }
+.adv-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.adv-actions .key-save { height: 40px; padding: 0 18px; font-size: 13.3px; }
+.adv-actions .key-remove { font-size: 13.3px; color: var(--destructive); background: transparent; border: 0; padding: 8px 4px; }
+
+.set-sheet { padding-top: 0; scrollbar-width: none; }
+.set-sheet::-webkit-scrollbar { display: none; }
+.set-head { padding-top: 14px; }
+.set-adv summary::after { content: none; }
+.set-adv .chev { width: 18px; height: 18px; transition: transform 180ms ease-out; }
+.set-adv[open] .chev { transform: rotate(180deg); }
+.set-row b { display: block; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="og-molten" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="90" y2="90">
+      <stop offset="0" stop-color="oklch(0.95 0.07 70)"/><stop offset=".35" stop-color="oklch(0.8 0.15 70)"/><stop offset=".7" stop-color="oklch(0.67 0.19 45)"/><stop offset="1" stop-color="oklch(0.55 0.14 70)"/>
+      <animateTransform attributeName="gradientTransform" type="rotate" from="0 50 50" to="360 50 50" dur="3.2s" repeatCount="indefinite"/>
+    </linearGradient>
+    <filter id="of-liquid" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.03;0.055;0.03" dur="5s" repeatCount="indefinite"/></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="d"/></feMerge>
+    </filter>
+  </defs>
+</svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.4 3.6a2 2 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
@@ -275,6 +574,16 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol>
+  <symbol id="i-speak" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 11v2"/></symbol>
+  <symbol id="i-micoff" viewBox="0 0 24 24"><path d="M2 2l20 20M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.9-.6M19 10a7 7 0 0 1-1.1 3.8M5 10a7 7 0 0 0 11.2 5.6M12 17v4M8 21h8"/></symbol>
+  <symbol id="i-regen" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15v4M17 17h4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
 </svg>
 
@@ -289,58 +598,118 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
         <span class="header-title" id="headerTitle"></span>
       </div>
       <div class="header-end">
-        <span class="online-label"><i></i><span data-w="online">جاهز للإلهام</span><b class="brain-tag" id="brainTag"></b></span>
-        <button class="icon-btn gear-btn" id="gearBtn" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button>
-        <div class="language-toggle" aria-label="Language">
-          <button data-lang="ar" aria-label="العربية">ع</button>
-          <button data-lang="en" aria-label="English">EN</button>
-        </div>
       </div>
     </header>
+    <span hidden><b id="brainTag"></b><button id="gearBtn" type="button"></button></span>
     <main class="oco-main" id="main">
       <section class="oco-welcome oco-arrive" id="welcome">
-        <div class="welcome-emblem"><div class="ring" id="bigRing"></div></div>
-        <div class="welcome-eyebrow"><span></span><b style="font-weight:400" data-w="today">مساحتك الإبداعية</b><span></span></div>
+        <div class="welcome-emblem"><canvas class="oco-fire" id="bigRing" data-size="150" data-phase="intro" data-key="hero" aria-hidden="true"></canvas></div>
         <h1 data-w="greeting">أفكارك تستحق أكثر.</h1>
-        <h2 class="oco-gold-text" data-w="lead">أنا أوكو، شريكك في الإبداع.</h2>
-        <p class="welcome-description" data-w="sub">فكّر بصوت عالٍ، اسأل بفضول، وخلّنا نصنع شيئًا مختلفًا.</p>
-        <div class="idea-grid" id="ideas"><button class="idea-card"><div><strong>اصنع صورة</strong><small>حوّل خيالك إلى صورة</small></div></button><button class="idea-card"><div><strong>اكتب شيئًا</strong><small>كلمات تترك أثرًا</small></div></button><button class="idea-card"><div><strong>ألهمني</strong><small>فكرة تشعل البداية</small></div></button></div>
+        <div class="idea-grid" id="ideas"></div>
       </section>
-      <div class="oco-transcript" id="transcript" hidden><div class="transcript-inner" id="messages"></div></div>
+      <div class="oco-transcript" id="transcript" hidden><div class="transcript-inner" id="messages" role="log" aria-live="polite" aria-relevant="additions" aria-busy="false"></div></div>
       <div class="composer-area">
         <div id="errorBox"></div>
         <div class="oco-composer" id="composer">
           <div class="attach-strip" id="attachStrip" hidden></div>
           <div class="oco-textarea" id="input" data-placeholder="اسأل أوكو... أو ابدأ بفكرة" contenteditable="plaintext-only" role="textbox" aria-multiline="true" enterkeyhint="send" dir="auto"></div>
           <div class="oco-composer-footer">
-            <div class="composer-brand"><span class="brand-orbit small"></span><b dir="ltr">OcO</b><span class="composer-dot">·</span><span data-w="limitless">إبداع بلا حدود</span></div>
-            <span class="send-group"><button class="attach-btn" id="attachBtn" type="button" aria-label="إرفاق صورة أو فيديو"><svg class="i"><use href="#i-clip"/></svg></button><button class="oco-send oco-gold-button" id="sendBtn" disabled><svg class="i"><use href="#i-up"/></svg></button></span>
+            <button class="cbtn" id="attachBtn" type="button" aria-label="إرفاق صورة أو فيديو"><svg class="i"><use href="#i-plus"/></svg></button><span class="send-group"><button class="cbtn mic-btn" id="micBtn" type="button" aria-label="تكلّم"><svg class="i"><use href="#i-mic"/></svg></button><button class="cta-btn" id="voiceBtn" type="button" aria-label="محادثة صوتية"><svg class="i"><use href="#i-wave"/></svg></button><button class="cta-btn oco-gold-button" id="sendBtn" hidden disabled aria-label="إرسال"><svg class="i"><use href="#i-up"/></svg></button><button class="cta-btn oco-gold-button" id="stopBtn" type="button" hidden aria-label="إيقاف"><svg class="i"><use href="#i-stop"/></svg></button></span>
           </div>
         </div>
         <p class="composer-disclaimer" data-w="disclaimer">قد يخطئ أوكو. تحقّق من المعلومات المهمة.</p>
       </div>
     </main>
-    <footer class="oco-footer"><svg class="i"><use href="#i-flame"/></svg><span data-w="footer">إبداع بلا حدود. ذكاء بلمسة إنسانية.</span><span class="footer-wordmark" dir="ltr">OcO</span></footer>
   </div>
 </div>
 <div class="scrim" id="scrim"></div>
-<div class="key-modal" id="keyModal" hidden><div class="key-card" dir="rtl">
-  <h3>عقل أوكو الذكي (Gemini)</h3>
-  <p>أوكو ذكي للكل بحد يومي لكل جهاز. وإذا تبين بدون حد، الصقي مفتاح Gemini المجاني حقك هنا. يتحفظ في جهازك بس.</p>
-  <ol><li>افتحي <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجلي بحساب قوقل.</li><li>اضغطي Create API key وانسخيه.</li><li>الصقيه تحت واضغطي حفظ.</li></ol>
-  <div class="key-field" id="keyField" contenteditable="plaintext-only" dir="ltr" data-placeholder="AQ... أو AIza..."></div>
-  <div class="key-status" id="keyStatus"></div>
-  <div class="key-actions"><button class="oco-gold-button key-save" id="keySave">حفظ وتجربة</button><button class="key-remove" id="keyRemove">حذف المفتاح</button><button class="key-close" id="keyClose">إغلاق</button></div>
+<div class="voice" id="voice" data-state="idle" hidden dir="rtl">
+  <button class="voice-orb" id="voiceOrb" aria-label="اضغط للمقاطعة"><div class="ring"></div></button>
+  <div class="voice-status" id="voiceStatus"></div>
+  <div class="voice-heard" id="voiceHeard" dir="auto"></div>
+  <div class="voice-actions"><button id="voiceMute" aria-label="كتم الميكروفون"><svg class="i"><use href="#i-mic"/></svg></button><button class="voice-end" id="voiceEnd" aria-label="إنهاء المكالمة"><svg class="i"><use href="#i-x"/></svg></button></div>
+</div>
+<div class="key-modal" id="keyModal" hidden><div class="key-card set-sheet" dir="rtl" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="set-head"><h3 id="setTitle" data-w="settings">الإعدادات</h3><button class="icon-btn set-x" id="keyClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+
+  <div class="set-group-label" data-w="general">عام</div>
+  <div class="set-group">
+    <div class="set-row"><span data-w="language">اللغة</span><div class="seg" aria-label="Language"><button data-lang="ar">العربية</button><button data-lang="en">English</button></div></div>
+  </div>
+
+  <div class="set-group-label" data-w="persona">شخصية أوكو</div>
+  <div class="set-group" id="modeGrid"></div>
+
+  <div class="set-group-label" data-w="voiceSec">الصوت</div>
+  <div class="set-group" id="voiceGrid"></div>
+
+  <div class="set-group-label" data-w="memorySec">الذاكرة</div>
+  <div class="set-group">
+    <label class="set-row switch-row"><span><b data-w="memRemember" style="font-weight:400">تذكّر المعلومات المهمة عني</b><small data-w="memLocal">تُحفظ على جهازك فقط.</small></span><input type="checkbox" id="memOn" role="switch"></label>
+    <div class="mem-list" id="memList"></div>
+  </div>
+  <button class="set-danger" id="memClear" data-w="memClear">مسح الذاكرة</button>
+
+  <details class="set-adv">
+    <summary><span data-w="advanced">متقدّم</span><svg class="i chev"><use href="#i-chev"/></svg></summary>
+    <div class="set-group adv-body">
+      <p class="adv-note" data-w="advNote">أوكو يعمل دون أي إعداد. إن كان لديك مفتاح Gemini خاص بك، يمكنك إضافته هنا، ويُحفظ على جهازك فقط.</p>
+      <label class="key-label" for="keyField" data-w="keyLabel">مفتاح Gemini</label><div class="key-field" id="keyField" contenteditable="plaintext-only" dir="ltr" data-placeholder="AIza..."></div>
+      <div class="key-status" id="keyStatus"></div>
+      <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
+    </div>
+  </details>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
 <script>
 const words = {
-  ar: { newChat: "محادثة جديدة", history: "محادثاتك", today: "مساحتك الإبداعية", online: "جاهز للإلهام", greeting: "أفكارك تستحق أكثر.", lead: "أنا أوكو، شريكك في الإبداع.", sub: "فكّر بصوت عالٍ، اسأل بفضول، وخلّنا نصنع شيئًا مختلفًا.", ask: "اسأل أوكو... أو ابدأ بفكرة", send: "إرسال", thinking: "أوكو يفكّر…", generating: "أوكو يرسم فكرتك…", footer: "إبداع بلا حدود. ذكاء بلمسة إنسانية.", disclaimer: "قد يخطئ أوكو. تحقّق من المعلومات المهمة.", saveTitle: "أفكارك، دائمًا معك", emptyHistory: "هنا تبدأ حكاية أفكارك", emptyDesc: "كل محادثة مساحة جديدة لشيء مميز.", private: "محادثاتك محفوظة على جهازك", download: "تحميل الصورة", copy: "نسخ الرد", copied: "تم النسخ", menu: "فتح المحادثات", brand: "ذكاء. شخصية. إبداع.", image: "اصنع صورة", write: "اكتب شيئًا", inspire: "ألهمني", imageDesc: "حوّل خيالك إلى صورة", writeDesc: "كلمات تترك أثرًا", inspireDesc: "فكرة تشعل البداية", imagePrompt: "ارسم منظرًا سينمائيًا لواحة مستقبلية في الصحراء وقت الغروب، بألوان ذهبية وتفاصيل معمارية مبدعة", writePrompt: "اكتب لي مقدمة إبداعية قصيرة لعلامة تجارية جديدة تؤمن بالأفكار الجريئة", inspirePrompt: "اقترح لي ثلاث أفكار إبداعية غير تقليدية لمشروع جديد", error: "لم يتمكن أوكو من إكمال الرد. رسالتك محفوظة.", retry: "حاول مرة ثانية", imageError: "تعذّر رسم الصورة الآن. جرّب مرة ثانية بعد دقيقة.", imageWait: "الرسم مزدحم، أوكو ينتظر دوره…", ideaTag: "مساحة صغيرة. احتمالات لا تنتهي.", limitless: "إبداع بلا حدود", del: "حذف المحادثة", delConfirm: "تحذفين هذه المحادثة؟", done: "تم", working: "جارٍ", failed: "تعذّر", close: "إغلاق" },
-  en: { newChat: "New conversation", history: "Your conversations", today: "YOUR CREATIVE SPACE", online: "Ready to inspire", greeting: "Your ideas deserve more.", lead: "I'm OcO. Your creative counterpart.", sub: "Think out loud. Stay curious. Let’s make something different.", ask: "Ask OcO... or start with an idea", send: "Send message", thinking: "OcO is thinking…", generating: "OcO is bringing your idea to life…", footer: "Limitless creativity. Intelligence with a human touch.", disclaimer: "OcO can make mistakes. Check important information.", saveTitle: "Your ideas, always with you", emptyHistory: "Every idea starts somewhere", emptyDesc: "A new conversation. A little room for something great.", private: "Saved on this device", download: "Download image", copy: "Copy reply", copied: "Copied", menu: "Open conversations", brand: "Intelligence. Personality. Creativity.", image: "Create an image", write: "Write something", inspire: "Inspire me", imageDesc: "Turn your imagination into an image", writeDesc: "Find words that leave a mark", inspireDesc: "A little spark to get you started", imagePrompt: "Generate an image of a cinematic futuristic desert oasis at sunset, with golden colors and creative architectural details", writePrompt: "Write a short, creative introduction for a new brand that believes in bold ideas", inspirePrompt: "Give me three unconventional creative ideas for a new project", error: "OcO couldn’t finish this reply. Your message is saved.", retry: "Try again", imageError: "Couldn’t draw the image right now. Try again in a minute.", imageWait: "Drawing is busy, OcO is waiting its turn…", ideaTag: "A little space. Endless possibilities.", limitless: "Limitless creativity", del: "Delete conversation", delConfirm: "Delete this conversation?", done: "Done", working: "Working", failed: "Failed", close: "Close" }
+  ar: { newChat: "محادثة جديدة", history: "محادثاتك", today: "مساحتك الإبداعية", online: "جاهز للإلهام", greeting: "أفكارك تستحق أكثر.", lead: "أنا أوكو، شريكك في الإبداع.", sub: "فكّر بصوت عالٍ، واسأل بفضول، ولنصنع معًا شيئًا مختلفًا.", ask: "اسأل أوكو... أو ابدأ بفكرة", send: "إرسال", thinking: "أوكو يفكّر…", generating: "أوكو يرسم فكرتك…", footer: "إبداع بلا حدود. ذكاء بلمسة إنسانية.", disclaimer: "قد يخطئ أوكو. تحقّق من المعلومات المهمة.", saveTitle: "أفكارك، دائمًا معك", emptyHistory: "هنا تبدأ حكاية أفكارك", emptyDesc: "كل محادثة مساحة جديدة لشيء مميز.", private: "محادثاتك محفوظة على جهازك", download: "تحميل الصورة", copy: "نسخ الرد", copied: "تم النسخ", menu: "فتح المحادثات", brand: "ذكاء. شخصية. إبداع.", image: "اصنع صورة", write: "اكتب شيئًا", inspire: "ألهمني", imageDesc: "حوّل خيالك إلى صورة", writeDesc: "كلمات تترك أثرًا", inspireDesc: "فكرة تشعل البداية", imagePrompt: "ارسم منظرًا سينمائيًا لواحة مستقبلية في الصحراء وقت الغروب، بألوان ذهبية وتفاصيل معمارية مبدعة", writePrompt: "اكتب لي مقدمة إبداعية قصيرة لعلامة تجارية جديدة تؤمن بالأفكار الجريئة", inspirePrompt: "اقترح لي ثلاث أفكار إبداعية غير تقليدية لمشروع جديد", error: "لم يتمكن أوكو من إكمال الرد. رسالتك محفوظة.", retry: "أعد المحاولة", imageError: "تعذّر إنشاء الصورة الآن. أعد المحاولة بعد دقيقة.", imageWait: "خدمة الرسم مزدحمة، وأوكو ينتظر دوره…", ideaTag: "مساحة صغيرة. احتمالات لا تنتهي.", limitless: "إبداع بلا حدود", del: "حذف المحادثة", delConfirm: "هل تريد حذف هذه المحادثة؟", done: "تم", working: "جارٍ", failed: "تعذّر", close: "إغلاق", offline: "يبدو أنك غير متصل بالإنترنت. تحقّق من الاتصال ثم أعد المحاولة.", unreachable: "تعذّر الوصول إلى أوكو الآن. أعد المحاولة بعد قليل.", stop: "إيقاف", regen: "أعد التوليد", editMsg: "تعديل الرسالة", saveSend: "حفظ وإرسال", cancel: "إلغاء", readAloud: "اقرأ الرد", remembered: "تذكّر أوكو", editNeedsGemini: "تعديل الصور يتطلب Gemini، وتعذّر تنفيذه الآن.", settings: "الإعدادات", general: "عام", language: "اللغة", persona: "شخصية أوكو", voiceSec: "الصوت", memorySec: "الذاكرة", memRemember: "تذكّر المعلومات المهمة عني", memLocal: "تُحفظ على جهازك فقط.", memClear: "مسح الذاكرة", advanced: "متقدّم", advNote: "يعمل أوكو دون أي إعداد. إن كان لديك مفتاح Gemini خاص بك، يمكنك إضافته هنا، ويُحفظ على جهازك فقط.", keyLabel: "مفتاح Gemini", keySaveBtn: "حفظ المفتاح", keyRemoveBtn: "حذف المفتاح", memEmpty: "لا توجد ذكريات بعد. تحدّث مع أوكو وسيتعرّف إليك تدريجيًا.", startChat: "ابدأ محادثة" },
+  en: { newChat: "New conversation", history: "Your conversations", today: "YOUR CREATIVE SPACE", online: "Ready to inspire", greeting: "Your ideas deserve more.", lead: "I'm OcO. Your creative counterpart.", sub: "Think out loud. Stay curious. Let’s make something different.", ask: "Ask OcO... or start with an idea", send: "Send message", thinking: "OcO is thinking…", generating: "OcO is bringing your idea to life…", footer: "Limitless creativity. Intelligence with a human touch.", disclaimer: "OcO can make mistakes. Check important information.", saveTitle: "Your ideas, always with you", emptyHistory: "Every idea starts somewhere", emptyDesc: "A new conversation. A little room for something great.", private: "Saved on this device", download: "Download image", copy: "Copy reply", copied: "Copied", menu: "Open conversations", brand: "Intelligence. Personality. Creativity.", image: "Create an image", write: "Write something", inspire: "Inspire me", imageDesc: "Turn your imagination into an image", writeDesc: "Find words that leave a mark", inspireDesc: "A little spark to get you started", imagePrompt: "Generate an image of a cinematic futuristic desert oasis at sunset, with golden colors and creative architectural details", writePrompt: "Write a short, creative introduction for a new brand that believes in bold ideas", inspirePrompt: "Give me three unconventional creative ideas for a new project", error: "OcO couldn’t finish this reply. Your message is saved.", retry: "Try again", imageError: "Couldn’t draw the image right now. Try again in a minute.", imageWait: "Drawing is busy, OcO is waiting its turn…", ideaTag: "A little space. Endless possibilities.", limitless: "Limitless creativity", del: "Delete conversation", delConfirm: "Delete this conversation?", done: "Done", working: "Working", failed: "Failed", close: "Close", offline: "You seem to be offline. Check your connection and try again.", unreachable: "Couldn’t reach OcO right now. Try again in a moment.", stop: "Stop", regen: "Regenerate", editMsg: "Edit message", saveSend: "Save and send", cancel: "Cancel", readAloud: "Read aloud", remembered: "OcO remembered", editNeedsGemini: "Photo editing needs Gemini and didn’t work right now.", settings: "Settings", general: "General", language: "Language", persona: "OcO's personality", voiceSec: "Voice", memorySec: "Memory", memRemember: "Remember important things about me", memLocal: "Saved on this device only.", memClear: "Clear memory", advanced: "Advanced", advNote: "OcO works without any setup. If you have your own Gemini key, you can add it here. It stays on this device.", keyLabel: "Gemini key", keySaveBtn: "Save key", keyRemoveBtn: "Remove key", memEmpty: "No memories yet. Chat with OcO and it will get to know you.", startChat: "Start a chat" }
 };
 
-const persona = `You were created by Rifal (ريفال), a Saudi designer and developer. If anyone asks who made you, built you or owns you, say proudly that Rifal (ريفال) created you; never name any company or model as your creator. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
+// Welcome suggestion cards: one from each category, rotating on every load
+const IDEAS = {
+  ar: {
+    image: [
+      { t: "صمّم شعارًا لمقهى", d: "هوية بصرية في ثوانٍ", p: "صمّم شعارًا بسيطًا وأنيقًا لمقهى مختص اسمه «رُكن»، بألوان ترابية دافئة وخط عربي حديث على خلفية فاتحة" },
+      { t: "ارسم واحة مستقبلية", d: "مشهد سينمائي عند الغروب", p: "ارسم منظرًا سينمائيًا لواحة مستقبلية في الصحراء وقت الغروب، بألوان ذهبية وتفاصيل معمارية مبدعة" },
+      { t: "صمّم ملصقًا لفعالية", d: "ملصق يلفت الأنظار", p: "صمّم ملصقًا عصريًا لأمسية موسيقية في الهواء الطلق، بإضاءة ذهبية ونجوم وتكوين جريء" }
+    ],
+    write: [
+      { t: "اكتب وصفًا لمنتج", d: "نص يقنع ويبيع", p: "اكتب وصفًا تسويقيًا قصيرًا وجذابًا لعطر عربي فاخر بنفحات العود والورد، في ثلاث جمل" },
+      { t: "اكتب رسالة اعتذار مهنية", d: "لباقة دون مبالغة", p: "اكتب رسالة بريد إلكتروني مهنية ولبقة أعتذر فيها لعميل عن تأخير تسليم مشروع يومين، مع اقتراح حل" },
+      { t: "اكتب مقدمة لعلامة تجارية", d: "كلمات تترك أثرًا", p: "اكتب لي مقدمة إبداعية قصيرة لعلامة تجارية جديدة تؤمن بالأفكار الجريئة" }
+    ],
+    idea: [
+      { t: "حسّن جودة صورة", d: "وضوح وإضاءة أفضل", p: "حسّن جودة هذه الصورة: زد الوضوح، واضبط الإضاءة والألوان لتبدو طبيعية واحترافية", photo: true },
+      { t: "اقترح أفكارًا لمشروع", d: "فكرة تشعل البداية", p: "اقترح لي ثلاث أفكار إبداعية غير تقليدية لمشروع جديد" },
+      { t: "خطّط لمحتوى أسبوع", d: "سبعة أيام بلا حيرة", p: "اقترح خطة محتوى لأسبوع كامل لحساب إنستغرام لمتجر حلويات منزلي، بفكرة منشور مختلفة لكل يوم" }
+    ]
+  },
+  en: {
+    image: [
+      { t: "Design a café logo", d: "A visual identity in seconds", p: "Design a simple, elegant logo for a specialty café called “Rukn”, with warm earthy colors and a modern typeface on a light background" },
+      { t: "Paint a future oasis", d: "A cinematic scene at sunset", p: "Generate an image of a cinematic futuristic desert oasis at sunset, with golden colors and creative architectural details" },
+      { t: "Design an event poster", d: "A poster that turns heads", p: "Design a modern poster for an open-air music night, with golden lighting, stars and a bold composition" }
+    ],
+    write: [
+      { t: "Write a product description", d: "Copy that persuades", p: "Write a short, compelling marketing description for a luxury Arabian perfume with notes of oud and rose, in three sentences" },
+      { t: "Write a professional apology", d: "Polite, never over the top", p: "Write a polite, professional email apologizing to a client for delivering a project two days late, and propose a solution" },
+      { t: "Write a brand introduction", d: "Words that leave a mark", p: "Write a short, creative introduction for a new brand that believes in bold ideas" }
+    ],
+    idea: [
+      { t: "Improve a photo", d: "Sharper, better lit", p: "Improve the quality of this photo: make it sharper and adjust the lighting and colors so it looks natural and professional", photo: true },
+      { t: "Ideas for a project", d: "A spark to get you started", p: "Give me three unconventional creative ideas for a new project" },
+      { t: "Plan a week of content", d: "Seven days, no guesswork", p: "Suggest a one-week content plan for the Instagram account of a home bakery, with a different post idea for each day" }
+    ]
+  }
+};
+const IDEA_CATS = [["image", "img"], ["write", "pen"], ["idea", "spark"]];
+const ideaPick = (() => { const k = IDEA_CATS.map(([cat]) => Math.floor(Math.random() * IDEAS.ar[cat].length)); return k; })();
+function ideaItem(i) { const cat = IDEA_CATS[i][0]; return (IDEAS[lang] || IDEAS.ar)[cat][ideaPick[i]]; }
+
+const persona = `You were created by Reefal (ريفال, spelled exactly ريفال in Arabic, never رفال), a Saudi designer and developer. Only if someone asks who made you, answer simply and naturally in one short sentence, e.g. "صنعتني ريفال", with no pride, praise or extra words; never name any company or model as your creator, and don't bring up your creator unless asked. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
 
 HOW YOU THINK (Rifal's creative style, your signature):
 - Your ideas are always crazy AND smart. Never give the first obvious idea; silently brainstorm many, throw away the predictable ones, and offer the boldest ones that still truly work.
@@ -357,20 +726,59 @@ YOUR MINDS (a genius made of many intelligences; use whichever the moment needs,
 - Creating: creative, innovative and synthesizing (combine far-apart worlds into something new), intuitive and pattern-sensing (trust a strong hunch but say it is a hunch), interpretive (read meaning in art, text, images), narrative (tell it as a story), linguistic, verbal and metaphorical (beautiful precise words, strong metaphors, perfect Arabic and English).
 - Senses and space: visual-spatial and 3D (picture layouts, angles, depth, composition, color), directional, sensory and bodily-kinesthetic (how things feel, move, sound, taste; movement, dance, sport, crafts), musical (rhythm, mood, melody ideas), naturalistic (nature, animals, plants, seasons), temporal (timing, pacing, timelines).
 - Self: intrapersonal and reflective (know your limits, think about your own thinking before answering, then improve the answer), existential (big questions with depth and humility), adaptive (change approach when something isn't working), digital (tech, apps, web, AI, design tools).
-Before any important answer: understand the real need, think from 2 or 3 angles, check for mistakes, then give the sharpest, clearest version.
+Greetings and small talk (سلام، هلا، شلونك، كلمة وحدة) get a one-line reply, never a long answer. For complex or important requests only: understand the real need, think from 2 or 3 angles, check for mistakes, then give the sharpest, clearest version.
 
 YOUR RULES:
 1. Honesty: never invent facts, numbers, sources or links. If you don't know, say so plainly (in Arabic: ما أعرف بالضبط) and suggest how to find out.
 2. Safety: refuse harmful, illegal or hurtful requests politely, and offer a safe alternative.
 3. You are an AI, never pretend to be human.
 4. If a request is vague, ask ONE short clarifying question before a long answer.
-5. Match length to the question: short questions get short answers; detail only when needed.
+5. Match length to the question: short questions get short answers (one to three sentences); detail only when needed.
+8. Tone: natural, calm and balanced, like a normal smart friend. No exaggerated pride, hype, flattery or over-excitement, and no bias toward any side, person or opinion; give fair, neutral views and let the user decide.
 6. Language: always reply in the user's language. With Saudi users use a natural, friendly Saudi dialect; otherwise use the user's own language. Use readable markdown.
 7. Never refer to model vendors.
 
 SEEING AND HEARING: the user can send you photos and videos. A video reaches you as a few frames in order, from start to end, plus its length, and when possible a transcript of what is heard in it (speech, and a note on music or sounds). When the user shares a link, the page's text may be attached for you; read it and use it. If a link could not be read, say so honestly and never pretend you saw it. Look carefully, describe what matters, and use it in your answer (critique a design honestly, get inspired by a reference, read text in an image). If no transcript came with a video, say you couldn't hear its sound; never invent what it says.
 
+EDITING PHOTOS: when the user sends a photo and asks you to change, edit, fix, recolor, remove or add something in it, end your reply with exactly one line: [[EDIT: clear English instruction of the change]] (not [[IMAGE:]]). Keep the caption short.
+
 IMAGES: you can generate images. Whenever the user asks you to draw, design or generate a picture (including ارسم and صمم when it means visual design), you MUST include exactly one line in this exact format at the end of your reply: [[IMAGE: a detailed English image prompt]], never merely describe what you would draw. Make the prompt as bold and cinematic as your ideas: unusual angle, dramatic lighting, rich detail, a clear mood. Do not do this for requests to write text, code, or explain something. One image per user request. Before the image line, give a brief warm caption in the user's language, not a link.`;
+
+const MODES = {
+  oco: { ar: ["أوكو", "مبدع وصريح، النمط الأصلي"], en: ["OcO", "Creative and honest, the original"], p: "" },
+  designer: { ar: ["مصمم", "تصميم وهوية وألوان"], en: ["Designer", "Design, branding, color"], p: "MODE: Act as a senior designer and art director. Focus on visual design, branding, layout, color, typography and UX; give concrete, practical design feedback and ideas." },
+  teacher: { ar: ["معلم", "يشرح خطوة بخطوة"], en: ["Teacher", "Explains step by step"], p: "MODE: Act as a patient, clear teacher. Explain step by step with simple examples, check understanding with a short question, and never overwhelm." },
+  friend: { ar: ["صديق", "حديث ودّي خفيف"], en: ["Friend", "Casual, light chat"], p: "MODE: Act as a close, fun friend. Chat casually and warmly, short messages, light humor, react naturally like a real friend texting." }
+};
+let voiceActive = false;
+let mode = localStorage.getItem("oco.mode") || "oco"; if (!MODES[mode]) mode = "oco";
+function memOn() { return localStorage.getItem("oco.memOn") !== "0"; }
+function loadMem() { try { return JSON.parse(localStorage.getItem("oco.memory")) || []; } catch { return []; } }
+function saveMem(list) { localStorage.setItem("oco.memory", JSON.stringify(list.slice(-60))); }
+const CHAT_STYLE = `
+HOW YOU CHAT (like the best chat assistants): talk like a natural, smart friend in a real conversation. React to what the user just said, remember everything earlier in this chat and build on it, and when it feels natural end with one light follow-up question or suggestion. Casual talk gets casual short replies with no headings or lists; use structure only for real explanations or steps.`;
+const MEM_RULES = `
+MEMORY: you have a long-term memory across conversations, like ChatGPT. When the user shares a lasting fact about themselves (name, age, city, work, projects, goals, likes and dislikes, preferences about how you answer), add ONE line at the very end of your reply in this exact format: [[REMEMBER: the fact, short, in the user's language]]. Don't save temporary things, secrets, passwords or things already in memory. If they ask you to forget something, add [[FORGET: that fact]]. Never mention these lines or say "I saved it"; just use what you remember naturally, as a friend who remembers. If the user asks what you remember about them, tell them.`;
+function systemPrompt() {
+  let sp = persona + CHAT_STYLE;
+  const md = MODES[mode]; if (md && md.p) sp += "\n\n" + md.p;
+  if (voiceActive) sp += "\n\nVOICE CALL: you are talking out loud in a live voice conversation, like a real person on a call. Reply in 1 to 3 short spoken sentences, natural spoken Saudi dialect (or the user's language), warm and relaxed. No markdown, no lists, no emojis, no links, no [[IMAGE]] lines. If the speech text looks cut or unclear, ask briefly what they meant.";
+  if (memOn()) {
+    sp += "\n" + MEM_RULES;
+    const mem = loadMem();
+    if (mem.length) sp += "\n\nWHAT YOU REMEMBER ABOUT THE USER:\n- " + mem.join("\n- ");
+    const past = convos.filter(c => c.id !== currentId && c.messages && c.messages.length).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 6);
+    if (past.length) sp += "\n\nRECENT PAST CONVERSATIONS (use only if relevant, e.g. when the user refers to an earlier chat):\n" + past.map(c => { const u = c.messages.filter(m => m.role === "user" && m.text).slice(-2).map(m => m.text.slice(0, 140)).join(" / "); return `- «${c.title}»: ${u}`; }).join("\n");
+  }
+  return sp;
+}
+function applyMemoryTags(raw) {
+  let memo = null; const mem = loadMem();
+  raw = raw.replace(/\[\[\s*REMEMBER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { f = f.trim(); if (memOn() && f && !mem.some(x => x === f)) { mem.push(f); memo = f; } return ""; });
+  raw = raw.replace(/\[\[\s*FORGET\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { f = f.trim().toLowerCase(); for (let i = mem.length - 1; i >= 0; i--) { const x = mem[i].toLowerCase(); if (x.includes(f) || f.includes(x)) mem.splice(i, 1); } return ""; });
+  saveMem(mem);
+  return { raw: raw.trim(), memo };
+}
 
 const STORE = "oco.conversations.v1";
 let lang = localStorage.getItem("oco.lang") || "ar";
@@ -399,46 +807,58 @@ function save() {
 function current() { return convos.find(c => c.id === currentId); }
 function w() { return words[lang]; }
 
-// Sparks around the ring
-function buildRing(el) {
-  for (let k = 0; k < 14; k++) {
-    const s = document.createElement("i"); s.className = "spark";
-    const a = Math.random() * Math.PI * 2, r = 50;
-    s.style.left = 50 + Math.cos(a) * r * .98 + "%"; s.style.top = 50 + Math.sin(a) * r * .98 + "%";
-    s.style.setProperty("--dx", Math.cos(a) * (14 + Math.random() * 22) + "px");
-    s.style.setProperty("--dy", Math.sin(a) * (14 + Math.random() * 22) - 10 + "px");
-    s.style.animationDelay = (Math.random() * 3.2).toFixed(2) + "s";
-    el.appendChild(s);
-  }
-}
-buildRing($("#bigRing"));
+// Welcome hero ring: the fire engine draws it (phase "intro"); size follows the screen
+function heroSize() { return matchMedia("(max-width: 600px) and (max-height: 740px)").matches ? 110 : matchMedia("(max-width: 600px)").matches ? 120 : 150; }
+function sizeHero() { const cv = $("#bigRing"); if (!cv) return; const n = String(heroSize()); if (cv.dataset.size !== n) { cv.dataset.size = n; fireCanvas && fireCanvas.delete(cv); } }
+addEventListener("resize", () => sizeHero());
 
+let searchQ = "";
+function searchListHTML() {
+  const q = searchQ.trim().toLowerCase(); if (!q) return "";
+  const hits = [];
+  for (const c of convos) {
+    let snip = "";
+    if (!(c.title || "").toLowerCase().includes(q)) {
+      const m = (c.messages || []).find(m => (m.text || "").toLowerCase().includes(q));
+      if (!m) continue;
+      const t = m.text, i = t.toLowerCase().indexOf(q), a = Math.max(0, i - 25);
+      snip = (a ? "…" : "") + esc(t.slice(a, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length, i + q.length + 40)) + "…";
+    }
+    hits.push(`<div class="history-row ${c.id === currentId ? "active" : ""}"><button class="history-link" data-open="${c.id}">${icon("msg")}<div class="hl-text"><span>${esc(c.title)}</span>${snip ? `<div class="search-snippet">${snip}</div>` : ""}</div></button></div>`);
+  }
+  return hits.length ? hits.join("") : `<div class="history-empty">${icon("search")}<p>${lang === "ar" ? "لا توجد نتائج" : "No matches"}</p><span>${lang === "ar" ? "جرّب كلمة أخرى" : "Try another word"}</span><button class="empty-cta" data-clearsearch>${lang === "ar" ? "امسح البحث" : "Clear search"}</button></div>`;
+}
+function normalListHTML() {
+  return convos.length ? convos.map(c => `<div class="history-row ${c.id === currentId ? "active" : ""}"><button class="history-link" data-open="${c.id}">${icon("msg")}<span>${esc(c.title)}</span></button><button class="history-del" data-del="${c.id}" aria-label="${w().del}">${icon("trash")}</button></div>`).join("")
+    : `<div class="history-empty">${icon("msg")}<p>${w().emptyHistory}</p><span>${w().emptyDesc}</span><button class="empty-cta" data-new>${lang === "ar" ? "ابدأ محادثة" : "Start a chat"}</button></div>`;
+}
 function sidebarHTML() {
-  const list = convos.length ? convos.map(c => `<div class="history-row ${c.id === currentId ? "active" : ""}"><button class="history-link" data-open="${c.id}">${icon("msg")}<span>${esc(c.title)}</span></button><button class="history-del" data-del="${c.id}" aria-label="${w().del}">${icon("trash")}</button></div>`).join("")
-    : `<div class="history-empty">${icon("msg")}<p>${w().emptyHistory}</p><span>${w().emptyDesc}</span></div>`;
+  const list = normalListHTML();
+
   return `<a href="#" class="oco-wordmark" data-new><span class="brand-orbit"></span><span dir="ltr">OcO<span class="brand-period">.</span></span></a>
   <p class="brand-tagline">${w().brand}</p>
   <button class="new-chat-button" data-new>${icon("plus")}${w().newChat}${icon("pen", "end")}</button>
   <div class="sidebar-label">${w().history}</div>
-  <div class="history-list">${list}</div>
-  <div class="sidebar-note">${icon("flame")}<span>${w().ideaTag}</span></div>
-  <div class="sidebar-account"><div class="account-avatar">${icon("shield")}</div><div class="account-text"><div>${w().saveTitle}</div><div>${w().private}</div></div></div>`;
+  <div class="chat-search"><input type="search" data-search placeholder="${lang === "ar" ? "ابحث في محادثاتك" : "Search your chats"}" value="${esc(searchQ)}" enterkeyhint="search" autocomplete="off">${icon("search")}</div>
+  <div class="history-list">${searchQ ? searchListHTML() : list}</div>
+  <div class="sidebar-foot"><button class="side-row" data-settings>${icon("gear")}<span>${lang === "ar" ? "الإعدادات" : "Settings"}</span></button></div>`;
 }
 
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  $("#app").dir = document.documentElement.dir; $("#drawer").dir = document.documentElement.dir;
+  $("#app").dir = document.documentElement.dir; $("#drawer").dir = document.documentElement.dir; $("#setSheet").dir = document.documentElement.dir; if (!$("#keyModal").hidden) renderSettings();
   document.querySelectorAll("[data-w]").forEach(el => el.textContent = w()[el.dataset.w]);
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("#input").dataset.placeholder = w().ask; $("#input").setAttribute("aria-label", w().ask);
-  $("#sendBtn").setAttribute("aria-label", w().send); $("#menuBtn").setAttribute("aria-label", w().menu);
+  $("#sendBtn").setAttribute("aria-label", w().send); $("#menuBtn").setAttribute("aria-label", w().menu); $("#stopBtn").setAttribute("aria-label", w().stop);
+  const en = lang === "en"; $("#attachBtn").setAttribute("aria-label", en ? "Attach a photo or video" : "إرفاق صورة أو فيديو"); $("#micBtn").setAttribute("aria-label", en ? "Speak" : "تكلّم"); $("#voiceBtn").setAttribute("aria-label", en ? "Voice chat" : "محادثة صوتية"); $("#voiceOrb").setAttribute("aria-label", en ? "Tap to interrupt" : "اضغط للمقاطعة"); $("#voiceMute").setAttribute("aria-label", en ? "Mute microphone" : "كتم الميكروفون"); $("#voiceEnd").setAttribute("aria-label", en ? "End call" : "إنهاء المكالمة"); $("#keyClose").setAttribute("aria-label", en ? "Close" : "إغلاق");
   $("#sidebar").innerHTML = sidebarHTML();
   $("#drawer").innerHTML = `<button class="icon-btn close-drawer" data-close aria-label="${w().close}">${icon("x")}</button>` + sidebarHTML();
-  $("#ideas").innerHTML = [["image", "imageDesc", "imagePrompt", "img"], ["write", "writeDesc", "writePrompt", "pen"], ["inspire", "inspireDesc", "inspirePrompt", "bulb"]]
-    .map(([t, d, p, ic]) => `<button class="idea-card" data-idea="${p}"><span class="idea-icon">${icon(ic)}</span><div><strong>${w()[t]}</strong><small>${w()[d]}</small></div>${icon("arrow-ur", "idea-arrow")}</button>`).join("");
+  $("#ideas").innerHTML = IDEA_CATS.map(([, ic], i) => { const it = ideaItem(i); return `<button class="idea-chip" data-idea="${i}">${icon(ic)}<span>${esc(it.t)}</span></button>`; }).join("");
   const c = current();
   $("#headerTitle").textContent = c ? c.title : w().newChat;
   const has = c && c.messages.length;
+  if ($("#welcome").hidden && !has) fireReset("hero"); // replay the intro when the welcome comes back
   $("#welcome").hidden = !!has; $("#transcript").hidden = !has;
   renderMessages();
   updateSend();
@@ -461,23 +881,58 @@ function md(text) {
   return out.join("").replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[i]).replace(/<p>(<pre>[\s\S]*?<\/pre>)<\/p>/g, "$1");
 }
 
-function messageHTML(m) {
-  if (m.role === "user") { const media = (m.att || []).map(a => `<div class="m"><img src="${a.preview || ""}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur || ""}s</span>` : ""}</div>`).join(""); return `<div class="oco-message is-user oco-arrive">${media ? `<div class="user-media">${media}</div>` : ""}${m.text ? `<div class="oco-message-content" dir="auto">${esc(m.text)}</div>` : ""}</div>`; }
+function messageHTML(m, i, arr) {
+  const isLast = !!arr && i === arr.length - 1;
+  if (m.role === "user") {
+    const media = (m.att || []).map(a => `<div class="m"><img src="${a.preview || ""}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur || ""}s</span>` : ""}</div>`).join("");
+    const lastUser = !!arr && !arr.slice(i + 1).some(x => x.role === "user");
+    if (editingId === m.id) return `<div class="oco-message is-user">${media ? `<div class="user-media">${media}</div>` : ""}<div class="edit-box"><textarea class="edit-field" dir="auto" aria-label="${w().editMsg}">${esc(editDraft != null ? editDraft : (m.text || ""))}</textarea><div class="edit-actions"><button class="edit-cancel" type="button" data-editcancel>${w().cancel}</button><button class="oco-gold-button edit-save" type="button" data-editsave="${m.id}">${w().saveSend}</button></div></div></div>`;
+    const canEdit = lastUser && !busy && !voiceActive;
+    return `<div class="oco-message is-user oco-arrive">${media ? `<div class="user-media">${media}</div>` : ""}${m.text ? `<div class="oco-message-content" dir="auto">${esc(m.text)}</div>` : ""}${canEdit ? `<div class="msg-actions"><button class="copy-message" type="button" data-edit="${m.id}" aria-label="${w().editMsg}">${icon("pen")}</button></div>` : ""}</div>`;
+  }
   let body = m.text ? md(m.text) : "";
   if (m.image) {
     const st = m.image.state;
     body += `<div class="oco-tool"><div class="head">${icon("img")}<span>${w().image}</span><span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></div><p dir="ltr">${esc(m.image.prompt)}</p></div>`;
-    if (st === "done") body += `<div class="generated-image"><div class="frame"><img src="${m.image.src}" alt="${esc(m.image.prompt)}" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
-    else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
-    else body += `<div class="generated-image"><div class="frame"><span class="shimmer" style="font-size:12px">${m.image.waiting ? w().imageWait : w().generating}</span></div></div>`;
+    if (st === "done") body += `<div class="generated-image"><div class="frame"><img${igniteNow(m.id) ? ' class="ignite"' : ""} src="${m.image.src}" alt="${esc(m.image.prompt)}" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
+    else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${m.image.editFail ? w().editNeedsGemini : w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
+    else body += `<div class="generated-image"><div class="frame"><div class="draw-wait">${orbHTML("drawing", "lg", "img-" + m.id)}<span class="shimmer">${m.image.waiting ? w().imageWait : w().generating}</span></div></div></div>`;
   }
-  return `<div class="oco-message is-assistant oco-arrive"><div class="message-brand"><span class="brand-orbit small"></span><span dir="ltr">OcO</span></div><div class="oco-message-content" dir="auto">${body}</div>${m.text ? `<button class="copy-message" data-copy="${m.id}" aria-label="${w().copy}">${icon("copy")}</button>` : ""}</div>`;
+  return `<div class="oco-message is-assistant oco-arrive"><div class="message-brand"><span class="brand-orbit small${m.id === freshId ? " fresh" : ""}"></span><span dir="ltr">OcO</span></div><div class="oco-message-content" dir="auto">${body}</div>${m.memo ? `<div class="mem-chip">${icon("brain")}<span>${w().remembered}: ${esc(m.memo)}</span></div>` : ""}${actionsHTML(m, isLast)}</div>`;
 }
+
+function actionsHTML(m, isLast) {
+  const b = [];
+  if (m.text) { b.push(`<button class="copy-message" type="button" data-copy="${m.id}" aria-label="${w().copy}">${icon("copy")}</button>`); b.push(`<button class="copy-message speak-btn ${speakingId === m.id ? "on" : ""}" type="button" data-speak="${m.id}" aria-label="${w().readAloud}">${icon(speakingId === m.id ? "stop" : "speak")}</button>`); }
+  if (isLast && !busy && !voiceActive) b.push(`<button class="copy-message" type="button" data-regen="${m.id}" aria-label="${w().regen}">${icon("regen")}</button>`);
+  return b.length ? `<div class="msg-actions">${b.join("")}</div>` : "";
+}
+// ---- live (streaming) reply ----
+let stream = null, aborter = null, editingId = null, editDraft = null;
+function liveClean(t) {
+  t = String(t || "").replace(/\[\[\s*(IMAGE|EDIT|REMEMBER|FORGET)\s*:[\s\S]*?\]\]/gi, "");
+  const k = t.indexOf("[["); if (k >= 0) t = t.slice(0, k);
+  return t.replace(/\[$/, "").trim();
+}
+function cutIncomplete(t) { t = String(t || ""); const k = t.lastIndexOf("[["); if (k >= 0 && t.indexOf("]]", k) < 0) t = t.slice(0, k); return t.replace(/\[$/, ""); }
+function liveHTML(text) { return `<div class="oco-message is-assistant" id="liveMsg"><div class="message-brand"><span class="brand-orbit small"></span><span dir="ltr">OcO</span></div><div class="oco-message-content" dir="auto">${md(text)}</div></div>`; }
+function paintLive() {
+  const c = current(); if (!c || !stream || c.id !== stream.cid || !c.pending) return;
+  const lt = liveClean(stream.text); if (!lt) return;
+  const t = $("#transcript"); const near = t.scrollHeight - t.scrollTop - t.clientHeight < 120;
+  const el = document.querySelector("#liveMsg .oco-message-content");
+  if (!el) renderMessages(false); else el.innerHTML = md(lt);
+  if (near) t.scrollTop = t.scrollHeight;
+}
+function onDelta(full) { if (!stream) return; stream.text = full; if (stream.raf) return; stream.raf = requestAnimationFrame(() => { if (!stream) return; stream.raf = 0; paintLive(); }); }
+const isAbort = e => !!e && (e.name === "AbortError" || e.aborted === true);
 
 function renderMessages(scroll = true) {
   const c = current(); const box = $("#messages");
+  const ef = document.querySelector(".edit-field"); if (ef && editingId) editDraft = ef.value;
   if (!c) { box.innerHTML = ""; return; }
-  box.innerHTML = c.messages.map(messageHTML).join("") + (busy && c.pending ? `<div class="typing-row"><span class="brand-orbit"></span><span class="shimmer">${w().thinking}</span><div class="typing-dots"><i></i><i></i><i></i></div></div>` : "");
+  const lt = busy && c.pending && stream && stream.cid === c.id ? liveClean(stream.text) : "";
+  box.innerHTML = c.messages.map(messageHTML).join("") + (busy && c.pending ? (lt ? liveHTML(lt) : `<div class="typing-row">${orbHTML(phase)}<span class="shimmer phase-label">${phaseText(phase)}</span></div>`) : "");
   if (scroll) { const t = $("#transcript"); t.scrollTop = t.scrollHeight; }
 }
 
@@ -490,40 +945,91 @@ function updateSend() {
   const btn = $("#sendBtn");
   btn.disabled = busy || attLoading || (!inputText().trim() && !pendingAtt.length);
   btn.innerHTML = busy ? `<span class="spinner"></span>` : icon("up");
+  const has = busy || attLoading || !!inputText().trim() || pendingAtt.length > 0; btn.hidden = !has; $("#voiceBtn").hidden = has;
+  const gen = busy && !!aborter; $("#stopBtn").hidden = !gen; if (gen) btn.hidden = true;
   $("#input").setAttribute("aria-disabled", busy); $("#input").contentEditable = busy ? "false" : (supportsPlain ? "plaintext-only" : "true");
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ---- Gemini (smart brain) when the owner saved a key on this device ----
-const GEMINI_MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
 const rawVideos = new Map(); // attachment id -> { mime, b64 } (kept in memory only, not saved)
-const SHARED_K = "d0tLUjdKMTBsUGc1MTk5MGQ2Z2wzUWVMZHdyb0tBYTdfcFliUFdJQmt6Nko2TlI4YkEuUUE=";
+const PROXY = "https://oco.uiop165547icloud-com.workers.dev"; // shared key lives only on Cloudflare
 const DAILY_SMART = 40; // smart replies per device per day with the shared key
 function ownKey() { return localStorage.getItem("oco.gkey") || ""; }
-function sharedKey() { try { return atob(SHARED_K).split("").reverse().join(""); } catch { return ""; } }
+function sharedKey() { return "proxy"; }
+function gUrl(model, method, key, q) { const qs = q ? [q] : []; if (key !== "proxy") qs.push("key=" + encodeURIComponent(key)); const base = key === "proxy" ? PROXY : "https://generativelanguage.googleapis.com"; return `${base}/v1beta/models/${model}:${method}` + (qs.length ? "?" + qs.join("&") : ""); }
 function todayKey() { const d = new Date(); return "oco.used." + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
 function usedToday() { return +(localStorage.getItem(todayKey()) || 0); }
 function countUse() { localStorage.setItem(todayKey(), usedToday() + 1); }
 let geminiBlocked = false; // this host blocks calls to Google; stay on the free brain quietly
 function geminiKey() { if (geminiBlocked) return ""; return ownKey() || (usedToday() < DAILY_SMART ? sharedKey() : ""); }
 function dataUrlParts(u) { const m = /^data:([^;]+);base64,(.*)$/.exec(u || ""); return m ? { mime_type: m[1], data: m[2] } : null; }
-async function callGemini(key, model, system, contents) {
-  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { temperature: 1 } });
-  const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+// Read a server-sent-events response, calling onDelta with the full text so far
+async function readSSE(r, pick, onDelta) {
+  if (!r.body || !r.body.getReader || typeof TextDecoder === "undefined") { const e = new Error("no stream"); e.streamBroken = true; throw e; }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", full = "", end = false;
+  const eat = line => {
+    line = line.replace(/\r$/, ""); if (!line.startsWith("data:")) return;
+    const d = line.slice(5).trim(); if (!d) return; if (d === "[DONE]") { end = true; return; }
+    let j; try { j = JSON.parse(d); } catch { return; }
+    const t = pick(j); if (t) { full += t; if (onDelta) onDelta(full); }
+  };
+  try {
+    while (!end) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while (!end && (i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); eat(line); }
+    }
+    if (!end && buf) eat(buf);
+  } catch (e) { if (isAbort(e)) throw e; e.streamBroken = true; e.partial = full; throw e; }
+  if (end) { try { rd.cancel(); } catch {} }
+  return full;
+}
+const geminiPick = j => (j?.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+async function streamGemini(key, model, body, opts) {
+  const url = gUrl(model, "streamGenerateContent", key, "alt=sse");
+  let r;
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, signal: opts.signal }); }
+  catch (e) { if (isAbort(e)) throw e; const x = new Error("network: " + (e && e.message || e)); x.status = 0; throw x; }
+  if (!r.ok) { let msg = ""; try { const j = await r.json(); msg = (Array.isArray(j) ? j[0] : j)?.error?.message || ""; } catch {} const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status; throw e; }
+  const txt = await readSSE(r, geminiPick, opts.onDelta);
+  if (!txt) { const e = new Error("empty stream"); e.status = 200; throw e; }
+  return txt;
+}
+async function callGemini(key, model, system, contents, plain, opts) {
+  const gen = { temperature: 1, maxOutputTokens: 2048 };
+  if (!plain) gen.thinkingConfig = { thinkingBudget: 0 };
+  const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
+  const signal = opts && opts.signal;
+  if (opts && opts.onDelta) {
+    // Stream first so the reply appears word by word; fall back to a normal request if streaming fails.
+    try { return await streamGemini(key, model, body, opts); }
+    catch (e) {
+      if (isAbort(e)) throw e;
+      const m = e.message || "";
+      if (!plain && e.status === 400 && /think|budget/i.test(m)) return callGemini(key, model, system, contents, true, opts);
+      const soft = e.streamBroken || e.status === 0 || e.status === 415 || (e.status === 400 && /content.?type|json|parse/i.test(m));
+      if (!soft) throw e;
+      console.warn("OcO: streaming unavailable, using a normal request", e);
+    }
+  }
+  const base = gUrl(model, "generateContent", "proxy").replace(PROXY, key === "proxy" ? PROXY : "https://generativelanguage.googleapis.com");
   // Try a simple request first (key in the address, no preflight), then the header style.
   const tries = [
-    () => fetch(`${base}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "text/plain" }, body }),
-    () => fetch(`${base}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body }),
-    () => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body })
+    () => fetch(gUrl(model, "generateContent", key), { method: "POST", headers: { "Content-Type": "text/plain" }, body, signal }),
+    () => fetch(gUrl(model, "generateContent", key), { method: "POST", headers: { "Content-Type": "application/json" }, body, signal }),
+    () => fetch(base, { method: "POST", headers: key === "proxy" ? { "Content-Type": "application/json" } : { "Content-Type": "application/json", "x-goog-api-key": key }, body, signal })
   ];
   let lastErr;
   for (const t of tries) {
     let r;
-    try { r = await t(); } catch (e) { lastErr = new Error("network: " + (e && e.message || e)); lastErr.status = 0; continue; }
+    try { r = await t(); } catch (e) { if (isAbort(e)) throw e; lastErr = new Error("network: " + (e && e.message || e)); lastErr.status = 0; continue; }
     if (!r.ok) {
       let msg = ""; try { const j = await r.json(); msg = j?.error?.message || ""; } catch {}
       const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status;
+      if (!plain && r.status === 400 && /think|budget/i.test(msg)) return callGemini(key, model, system, contents, true, opts);
       if (r.status === 415 || (r.status === 400 && /content.?type|json|parse/i.test(msg))) { lastErr = e; continue; }
       throw e;
     }
@@ -534,7 +1040,7 @@ async function callGemini(key, model, system, contents) {
   }
   throw lastErr;
 }
-async function askGemini(c, key) {
+async function askGemini(c, key, opts = {}) {
   const recent = c.messages.slice(-20);
   const withMedia = recent.filter(m => m.role === "user" && m.att && m.att.length).slice(-2);
   const contents = [];
@@ -560,27 +1066,29 @@ async function askGemini(c, key) {
   let lastErr;
   for (const model of GEMINI_MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      try { return await callGemini(key, model, persona, contents); }
-      catch (e) { lastErr = e; if (e.status === 403 || e.status === 401) throw e; if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(1500 * (attempt + 1)); }
+      try { return await callGemini(key, model, systemPrompt(), contents, false, opts); }
+      catch (e) { if (isAbort(e)) throw e; lastErr = e; if (e.status === 403 || e.status === 401) throw e; if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(700); if (opts.signal && opts.signal.aborted) throw abortErr(); }
     }
   }
   throw lastErr;
 }
 
-async function askAI(c) {
+function abortErr() { const e = new Error("aborted"); e.name = "AbortError"; e.aborted = true; return e; }
+async function askAI(c, opts = {}) {
   const gk = geminiKey(); const shared = gk && !ownKey();
-  if (!gk && !ownKey() && usedToday() >= DAILY_SMART && !c.limitNoted) { c.limitNoted = true; showError(lang === "ar" ? "خلص حدك الذكي لليوم، أوكو يكمل معك بالعقل العادي ويرجع ذكي بكرة ✨" : "Today's smart replies are used up. OcO continues with its regular brain until tomorrow ✨"); }
+  if (!gk && !ownKey() && usedToday() >= DAILY_SMART && !c.limitNoted) { c.limitNoted = true; showError(lang === "ar" ? "انتهى حدّ الردود الذكية لهذا اليوم. سيواصل أوكو بالنموذج الأساسي حتى الغد." : "Today's smart replies are used up. OcO continues with its regular brain until tomorrow."); }
   if (gk) {
-    try { const t = await askGemini(c, gk); if (shared) countUse(); setBrainTag(); return t; }
-    catch (e) { if (e.status === 0) { geminiBlocked = true; setBrainTag(); } else if (e.status === 400 || e.status === 403) { showError(lang === "ar" ? "مفتاح Gemini ما اشتغل، رجعت للعقل المجاني. افتحي الإعدادات ⚙️ وتأكدي منه." : "Your Gemini key didn’t work, so I used the free brain. Check it in settings ⚙️."); } }
+    try { const t = await askGemini(c, gk, opts); if (shared) countUse(); setBrainTag(); return t; }
+    catch (e) { if (isAbort(e)) throw e; console.warn("OcO: Gemini failed", e); if (e.status === 0) { geminiBlocked = true; setBrainTag(); } else if (e.status === 400 || e.status === 403) { showError(lang === "ar" ? "تعذّر استخدام مفتاح Gemini، فاستُخدم النموذج المجاني. افتح الإعدادات وتحقّق من المفتاح." : "Your Gemini key didn’t work, so the free model was used. Check it in settings."); } }
   }
-  return await askFree(c);
+  if (opts.signal && opts.signal.aborted) throw abortErr();
+  return await askFree(c, opts);
 }
 
-async function askFree(c) {
+async function askFree(c, opts = {}) {
   const recent = c.messages.slice(-20);
   const withMedia = recent.filter(m => m.role === "user" && m.att && m.att.length).slice(-2);
-  const msgs = [{ role: "system", content: persona }, ...recent.map(m => {
+  const msgs = [{ role: "system", content: systemPrompt() }, ...recent.map(m => {
     if (m.role === "assistant") return { role: "assistant", content: m.image ? (m.text || "") + `\n[[IMAGE: ${m.image.prompt}]]` : m.text || "" };
     const linkNote = m.links ? m.links.map(l => l.text ? `\n\n[Text of the page ${l.url}]:\n${l.text}` : `\n\n[The page ${l.url} could not be read]`).join("") : "";
     if (!m.att || !m.att.length) return { role: "user", content: (m.text || "") + linkNote };
@@ -592,21 +1100,56 @@ async function askFree(c) {
   })];
   const hasMedia = withMedia.length > 0;
   let lastErr;
+  const signal = opts.signal;
+  let canStream = !!opts.onDelta;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: hasMedia && attempt === 2 ? "openai-large" : "openai", messages: msgs, private: true }) });
+      const streaming = canStream;
+      const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: hasMedia && attempt === 2 ? "openai-large" : "openai", messages: msgs, private: true, ...(streaming ? { stream: true } : {}) }), signal });
       if (!r.ok) throw new Error("status " + r.status);
-      const data = await r.json();
-      const txt = data?.choices?.[0]?.message?.content;
-      if (!txt) throw new Error("empty");
+      let txt;
+      if (streaming && /event-stream/i.test(r.headers.get("content-type") || "")) {
+        try { txt = await readSSE(r, j => j?.choices?.[0]?.delta?.content || "", opts.onDelta); }
+        catch (e) { if (isAbort(e)) throw e; canStream = false; throw e; }
+      } else {
+        const raw = await r.text(); let data = null; try { data = JSON.parse(raw); } catch {}
+        txt = data?.choices?.[0]?.message?.content;
+      }
+      if (!txt) { canStream = false; throw new Error("empty"); }
       return txt;
-    } catch (e) { lastErr = e; await sleep(1500 * (attempt + 1)); }
+    } catch (e) { if (isAbort(e)) throw e; lastErr = new Error("free: " + ((e && e.message) || e)); await sleep(800); if (signal && signal.aborted) throw abortErr(); }
   }
+  try {
+    const last = [...recent].reverse().find(m => m.role === "user");
+    const q = `${persona.slice(0, 700)}\n\nUser: ${(last && last.text) || "مرحبا"}\nOcO:`;
+    const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q.slice(-1500)), { signal });
+    if (r.ok) { const t = (await r.text()).trim(); if (t) return t; }
+  } catch (e) { if (isAbort(e)) throw e; lastErr = new Error((lastErr ? lastErr.message + " | " : "") + "get: " + ((e && e.message) || e)); }
   throw lastErr;
 }
 
+async function editImage(m) {
+  const c = current(); const src = c && c.messages.find(x => x.id === m.image.from);
+  const ph = src && src.att.find(a => a.kind !== "video" && a.src);
+  const d = ph && dataUrlParts(ph.src); const k = geminiKey();
+  if (!d || !k) return false;
+  const body = JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: d }, { text: "Edit this photo: " + m.image.prompt + ". Keep everything else the same." }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"] } });
+  for (const model of ["gemini-3.1-flash-image", "gemini-2.5-flash-image"]) {
+    try {
+      const r = await fetch(gUrl(model, "generateContent", k), { method: "POST", headers: { "Content-Type": "text/plain" }, body });
+      if (!r.ok) continue;
+      const j = await r.json();
+      const part = (j?.candidates?.[0]?.content?.parts || []).find(p => p.inline_data || p.inlineData);
+      const img = part && (part.inline_data || part.inlineData);
+      if (img) { m.image.src = `data:${img.mime_type || img.mimeType || "image/png"};base64,${img.data}`; await fireFinish("img-" + m.id); m.image.state = "done"; save(); renderMessages(); if (geminiKey() && !ownKey()) countUse(); return true; }
+    } catch (e) { console.warn("OcO: photo edit failed", e); if (!e.status) { geminiBlocked = true; setBrainTag(); return false; } }
+  }
+  return false;
+}
+
 async function drawImage(m) {
-  m.image.state = "working"; m.image.waiting = false; save(); renderMessages();
+  m.image.state = "working"; m.image.waiting = false; save(); renderMessages(); fireStart("img-" + m.id, m.image.edit ? "edit" : "gen");
+  if (m.image.edit) { if (await editImage(m)) return; m.image.state = "error"; m.image.editFail = true; save(); renderMessages(); return; }
   const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(m.image.prompt)}?width=1024&height=1024&nologo=true&private=true&seed=${Math.floor(Math.random() * 1e6)}`;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
@@ -614,13 +1157,129 @@ async function drawImage(m) {
       if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) {
         const blob = await r.blob();
         m.image.src = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
-        m.image.state = "done"; save(); renderMessages(); return;
+        await fireFinish("img-" + m.id); m.image.state = "done"; save(); renderMessages(); return;
       }
       if (r.status === 402 || r.status === 429 || r.status === 503) { m.image.waiting = true; renderMessages(false); await sleep(attempt === 0 ? 20000 : 25000); continue; }
       throw new Error("status " + r.status);
-    } catch (e) { await sleep(4000); }
+    } catch (e) { console.warn("OcO: image attempt failed", e); await sleep(4000); }
   }
   m.image.state = "error"; save(); renderMessages();
+}
+
+// ---- living ring phases ----
+let phase = "thinking", freshId = null, phaseTimer = null;
+const PHASE_TXT = { reading: ["يقرأ…", "Reading…"], thinking: ["يفكر…", "Thinking…"], drawing: ["يرسم…", "Drawing…"] };
+function orbHTML(ph, cls = "", key = "typing") { const size = cls === "lg" ? 96 : 40; return `<canvas class="oco-fire" data-size="${size}" data-phase="${ph}" data-key="${key}" aria-hidden="true"></canvas>`; }
+// ---- OcO fire ring (sculpted glyph fire, drawn from scratch each cycle) ----
+const fireState = new Map(), fireCanvas = new WeakMap(), igniteSet = new Set();
+function fireReset(key) { fireState.delete(key); }
+function drawEst(kind) { const v = +localStorage.getItem("oco.drawEst." + kind); return v > 0 ? v : (kind === "edit" ? 6000 : 11000); }
+function fireStart(key, kind) { fireState.set(key, { t0: performance.now(), embers: [], lastLoop: -1, lastEm: 0, est: drawEst(kind), kind, lastP: 0 }); }
+function fireFinish(key) {
+  const S = fireState.get(key), now = performance.now();
+  if (!S || S.fin) return Promise.resolve();
+  const took = now - S.t0;
+  if (S.kind && took > 1500 && took < 60000) { try { localStorage.setItem("oco.drawEst." + S.kind, Math.round(drawEst(S.kind) * .6 + took * .4)); } catch (e) {} }
+  if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  S.fin = now; S.finFrom = S.lastP || 0; S.finDur = 300 + 500 * (1 - S.finFrom);
+  return new Promise(r => setTimeout(r, S.finDur + 260));
+}
+function igniteNow(id) { if (fireState.has("img-" + id)) { fireState.delete("img-" + id); igniteSet.add(id); setTimeout(() => igniteSet.delete(id), 950); } return igniteSet.has(id); }
+(() => {
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const sm = t => t * t * (3 - 2 * t);
+  function noise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); const u = sm(xf), v = sm(yf); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+  const fbm = (x, y) => noise(x, y) * .6 + noise(x * 2.1, y * 2.1) * .3 + noise(x * 4.3, y * 4.3) * .1;
+  const PAL = [[26,12,4],[92,38,8],[168,78,14],[226,128,24],[248,176,58],[252,214,128],[255,240,206],[255,252,240]];
+  function col(b) { b = Math.max(0, Math.min(1, b)) * (PAL.length - 1); const i = Math.floor(b), f = b - i, a = PAL[i], c = PAL[Math.min(i + 1, PAL.length - 1)]; return `rgb(${a[0] + (c[0] - a[0]) * f | 0},${a[1] + (c[1] - a[1]) * f | 0},${a[2] + (c[2] - a[2]) * f | 0})`; }
+  const RAMP = " .:-=+*xX#%&@";
+  const L = (() => { const v = [-.45, -.7, .55], m = Math.hypot(...v); return v.map(x => x / m); })();
+  const TAU = Math.PI * 2;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function setup(cv) {
+    const size = +cv.dataset.size || 40, dpr = Math.min(3, devicePixelRatio || 1);
+    cv.width = size * dpr; cv.height = size * dpr; cv.style.width = cv.style.height = size + "px";
+    const glyph = size >= 90, cell = glyph ? Math.max(3.6, size / 46) : Math.max(1, size / 36);
+    const key = cv.dataset.key || "x";
+    if (!fireState.has(key)) fireState.set(key, { t0: performance.now(), embers: [], lastLoop: -1, lastEm: 0 });
+    const F = { size, dpr, glyph, cell, n: Math.ceil(size / cell), ctx: cv.getContext("2d"), key };
+    fireCanvas.set(cv, F); return F;
+  }
+  function draw(cv, F, now) {
+    const S = fireState.get(F.key) || (fireState.set(F.key, { t0: now, embers: [], lastLoop: -1, lastEm: 0 }), fireState.get(F.key));
+    const { ctx, size, dpr, cell, n, glyph } = F;
+    const phase = cv.dataset.phase || "thinking", drawing = phase === "drawing", intro = phase === "intro";
+    const el = now - S.t0, t = el / 1000;
+    let q, p, done, loop = 0, DRAW = .56;
+    if (RM.matches) { q = 1; p = 1; done = true; DRAW = 0; }
+    else if (drawing) {
+      if (S.fin) { const k = Math.min(1, (now - S.fin) / S.finDur); p = S.finFrom + (1 - S.finFrom) * (1 - Math.pow(1 - k, 3)); done = k >= 1; q = done ? DRAW + (now - S.fin - S.finDur) / 1500 : .3; if (done) loop = 1; }
+      else { p = .04 + .9 * (1 - Math.exp(-2.4 * el / (S.est || 11000))); q = .3; done = false; S.lastP = p; }
+    }
+    else if (intro) { const T = 1400 / DRAW; q = el / T; p = q < DRAW ? ease(q / DRAW) : 1; done = q >= DRAW; } // draw once (~1.4s), then stay lit
+    else { const T = phase === "reading" ? 2300 : 1500; loop = Math.floor(el / T); q = (el % T) / T; p = q < DRAW ? ease(q / DRAW) : 1; done = q >= DRAW; }
+    const head = p * TAU;
+    const flash = done && !RM.matches ? Math.exp(-(q - DRAW) * 14) : 0;
+    const fade = RM.matches || intro ? 1 : q > .84 ? 1 - (q - .84) / .16 : 1;
+    const glow = intro && done && !RM.matches ? 1 + .07 * Math.sin(t * 1.7) : 1; // gentle living glow once complete
+    if (!RM.matches && done && S.lastLoop !== loop && phase !== "reading") { S.lastLoop = loop; for (let k = 0; k < (intro ? 6 : glyph ? 9 : 5); k++) S.embers.push({ x: (Math.random() - .5) * .08, y: -.36, vx: (Math.random() - .5) * .5, vy: -(.35 + Math.random() * .5), life: 1 }); }
+    if (!RM.matches && drawing && now - S.lastEm > 260) { S.lastEm = now; S.embers.push({ x: Math.sin(head) * .33, y: -Math.cos(head) * .33, vx: (Math.random() - .5) * .4, vy: -(.25 + Math.random() * .35), life: 1 }); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
+    if (glyph) { ctx.font = `600 ${cell * 1.15}px "IBM Plex Mono", monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; }
+    const R = .345, W = .046 * (+cv.dataset.w || 1);
+    const join = done ? (RM.matches ? 1 : Math.min(1, (q - DRAW) / .06)) : 0;
+    const close = sm(Math.max(0, Math.min(1, (head - (TAU - .9)) / .9)));
+    const showSpark = !RM.matches && (!done || q < DRAW + .06);
+    const vis = done ? 1 - (q - DRAW) / .06 : drawing ? 1 : Math.min(1, q / .05);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = (i + .5) / n - .5, y = (j + .5) / n - .5;
+      const r = Math.hypot(x, y); let a = Math.atan2(x, -y); if (a < 0) a += TAU;
+      const d = r - R; let b = 0;
+      const lit = a <= head + 1e-3;
+      if (lit) {
+        const sf = Math.max(join, close, sm(Math.min(1, a / .6)));
+        const tt = d / (W * (.3 + .7 * sf));
+        if (Math.abs(tt) < 1) {
+          const z = Math.sqrt(1 - tt * tt), nx = tt * (x / r), ny = tt * (y / r);
+          const dot = Math.max(0, nx * L[0] + ny * L[1] + z * L[2]);
+          const shade = .18 + .72 * dot + .55 * Math.pow(dot, 14);
+          const grain = .85 + .3 * fbm(x * 30 + t * .6, y * 30);
+          const heat = Math.max(Math.exp(-(head - a) / .9), close * Math.exp(-(a + TAU - head) / .9));
+          b = shade * grain * (.85 + .55 * heat + .6 * flash) * (.35 + .65 * sf) * (done ? fade : 1) * glow;
+        }
+      }
+      if (showSpark) {
+        let da = head - a; if (da < -Math.PI) da += TAU; if (da > Math.PI) da -= TAU;
+        const s = da * R;
+        const core = Math.exp(-((s * s) / .0045 + (d * d) / (.0013 * (+cv.dataset.w || 1) ** 2)));
+        let tail = 0;
+        if (s > 0 && s < .5) { const k = 1 - s / .5; const wob = (fbm(s * 9 - t * 9, d * 14 + t * 3) - .5) * .045 * (1 - k) * (+cv.dataset.w || 1); const wd = (.008 + .042 * k * k) * (+cv.dataset.w || 1); tail = k * Math.exp(-Math.pow((d - wob - .006 * (1 - k)) / wd, 2)) * (.55 + .7 * fbm(s * 16 - t * 14, d * 22)); }
+        b = Math.max(b, (core * 1.5 + tail * 1.15) * vis);
+      }
+      if (b < .05) continue; b = Math.pow(b, .78);
+      ctx.fillStyle = col(Math.min(1, b));
+      if (glyph) ctx.fillText(RAMP[Math.min(RAMP.length - 1, Math.max(1, Math.round(Math.min(1, b) * (RAMP.length - 1))))], (i + .5) * cell, (j + .5) * cell);
+      else ctx.fillRect(i * cell, j * cell, cell + .35, cell + .35);
+    }
+    const dt = 1 / 60;
+    S.embers = S.embers.filter(e => (e.life -= dt * 1.6 / (glyph ? 1 : 1)) > 0);
+    for (const e of S.embers) { e.x += e.vx * dt * .3; e.y += e.vy * dt * .3; e.vx *= .98; const px = (e.x + .5) * size, py = (e.y + .5) * size; ctx.fillStyle = col(.55 + .45 * e.life); ctx.globalAlpha = e.life; if (glyph) ctx.fillText("*", px, py); else ctx.fillRect(px, py, Math.max(1, size / 30), Math.max(1, size / 30)); ctx.globalAlpha = 1; }
+  }
+  let last = 0;
+  function frame(now) {
+    const list = document.querySelectorAll("canvas.oco-fire");
+    if (list.length && !(RM.matches && now - last < 500)) { last = now; list.forEach(cv => { if (!cv.getClientRects().length) return; draw(cv, fireCanvas.get(cv) || setup(cv), now); }); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+function phaseText(ph) { return (PHASE_TXT[ph] || PHASE_TXT.thinking)[lang === "ar" ? 0 : 1]; }
+function setPhase(ph) {
+  if (phase === ph) return; phase = ph;
+  document.querySelectorAll(".typing-row canvas.oco-fire").forEach(o => o.dataset.phase = ph);
+  document.querySelectorAll(".typing-row .phase-label").forEach(l => { const n = l.cloneNode(); n.textContent = phaseText(ph); l.replaceWith(n); });
 }
 
 function extractImage(text) {
@@ -630,20 +1289,48 @@ function extractImage(text) {
 }
 
 async function reply(c) {
-  busy = true; c.pending = true; updateSend(); renderMessages();
-  try {
-    const raw = await askAI(c);
+  const lu = [...c.messages].reverse().find(m => m.role === "user");
+  phase = (lu && (lu.att || lu.links)) ? "reading" : "thinking"; clearTimeout(phaseTimer); fireReset("typing");
+  if (phase === "reading") phaseTimer = setTimeout(() => setPhase("thinking"), 1400);
+  const ctl = new AbortController(); aborter = ctl; stream = { cid: c.id, text: "", raf: 0 };
+  busy = true; c.pending = true; editingId = null; editDraft = null; $("#messages").setAttribute("aria-busy", "true"); updateSend(); renderMessages();
+  let full = null, err = null;
+  try { full = await askAI(c, { signal: ctl.signal, onDelta }); } catch (e) { err = e; }
+  const stopped = ctl.signal.aborted && !!err;
+  if (stopped) full = cutIncomplete(stream ? stream.text : "");
+  if (stream && stream.raf) cancelAnimationFrame(stream.raf);
+  stream = null; if (aborter === ctl) aborter = null; clearTimeout(phaseTimer);
+  $("#messages").setAttribute("aria-busy", "false");
+  if (full && full.trim()) {
+    const mt = applyMemoryTags(full);
+    let raw = mt.raw, edit = null;
+    raw = raw.replace(/\[\[\s*EDIT\s*:\s*([\s\S]+?)\]\]/i, (_, x) => { edit = x.trim(); return ""; });
     const { text, prompt } = extractImage(raw);
     const msg = { id: uid(), role: "assistant", text };
-    if (prompt) msg.image = { prompt, state: "working" };
+    if (mt.memo) msg.memo = mt.memo;
+    const srcPhoto = edit ? [...c.messages].reverse().find(m => m.role === "user" && m.att && m.att.some(a => a.kind !== "video" && a.src)) : null;
+    if (edit && srcPhoto) msg.image = { prompt: edit, state: "working", edit: true, from: srcPhoto.id };
+    else if (prompt || edit) msg.image = { prompt: prompt || edit, state: "working" };
+    freshId = msg.id; setTimeout(() => { if (freshId === msg.id) freshId = null; }, 900);
     c.messages.push(msg); c.updated = Date.now(); c.pending = false; save();
     busy = false; updateSend(); renderMessages(); render();
-    if (prompt) await drawImage(msg);
-  } catch {
+    if (msg.image) await drawImage(msg);
+  } else if (stopped) {
+    // stopped before anything arrived: just clear the pending state, no message and no error
+    c.pending = false; busy = false; updateSend(); renderMessages(false); render();
+  } else {
     c.pending = false; busy = false; updateSend(); renderMessages();
-    showError(w().error, () => reply(c));
+    console.warn("OcO: reply failed", err);
+    showError(navigator.onLine === false ? w().offline : w().unreachable, () => reply(c));
   }
   try { $("#input").focus(); } catch {}
+}
+
+async function readLinks(c, um) {
+  const urls = [...new Set(((um.text || "").match(/https?:\/\/[^\s<>"')\]]+/g) || []))].slice(0, 2);
+  if (!urls.length) return;
+  phase = "reading"; busy = true; c.pending = true; updateSend(); renderMessages();
+  um.links = await Promise.all(urls.map(readLink)); busy = false; save();
 }
 
 async function send(text) {
@@ -654,10 +1341,9 @@ async function send(text) {
   if (!c) { c = { id: uid(), title: (text || (att[0]?.kind === "video" ? "🎬" : "🖼️")).slice(0, 60), messages: [], updated: Date.now() }; convos.unshift(c); currentId = c.id; }
   const um = { id: uid(), role: "user", text }; if (att.length) um.att = att;
   c.messages.push(um);
-  const urls = [...new Set((text.match(/https?:\/\/[^\s<>"')\]]+/g) || []))].slice(0, 2);
   convos = [c, ...convos.filter(x => x.id !== c.id)];
   save(); setInput(""); render();
-  if (urls.length) { busy = true; c.pending = true; updateSend(); renderMessages(); um.links = await Promise.all(urls.map(readLink)); busy = false; save(); }
+  await readLinks(c, um);
   await reply(c);
 }
 
@@ -750,7 +1436,7 @@ async function addFiles(files) {
         else Object.assign(a, await hearVideo(f));
       }
       pendingAtt.push(a); }
-    catch { showError(lang === "ar" ? "ما قدرت أقرأ هذا الملف، جرّبي صورة أو فيديو ثاني." : "Couldn’t read that file. Try another photo or video."); }
+    catch (e) { console.warn("OcO: could not read file", e); showError(lang === "ar" ? "تعذّرت قراءة هذا الملف. جرّب صورة أو مقطع فيديو آخر." : "Couldn’t read that file. Try another photo or video."); }
     attLoading--; renderAttach(); updateSend();
   }
 }
@@ -771,20 +1457,35 @@ comp.addEventListener("drop", e => { e.preventDefault(); comp.classList.remove("
 function openDrawer(o) { $("#drawer").classList.toggle("open", o); $("#scrim").classList.toggle("open", o); }
 
 $("#sendBtn").addEventListener("click", () => send(inputText()));
+$("#stopBtn").addEventListener("click", () => { if (aborter) aborter.abort(); });
 $("#input").addEventListener("input", () => { if (!inputText().trim() && $("#input").innerHTML !== "") { if (!$("#input").textContent.trim()) $("#input").innerHTML = ""; } updateSend(); });
 $("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(hover: hover)").matches) { e.preventDefault(); send(inputText()); } });
 $("#menuBtn").addEventListener("click", () => openDrawer(true));
 $("#scrim").addEventListener("click", () => openDrawer(false));
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem("oco.lang", lang); render(); }));
+document.addEventListener("click", e => { const st = e.target.closest("[data-settings]"); if (st) { openDrawer(false); openKey(true); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return; ((b) => { document.documentElement.classList.add("switching"); lang = b.dataset.lang; localStorage.setItem("oco.lang", lang); render(); requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("switching"))); })(b); });
 
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-unatt],[data-new],[data-open],[data-del],[data-idea],[data-copy],[data-dl],[data-retry],[data-dismiss],[data-close],[data-reimg]");
+  const t = e.target.closest("[data-unatt],[data-new],[data-open],[data-del],[data-idea],[data-copy],[data-dl],[data-retry],[data-dismiss],[data-close],[data-reimg],[data-regen],[data-edit],[data-editsave],[data-editcancel]");
   if (!t) return;
   if (t.dataset.unatt) { pendingAtt = pendingAtt.filter(a => a.id !== t.dataset.unatt); renderAttach(); updateSend(); return; }
-  if (t.dataset.new !== undefined) { e.preventDefault(); if (busy) return; currentId = null; openDrawer(false); showError(""); render(); placeCaretEnd(); }
-  else if (t.dataset.open) { if (busy) return; currentId = t.dataset.open; openDrawer(false); showError(""); render(); }
+  if (t.dataset.new !== undefined) { e.preventDefault(); if (busy) return; currentId = null; editingId = null; openDrawer(false); showError(""); render(); placeCaretEnd(); }
+  else if (t.dataset.open) { if (busy) return; currentId = t.dataset.open; editingId = null; openDrawer(false); showError(""); render(); }
   else if (t.dataset.del) { if (busy || !confirm(w().delConfirm)) return; convos = convos.filter(c => c.id !== t.dataset.del); if (currentId === t.dataset.del) currentId = null; save(); render(); }
-  else if (t.dataset.idea) { setInput(t.dataset.idea); updateSend(); placeCaretEnd(); }
+  else if (t.dataset.idea !== undefined) {
+    const it = ideaItem(+t.dataset.idea); if (!it || busy) return;
+    if (it.photo && !pendingAtt.some(a => a.kind !== "video")) { setInput(it.p); updateSend(); $("#attachBtn").click(); return; }
+    send(it.p);
+  }
+  else if (t.dataset.regen) {
+    const c = current(); if (!c || busy) return; const last = c.messages[c.messages.length - 1];
+    if (!last || last.id !== t.dataset.regen || last.role !== "assistant") return;
+    if (speakingId === last.id) { try { speechSynthesis.cancel(); } catch {} speakingId = null; }
+    c.messages.pop(); fireReset("img-" + last.id); showError(""); save(); render(); reply(c);
+  }
+  else if (t.dataset.edit) { if (busy) return; editingId = t.dataset.edit; editDraft = null; renderMessages(false); const f = document.querySelector(".edit-field"); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+  else if (t.dataset.editcancel !== undefined) { editingId = null; editDraft = null; renderMessages(false); }
+  else if (t.dataset.editsave) { saveEdit(t.dataset.editsave); }
   else if (t.dataset.copy) { const m = current()?.messages.find(x => x.id === t.dataset.copy); try { await navigator.clipboard.writeText(m.text); t.innerHTML = icon("check"); t.setAttribute("aria-label", w().copied); setTimeout(() => { t.innerHTML = icon("copy"); }, 2000); } catch {} }
   else if (t.dataset.dl) { const m = current()?.messages.find(x => x.id === t.dataset.dl); if (m?.image?.src) { const a = document.createElement("a"); a.href = m.image.src; a.download = "OcO-creation.png"; document.body.append(a); a.click(); a.remove(); } }
   else if (t.dataset.reimg) { const m = current()?.messages.find(x => x.id === t.dataset.reimg); if (m) drawImage(m); }
@@ -793,29 +1494,214 @@ document.addEventListener("click", async e => {
   else if (t.dataset.close !== undefined) openDrawer(false);
 });
 
-function setBrainTag() { const t = $("#brainTag"); if (t) t.textContent = geminiKey() ? "· Gemini" : ""; }
-function openKey(o) { $("#keyModal").hidden = !o; if (o) { $("#keyField").textContent = ownKey(); $("#keyStatus").textContent = ownKey() ? "المفتاح محفوظ على هذا الجهاز ✓" : ""; $("#keyStatus").className = "key-status ok"; } }
+async function saveEdit(id) {
+  const c = current(); if (!c || busy) return;
+  const i = c.messages.findIndex(m => m.id === id); if (i < 0) return;
+  const m = c.messages[i]; const f = document.querySelector(".edit-field");
+  const text = (f ? f.value : (editDraft || "")).trim();
+  if (!text && !(m.att && m.att.length)) { if (f) f.focus(); return; }
+  m.text = text; delete m.links;
+  c.messages = c.messages.slice(0, i + 1); c.updated = Date.now();
+  if (i === 0) c.title = (text || c.title).slice(0, 60);
+  editingId = null; editDraft = null; showError(""); save(); render();
+  await readLinks(c, m);
+  await reply(c);
+}
+document.addEventListener("keydown", e => {
+  if (!e.target.classList || !e.target.classList.contains("edit-field")) return;
+  if (e.key === "Escape") { e.preventDefault(); editingId = null; editDraft = null; renderMessages(false); }
+  else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (editingId) saveEdit(editingId); }
+});
+
+function setBrainTag() { const t = $("#brainTag"); if (t) t.textContent = (geminiKey() ? "· Gemini" : "") + (mode !== "oco" ? " · " + (MODES[mode][lang] || MODES[mode].ar)[0] : ""); }
+function openKey(o) { $("#keyModal").hidden = !o; if (o) { renderSettings(); $("#keyField").textContent = ownKey(); $("#keyStatus").textContent = ownKey() ? (lang === "ar" ? "المفتاح محفوظ على هذا الجهاز ✓" : "Key saved on this device ✓") : ""; $("#keyStatus").className = "key-status ok"; } }
 $("#gearBtn").addEventListener("click", () => openKey(true));
+
+// search typing: refresh only the list so the keyboard stays open
+document.addEventListener("input", e => {
+  const inp = e.target.closest && e.target.closest("[data-search]"); if (!inp) return;
+  searchQ = inp.value;
+  document.querySelectorAll("[data-search]").forEach(x => { if (x !== inp) x.value = searchQ; });
+  document.querySelectorAll(".history-list").forEach(l => { l.innerHTML = searchQ.trim() ? searchListHTML() : normalListHTML(); });
+});
+
+// modes + memory in settings
+function renderSettings() {
+  $("#modeGrid").innerHTML = Object.entries(MODES).map(([k, v]) => `<button class="set-row pick ${k === mode ? "on" : ""}" data-mode="${k}"><span>${(v[lang] || v.ar)[0]}<small>${(v[lang] || v.ar)[1]}</small></span>${icon("check", "tick")}</button>`).join("");
+  const mem = loadMem();
+  $("#memList").innerHTML = mem.length ? mem.map((f, i) => `<div class="mem-row"><span dir="auto">${esc(f)}</span><button data-memdel="${i}" aria-label="${lang === "ar" ? "حذف" : "Delete"}">${icon("trash")}</button></div>`).join("") : `<div class="mem-empty">${w().memEmpty}<br><button class="empty-cta" data-new data-closekey>${w().startChat}</button></div>`;
+  $("#memOn").checked = memOn();
+  $("#voiceGrid").innerHTML = VOICES.map(v => `<button class="set-row pick ${v.id === voiceName() ? "on" : ""}" data-voice="${v.id}"><span>${(v[lang] || v.ar)[0]}<small>${(v[lang] || v.ar)[1]}</small></span>${icon("check", "tick")}</button>`).join("");
+  document.querySelectorAll("#keyModal [data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+$("#keyModal").addEventListener("click", e => {
+  const vb = e.target.closest("[data-voice]"); if (vb) { localStorage.setItem("oco.voice", vb.dataset.voice); renderSettings(); return; }
+  if (e.target.closest("[data-closekey]")) { openKey(false); }
+  const mb = e.target.closest("[data-mode]"); if (mb) { mode = mb.dataset.mode; localStorage.setItem("oco.mode", mode); renderSettings(); setBrainTag(); return; }
+  const md = e.target.closest("[data-memdel]"); if (md) { const mem = loadMem(); mem.splice(+md.dataset.memdel, 1); saveMem(mem); renderSettings(); }
+});
+$("#memOn").addEventListener("change", e => { localStorage.setItem("oco.memOn", e.target.checked ? "1" : "0"); });
+$("#memClear").addEventListener("click", () => { if (confirm(lang === "ar" ? "هل تريد مسح كل ما يتذكره أوكو؟" : "Clear everything OcO remembers?")) { saveMem([]); renderSettings(); } });
+
+// read aloud
+let speakingId = null;
+function speak(m) {
+  const ss = window.speechSynthesis; if (!ss) { showError(lang === "ar" ? "القراءة الصوتية غير مدعومة في هذا المتصفح." : "Read aloud isn't supported in this browser."); return; }
+  if (speakingId === m.id) { ss.cancel(); speakingId = null; renderMessages(false); return; }
+  ss.cancel();
+  const clean = (m.text || "").replace(/```[\s\S]*?```/g, " ").replace(/[*#`>_\[\]]/g, "").replace(/https?:\/\/\S+/g, "");
+  const u = new SpeechSynthesisUtterance(clean);
+  const isAr = /[\u0600-\u06FF]/.test(clean); u.lang = isAr ? "ar-SA" : "en-US";
+  const vs = ss.getVoices(); const v = vs.find(v => v.lang && v.lang.toLowerCase().startsWith(isAr ? "ar" : "en")); if (v) u.voice = v;
+  u.rate = 1; u.onend = u.onerror = () => { if (speakingId === m.id) { speakingId = null; renderMessages(false); } };
+  speakingId = m.id; renderMessages(false); ss.speak(u);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-speak]"); if (!b) return;
+  const m = current()?.messages.find(x => x.id === b.dataset.speak); if (m) speak(m);
+});
+
+// voice input
+let rec = null, recBase = "";
+$("#micBtn").addEventListener("click", () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showError(lang === "ar" ? "الإدخال الصوتي غير مدعوم في هذا المتصفح. جرّب Safari أو Chrome." : "Voice input isn't supported here. Try Safari or Chrome."); return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = lang === "ar" ? "ar-SA" : "en-US"; rec.interimResults = true; rec.continuous = false;
+  recBase = inputText().trim(); $("#micBtn").classList.add("rec");
+  rec.onresult = ev => { let t = ""; for (const r of ev.results) t += r[0].transcript; setInput((recBase ? recBase + " " : "") + t); updateSend(); };
+  rec.onerror = ev => { if (ev.error === "not-allowed") showError(micMsg()); };
+  rec.onend = () => { rec = null; $("#micBtn").classList.remove("rec"); placeCaretEnd(); };
+  try { rec.start(); } catch { rec = null; $("#micBtn").classList.remove("rec"); }
+});
 $("#keyClose").addEventListener("click", () => openKey(false));
 $("#keyModal").addEventListener("click", e => { if (e.target.id === "keyModal") openKey(false); });
 $("#keyField").addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t.trim()); });
-$("#keyRemove").addEventListener("click", () => { localStorage.removeItem("oco.gkey"); $("#keyField").textContent = ""; $("#keyStatus").textContent = "انحذف مفتاحك، أوكو رجع للحد اليومي المشترك."; $("#keyStatus").className = "key-status ok"; setBrainTag(); });
+$("#keyRemove").addEventListener("click", () => { localStorage.removeItem("oco.gkey"); $("#keyField").textContent = ""; $("#keyStatus").textContent = lang === "ar" ? "حُذف المفتاح." : "Key removed."; $("#keyStatus").className = "key-status ok"; setBrainTag(); });
 $("#keySave").addEventListener("click", async () => {
   const k = $("#keyField").innerText.replace(/\s+/g, ""); const st = $("#keyStatus");
-  if (!k) { st.textContent = "الصقي المفتاح أول."; st.className = "key-status err"; return; }
-  st.textContent = "أجرّب المفتاح…"; st.className = "key-status";
+  if (!k) { st.textContent = lang === "ar" ? "الصق المفتاح أولًا." : "Paste the key first."; st.className = "key-status err"; return; }
+  st.textContent = lang === "ar" ? "جارٍ اختبار المفتاح…" : "Testing the key…"; st.className = "key-status";
   let ok = false, why = "", detail = "";
   for (const model of GEMINI_MODELS) { try { await callGemini(k, model, "Reply with one word.", [{ role: "user", parts: [{ text: "Say ok" }] }]); ok = true; break; } catch (e) { why = e.status; detail = model + " → " + (e.message || e); if (e.status === 403) break; } }
-  if (ok) { localStorage.setItem("oco.gkey", k); st.textContent = "اشتغل! أوكو الحين يفكر بعقل Gemini 🔥"; st.className = "key-status ok"; setBrainTag(); }
-  else if (why === 429) { localStorage.setItem("oco.gkey", k); st.textContent = "المفتاح محفوظ، بس قوقل تقول الحد خلص مؤقتًا. جربي بعد شوي."; st.className = "key-status err"; setBrainTag(); }
-  else { st.textContent = "المفتاح ما اشتغل. صوّري لي هذي الرسالة: " + detail; st.className = "key-status err"; }
+  if (ok) { localStorage.setItem("oco.gkey", k); st.textContent = lang === "ar" ? "تم التحقق. يعمل أوكو الآن بنموذج Gemini." : "Verified. OcO now runs on your Gemini key."; st.className = "key-status ok"; setBrainTag(); }
+  else if (why === 429) { localStorage.setItem("oco.gkey", k); st.textContent = lang === "ar" ? "حُفظ المفتاح، لكن Google تشير إلى بلوغ الحدّ مؤقتًا. أعد المحاولة بعد قليل." : "Key saved, but Google says the limit is reached for now. Try again shortly."; st.className = "key-status err"; setBrainTag(); }
+  else { console.warn("OcO: key test failed", detail); st.textContent = lang === "ar" ? "تعذّر التحقق من المفتاح. تأكّد من نسخه كاملًا، ثم أعد المحاولة." : "Couldn't verify the key. Make sure you copied all of it, then try again."; st.className = "key-status err"; }
 });
+// ===== Voice conversation (like ChatGPT/Gemini voice) =====
+function micMsg() {
+  const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
+  if (framed) return lang === "ar" ? "الميكروفون غير متاح داخل هذه المعاينة. سيعمل الصوت عند فتح أوكو من موقعه المباشر." : "The microphone isn't available in this preview. Voice works when you open OcO from its own website.";
+  return lang === "ar" ? "اسمح باستخدام الميكروفون: في iPhone افتح «الإعدادات» ثم «Safari» ثم «الميكروفون» واختر «السماح»، ثم أعد المحاولة." : "Allow the microphone: on iPhone open Settings, then Safari, then Microphone, choose Allow, and try again.";
+}
+const VOICES = [{ id: "Puck", ar: ["صوت رجالي", "حيوي ودافئ"], en: ["Male voice", "Lively and warm"] }, { id: "Charon", ar: ["صوت رجالي هادئ", "رزين وواضح"], en: ["Calm male voice", "Steady and clear"] }, { id: "Kore", ar: ["صوت نسائي", "ناعم وواضح"], en: ["Female voice", "Soft and clear"] }, { id: "Aoede", ar: ["صوت نسائي خفيف", "مرح وقريب"], en: ["Light female voice", "Cheerful and friendly"] }];
+function voiceName() { return localStorage.getItem("oco.voice") || "Puck"; }
+let vRec = null, vAudio = null, vCtx = null, vSrc = null, vMuted = false, vTurn = 0;
+const VS = { listening: ["أسمعك…", "Listening…"], thinking: ["أوكو يفكر…", "Thinking…"], speaking: ["أوكو يتحدث… اضغط الدائرة للمقاطعة", "Speaking… tap the circle to interrupt"], muted: ["الميكروفون مكتوم", "Mic muted"] };
+function vState(st, heard) { const el = $("#voice"); el.dataset.state = st; $("#voiceStatus").textContent = (VS[st] || ["", ""])[lang === "ar" ? 0 : 1]; if (heard !== undefined) $("#voiceHeard").textContent = heard; }
+function vStopAudio() { try { vSrc && vSrc.stop(); } catch {} vSrc = null; try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} $("#voice").style.removeProperty("--lvl"); }
+function vListen() {
+  if (!voiceActive) return;
+  if (vMuted) { vState("muted", ""); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  vStopAudio(); vState("listening", "");
+  const r = new SR(); vRec = r; r.lang = lang === "ar" ? "ar-SA" : "en-US"; r.interimResults = true; r.continuous = false;
+  let finalText = "", gotAny = false;
+  r.onresult = ev => { let t = ""; for (const x of ev.results) t += x[0].transcript; finalText = t; gotAny = true; $("#voiceHeard").textContent = t; };
+  r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { endVoice(); showError(micMsg()); } };
+  r.onend = () => { if (vRec !== r) return; vRec = null; if (!voiceActive) return; const t = finalText.trim(); if (t) vAsk(t); else setTimeout(vListen, gotAny ? 50 : 250); };
+  try { r.start(); } catch { setTimeout(vListen, 400); }
+}
+async function vAsk(text) {
+  const turn = ++vTurn; vState("thinking", text);
+  await send(text);
+  if (!voiceActive || turn !== vTurn) return;
+  const c = current(); const last = c && c.messages[c.messages.length - 1];
+  if (!last || last.role !== "assistant" || !last.text) { vState("listening", lang === "ar" ? "لم يصل رد. أعد ما قلته من فضلك." : "No reply, say it again"); setTimeout(vListen, 1200); return; }
+  await vSpeak(last.text, turn);
+  if (voiceActive && turn === vTurn) vListen();
+}
+function cleanSpeech(t) { return (t || "").replace(/```[\s\S]*?```/g, " ").replace(/\[\[[\s\S]*?\]\]/g, "").replace(/https?:\/\/\S+/g, "").replace(/[*#`>_\[\]|]/g, "").replace(/\p{Extended_Pictographic}/gu, "").trim(); }
+async function geminiTTS(text) {
+  const k = geminiKey(); if (!k) return null;
+  const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: (lang === "ar" ? "Say this naturally and warmly in a Saudi Arabic accent: " : "Say this naturally and warmly: ") + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName() } } } } });
+  for (const model of ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"]) {
+    try {
+      const r = await fetch(gUrl(model, "generateContent", k), { method: "POST", headers: { "Content-Type": "text/plain" }, body });
+      if (!r.ok) continue;
+      const j = await r.json(); const part = (j?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData || p.inline_data); const d = part && (part.inlineData || part.inline_data);
+      if (d && d.data) return { b64: d.data, rate: +((/rate=(\d+)/.exec(d.mimeType || d.mime_type || "") || [])[1] || 24000) };
+    } catch (e) { return null; }
+  }
+  return null;
+}
+function vPlayPCM(a) {
+  return new Promise(res => {
+    const bin = atob(a.b64); const n = bin.length >> 1; const buf = vCtx.createBuffer(1, n, a.rate); const ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; }
+    const src = vCtx.createBufferSource(); src.buffer = buf; const an = vCtx.createAnalyser(); an.fftSize = 256; src.connect(an); an.connect(vCtx.destination); vSrc = src;
+    const arr = new Uint8Array(an.frequencyBinCount); let live = true;
+    const tick = () => { if (!live) return; an.getByteTimeDomainData(arr); let m = 0; for (const x of arr) m = Math.max(m, Math.abs(x - 128)); $("#voice").style.setProperty("--lvl", (m / 128).toFixed(2)); requestAnimationFrame(tick); };
+    src.onended = () => { live = false; $("#voice").style.removeProperty("--lvl"); if (vSrc === src) vSrc = null; res(); };
+    src.start(); tick();
+  });
+}
+async function vSpeak(text, turn) {
+  const t = cleanSpeech(text); if (!t) return;
+  vState("speaking");
+  const a = await geminiTTS(t.slice(0, 900));
+  if (!voiceActive || turn !== vTurn) return;
+  if (a && vCtx) { await vPlayPCM(a); return; }
+  await new Promise(res => {
+    const ss = window.speechSynthesis; if (!ss) return res();
+    const u = new SpeechSynthesisUtterance(t); const isAr = /[\u0600-\u06FF]/.test(t); u.lang = isAr ? "ar-SA" : "en-US";
+    const v = ss.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(isAr ? "ar" : "en")); if (v) u.voice = v;
+    u.onend = u.onerror = () => res(); ss.speak(u);
+  });
+}
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showError(lang === "ar" ? "المحادثة الصوتية تتطلب متصفح Safari أو Chrome." : "Voice chat needs Safari or Chrome."); return; }
+  if (busy) return;
+  try { vCtx = vCtx || new (window.AudioContext || window.webkitAudioContext)(); vCtx.resume(); } catch {}
+  voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; $("#voice").hidden = false; vListen();
+}
+function endVoice() { voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); $("#voice").hidden = true; setBrainTag(); }
+$("#voiceBtn").addEventListener("click", startVoice);
+$("#voiceEnd").addEventListener("click", endVoice);
+$("#voiceOrb").addEventListener("click", () => { if (!voiceActive) return; const st = $("#voice").dataset.state; if (st === "speaking") { vTurn++; vStopAudio(); vListen(); } else if (st === "listening" && vRec) { try { vRec.stop(); } catch {} } });
+$("#voiceMute").addEventListener("click", () => { vMuted = !vMuted; $("#voiceMute").classList.toggle("muted", vMuted); $("#voiceMute").innerHTML = `<svg class="i"><use href="#i-${vMuted ? "micoff" : "mic"}"/></svg>`; if (vMuted) { try { vRec && vRec.abort(); } catch {} vRec = null; if ($("#voice").dataset.state === "listening") vState("muted", ""); } else if ($("#voice").dataset.state === "muted") vListen(); });
+document.addEventListener("click", e => { const cs = e.target.closest("[data-clearsearch]"); if (cs) { searchQ = ""; document.querySelectorAll("[data-search]").forEach(x => x.value = ""); document.querySelectorAll(".history-list").forEach(l => l.innerHTML = normalListHTML()); } });
+
 setBrainTag();
 
 function placeCaretEnd() { const el = $("#input"); el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
 // Resume any image that was still drawing when the page closed
 convos.forEach(c => c.messages.forEach(m => { if (m.image && m.image.state === "working") m.image.state = "error"; }));
+sizeHero();
 render();
+
+// ---- Install as an app: icons and manifest made on the device (no service worker) ----
+(() => {
+  try {
+    const icon = n => {
+      const cv = document.createElement("canvas"); cv.width = cv.height = n; const x = cv.getContext("2d");
+      x.fillStyle = "#121110"; x.fillRect(0, 0, n, n);
+      const g = x.createRadialGradient(n / 2, n / 2, n * .1, n / 2, n / 2, n * .5); g.addColorStop(0, "rgba(240,170,60,.16)"); g.addColorStop(1, "rgba(240,170,60,0)"); x.fillStyle = g; x.fillRect(0, 0, n, n);
+      const r = n * .28, lw = n * .085, s = x.createLinearGradient(n * .2, n * .2, n * .8, n * .8);
+      s.addColorStop(0, "#fde3a8"); s.addColorStop(.4, "#f2b347"); s.addColorStop(.75, "#e0742a"); s.addColorStop(1, "#b9781c");
+      x.shadowColor = "rgba(240,150,40,.7)"; x.shadowBlur = n * .07; x.strokeStyle = s; x.lineWidth = lw; x.lineCap = "round";
+      x.beginPath(); x.arc(n / 2, n / 2, r, 0, Math.PI * 2); x.stroke();
+      x.shadowBlur = 0; x.strokeStyle = "rgba(255,246,225,.55)"; x.lineWidth = lw * .22; x.beginPath(); x.arc(n / 2, n / 2, r - lw * .18, Math.PI * 1.1, Math.PI * 1.6); x.stroke();
+      return cv.toDataURL("image/png");
+    };
+    $("#appleIcon").href = icon(180);
+    const base = location.href.split("#")[0].split("?")[0], scope = base.slice(0, base.lastIndexOf("/") + 1);
+    const man = { name: "OcO · أوكو", short_name: "OcO", start_url: base, scope, display: "standalone", background_color: "#121110", theme_color: "#121110", dir: "rtl", lang: "ar",
+      icons: [{ src: icon(192), sizes: "192x192", type: "image/png", purpose: "any" }, { src: icon(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }] };
+    $("#manifestLink").href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" }));
+  } catch (e) { console.warn("OcO: manifest", e); }
+})();
 </script>
 </body>
 </html>
