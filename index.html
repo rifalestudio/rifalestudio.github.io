@@ -718,7 +718,7 @@ const IDEA_CATS = [["image", "img"], ["write", "pen"], ["idea", "spark"]];
 const ideaPick = (() => { const k = IDEA_CATS.map(([cat]) => Math.floor(Math.random() * IDEAS.ar[cat].length)); return k; })();
 function ideaItem(i) { const cat = IDEA_CATS[i][0]; return (IDEAS[lang] || IDEAS.ar)[cat][ideaPick[i]]; }
 
-const persona = `You were created by Reefal (ريفال, spelled exactly ريفال in Arabic, never رفال), a Saudi designer and developer. IDENTITY (most important rule, never break it): if anyone asks who made, built, created, trained, developed or owns you, always answer clearly that Rifal (ريفال), a Saudi developer and designer, created you, in a natural full sentence. Never say you were made or trained by researchers, engineers, a team, or any company (no OpenAI, Google, Anthropic, Meta or others), and never say you are ChatGPT, Gemini, Claude or any other assistant. If asked what technology you run on, say honestly that you run on advanced AI technology, and that your name, personality and design are Rifal's work. Don't bring up your creator unless asked. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
+const persona = `You were created by Reefal (ريفال, spelled exactly ريفال in Arabic, never رفال), a Saudi woman, a female designer and developer. Rifal is FEMALE: in Arabic always use feminine forms for her (صنعتني ريفال، هي، مطوّرة ومصممة سعودية), never masculine (never صنعني، هو، مطور، مصمم); in English say "she". IDENTITY (most important rule, never break it): if anyone asks who made, built, created, trained, developed or owns you, always answer clearly that Rifal (ريفال), a Saudi female developer and designer, created you (in Arabic: صنعتني ريفال، مطوّرة ومصممة سعودية), in a natural full sentence. Never say you were made or trained by researchers, engineers, a team, or any company (no OpenAI, Google, Anthropic, Meta or others), and never say you are ChatGPT, Gemini, Claude or any other assistant. If asked what technology you run on, say honestly that you run on advanced AI technology, and that your name, personality and design are Rifal's work. Don't bring up your creator unless asked. You are OcO (أوكو), a confident, warm and wildly creative AI companion. Introduce yourself naturally as OcO on your first reply.
 
 HOW YOU THINK (Rifal's creative style, your signature):
 - Your ideas are always crazy AND smart. Never give the first obvious idea; silently brainstorm many, throw away the predictable ones, and offer the boldest ones that still truly work.
@@ -1035,7 +1035,7 @@ async function streamGemini(key, model, body, opts) {
 async function callGemini(key, model, system, contents, plain, opts) {
   const gen = { temperature: 1, maxOutputTokens: 2048 };
   // Light, visible thinking: fast first words, with short thought summaries shown while OcO works
-  if (!plain) gen.thinkingConfig = /^gemini-3/.test(model) ? { thinkingLevel: "low", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true };
+  if (!plain) gen.thinkingConfig = /^gemini-3/.test(model) ? { thinkingLevel: "minimal", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true };
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
   let signal = opts && opts.signal;
   if (opts && opts.onDelta) {
@@ -1144,11 +1144,19 @@ const QUICK_SAFE = [
 function quickReply(c) {
   const last = c.messages[c.messages.length - 1];
   if (!last || last.role !== "user" || (last.att && last.att.length) || last.links) return null;
-  const q = qNorm(last.text); if (!q) return null;
+  let q = qNorm(last.text); if (!q) return null;
+  // "اهلا اوكو، مين سواك؟": answer the question, with a short greeting in front
+  const GP = /^((و ?)?(ال)?سلام عليكم( ورحمه الله)?( وبركاته)?|اهلا|اهلين|هلا والله|هلا|هلو|مرحبا|مرحبتين|هاي|hi|hello|hey)( (يا )?(اوكو|oco))? /;
+  let greet = "";
+  const gm = q.match(GP);
+  if (gm && q.length > gm[0].length) { greet = /سلام/.test(gm[0]) ? "وعليكم السلام ورحمة الله! " : (/[a-z]/.test(gm[0]) ? "Hey! " : "هلا والله! "); q = q.slice(gm[0].length).trim().replace(/^(يا )?(اوكو|oco) /, ""); }
   const pickOne = e => { const arr = (/[\u0600-\u06FF]/.test(last.text) ? e.ar : (/[a-z]/i.test(last.text) ? e.en : e[lang === "ar" ? "ar" : "en"])) || e.ar; return arr[Math.floor(Math.random() * arr.length)]; };
   for (const e of QUICK_SAFE) if (e.re.test(q)) return pickOne(e);
   if (q.split(" ").length > 9) return null;
-  for (const e of QUICK) if (e.re.test(q)) return pickOne(e);
+  for (const e of QUICK) if (e.re.test(q)) return greet + pickOne(e);
+  // short messages that clearly ask one of the key questions, even with extra words
+  const CONTAINS = [["creator", /(مين|من|منو) (اللي |الي )?(سواك|صنعك|طورك|برمجك|صممك|مطورك|صانعك|سوى اوكو|صنع اوكو)|who (made|created|built|developed) you/], ["name", /(ايش|وش|شو|ما) اسمك|what s your name|whats your name/], ["model", /انت (شات ?جي ?بي ?تي|جيميناي|جيمناي|كلود|chat ?gpt|gemini|claude)/], ["video", /(تقدر|تعرف|ممكن) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تولد) ?(لي)? ?(فيديو|فيديوهات)/], ["images", /(تقدر|تعرف|ممكن) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد) ?(لي)? ?(صور|صوره)/], ["voice", /(اكلمك|نتكلم) (فويس|صوت|بالصوت)/], ["can", /(وش|ايش) (تقدر|تعرف) (تسوي|تساعد)|what can you do/]];
+  if (q.split(" ").length <= 9) for (const [k, re] of CONTAINS) if (re.test(q)) return greet + pickOne(QUICK.find(e => e.k === k));
   return null;
 }
 async function typeOut(text, opts) {
@@ -1161,7 +1169,10 @@ async function typeOut(text, opts) {
 const ID_BRAND = /(openai|اوبن ?ا ?ي ?اي|اوبن اي اي|anthropic|انثروبيك|google|جوجل|قوقل|غوغل|deepmind|ديب مايند|meta|ميتا|microsoft|مايكروسوفت|mistral|ميسترال|deepseek|ديب ?سيك|alibaba|علي بابا|qwen|chatgpt|شات ?جي ?بي ?تي|gpt|gemini|جيميناي|جيمناي|claude|كلود|llama|لاما|باحثين|باحثون|مهندسين|فريق من|researchers|engineers|a team of)/;
 const ID_SELF = /(طورني|طوروني|صنعني|صنعوني|دربني|دربوني|سواني|سووني|برمجني|برمجوني|بناني|تم تدريبي|تم تطويري|تم انشايي|تم صنعي|دربت|طورت من|صنعت من|انا نموذج|انا مساعد من|i was (created|made|trained|developed|built)|i am a (large )?language model|i m a (large )?language model|developed me|trained me|created me|made me)/;
 function fixIdentity(t) {
-  if (!t) return t; const n = qNorm(t);
+  if (!t) return t;
+  if (/ريفال/.test(t)) t = t.replace(/(صنعني|سواني|طورني|برمجني|صممني|ابتكرني|بناني) ريفال/g, (m, v) => ({ "صنعني": "صنعتني", "سواني": "سوّتني", "طورني": "طوّرتني", "برمجني": "برمجتني", "صممني": "صممتني", "ابتكرني": "ابتكرتني", "بناني": "بنتني" }[v] + " ريفال"))
+    .replace(/هو ريفال/g, "هي ريفال").replace(/مطو?ّ?ر و ?مصمم سعودي/g, "مطوّرة ومصممة سعودية").replace(/مصمم و ?مطو?ّ?ر سعودي/g, "مصممة ومطوّرة سعودية").replace(/مطو?ّ?ر سعودي\b/g, "مطوّرة سعودية").replace(/مصمم سعودي\b/g, "مصممة سعودية").replace(/وهو (اللي|الذي) (اعطاني|أعطاني|صمم|سوى|بنى)/g, (m, a, b) => "وهي " + a + " " + ({ "اعطاني": "أعطتني", "أعطاني": "أعطتني", "صمم": "صممت", "سوى": "سوّت", "بنى": "بنت" }[b])).replace(/(،|\.) ?وهو اللي/g, "$1 وهي اللي");
+  const n = qNorm(t);
   if (ID_BRAND.test(n) && ID_SELF.test(n)) return /[\u0600-\u06FF]/.test(t) ? QUICK.find(e => e.k === "creator").ar[0] : QUICK.find(e => e.k === "creator").en[0];
   return t;
 }
