@@ -488,6 +488,15 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
   .welcome-emblem { width: 150px; height: 140px; }
 }
 .oco-footer { display: none; }
+.think-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.think-line { font-size: 12.5px; line-height: 1.7; color: var(--muted-foreground); opacity: .75; max-width: 520px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.think-line:empty { display: none; }
+.think-box { margin-bottom: 10px; font-size: 13px; color: var(--muted-foreground); }
+.think-box summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 4px 0; }
+.think-box summary::-webkit-details-marker { display: none; }
+.think-box summary .chev { width: 14px; height: 14px; transition: transform 150ms ease-out; }
+.think-box[open] summary .chev { transform: rotate(180deg); }
+.think-body { margin-top: 6px; padding-inline-start: 12px; border-inline-start: 2px solid var(--border); font-size: 13px; line-height: 1.8; }
 .sidebar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
 .side-row { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border-radius: 9px; color: var(--muted-foreground); font-size: 13.3px; }
 .side-row svg { width: 18px; height: 18px; }
@@ -761,6 +770,7 @@ const MEM_RULES = `
 MEMORY: you have a long-term memory across conversations, like ChatGPT. When the user shares a lasting fact about themselves (name, age, city, work, projects, goals, likes and dislikes, preferences about how you answer), add ONE line at the very end of your reply in this exact format: [[REMEMBER: the fact, short, in the user's language]]. Don't save temporary things, secrets, passwords or things already in memory. If they ask you to forget something, add [[FORGET: that fact]]. Never mention these lines or say "I saved it"; just use what you remember naturally, as a friend who remembers. If the user asks what you remember about them, tell them.`;
 function systemPrompt() {
   let sp = persona + CHAT_STYLE;
+  sp += "\n\nThink briefly. Write any thinking or thought summaries in the same language the user writes in.";
   const md = MODES[mode]; if (md && md.p) sp += "\n\n" + md.p;
   if (voiceActive) sp += "\n\nVOICE CALL: you are talking out loud in a live voice conversation, like a real person on a call. Reply in 1 to 3 short spoken sentences, natural spoken Saudi dialect (or the user's language), warm and relaxed. No markdown, no lists, no emojis, no links, no [[IMAGE]] lines. If the speech text looks cut or unclear, ask briefly what they meant.";
   if (memOn()) {
@@ -891,6 +901,7 @@ function messageHTML(m, i, arr) {
     return `<div class="oco-message is-user oco-arrive">${media ? `<div class="user-media">${media}</div>` : ""}${m.text ? `<div class="oco-message-content" dir="auto">${esc(m.text)}</div>` : ""}${canEdit ? `<div class="msg-actions"><button class="copy-message" type="button" data-edit="${m.id}" aria-label="${w().editMsg}">${icon("pen")}</button></div>` : ""}</div>`;
   }
   let body = m.text ? md(m.text) : "";
+  if (m.thought) body = `<details class="think-box"><summary>${lang === "ar" ? `فكّر لمدة ${arSec(m.thinkSec || 1)}` : `Thought for ${m.thinkSec || 1}s`}${icon("chev", "chev")}</summary><div class="think-body" dir="auto">${md(m.thought)}</div></details>` + body;
   if (m.image) {
     const st = m.image.state;
     body += `<div class="oco-tool"><div class="head">${icon("img")}<span>${w().image}</span><span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></div><p dir="ltr">${esc(m.image.prompt)}</p></div>`;
@@ -924,7 +935,15 @@ function paintLive() {
   if (!el) renderMessages(false); else el.innerHTML = md(lt);
   if (near) t.scrollTop = t.scrollHeight;
 }
-function onDelta(full) { if (!stream) return; stream.text = full; if (stream.raf) return; stream.raf = requestAnimationFrame(() => { if (!stream) return; stream.raf = 0; paintLive(); }); }
+function arSec(n) { return n === 1 ? "ثانية واحدة" : n === 2 ? "ثانيتين" : n <= 10 ? n + " ثوانٍ" : n + " ثانية"; }
+function thinkParts(t) { const titles = [...t.matchAll(/\*\*([^*\n]{3,80})\*\*/g)]; const title = titles.length ? titles[titles.length - 1][1].trim() : ""; const body = t.replace(/\*\*[^*\n]{3,80}\*\*/g, "").trim().split(/\n+/).filter(Boolean).pop() || ""; return { title, line: body.length > 110 ? "…" + body.slice(-110) : body }; }
+function onThought(th) {
+  if (!stream) return; stream.thought = (stream.thought || "") + th;
+  const { title, line } = thinkParts(stream.thought);
+  const lab = document.querySelector(".typing-row .phase-label"); if (lab && title && lab.textContent !== title) { lab.textContent = title; lab.dir = "auto"; }
+  const tl = document.querySelector(".typing-row .think-line"); if (tl) tl.textContent = line;
+}
+function onDelta(full) { if (!stream) return; if (!stream.tEnd) stream.tEnd = Date.now(); stream.text = full; if (stream.raf) return; stream.raf = requestAnimationFrame(() => { if (!stream) return; stream.raf = 0; paintLive(); }); }
 const isAbort = e => !!e && (e.name === "AbortError" || e.aborted === true);
 
 function renderMessages(scroll = true) {
@@ -932,7 +951,7 @@ function renderMessages(scroll = true) {
   const ef = document.querySelector(".edit-field"); if (ef && editingId) editDraft = ef.value;
   if (!c) { box.innerHTML = ""; return; }
   const lt = busy && c.pending && stream && stream.cid === c.id ? liveClean(stream.text) : "";
-  box.innerHTML = c.messages.map(messageHTML).join("") + (busy && c.pending ? (lt ? liveHTML(lt) : `<div class="typing-row">${orbHTML(phase)}<span class="shimmer phase-label">${phaseText(phase)}</span></div>`) : "");
+  box.innerHTML = c.messages.map(messageHTML).join("") + (busy && c.pending ? (lt ? liveHTML(lt) : `<div class="typing-row">${orbHTML(phase)}<div class="think-col"><span class="shimmer phase-label">${phaseText(phase)}</span><span class="think-line" dir="auto"></span></div></div>`) : "");
   if (scroll) { const t = $("#transcript"); t.scrollTop = t.scrollHeight; }
 }
 
@@ -1001,12 +1020,13 @@ async function readSSE(r, pick, onDelta, wd) {
 const geminiPick = j => (j?.candidates?.[0]?.content?.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
 async function streamGemini(key, model, body, opts) {
   const url = gUrl(model, "streamGenerateContent", key, "alt=sse");
-  let r; const wd = watchdog(opts.signal, 25000);
+  let r; const wd = watchdog(opts.signal, 15000);
   try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body, signal: wd.signal }); }
   catch (e) { wd.done(); if (wd.timedOut) throw timeoutErr("gemini"); if (isAbort(e)) throw e; const x = new Error("network: " + (e && e.message || e)); x.status = 0; throw x; }
   if (!r.ok) { wd.done(); let msg = ""; try { const j = await r.json(); msg = (Array.isArray(j) ? j[0] : j)?.error?.message || ""; } catch {} const e = new Error("gemini " + r.status + (msg ? ": " + msg : "")); e.status = r.status; throw e; }
   let txt;
-  try { txt = await readSSE(r, geminiPick, opts.onDelta, wd); }
+  const pick = j => { const ps = j?.candidates?.[0]?.content?.parts || []; const th = ps.filter(p => p.thought && p.text).map(p => p.text).join(""); if (th && opts.onThought) opts.onThought(th); return geminiPick(j); };
+  try { txt = await readSSE(r, pick, opts.onDelta, wd); }
   catch (e) { wd.done(); if (wd.timedOut) { if (e.partial) return e.partial; throw timeoutErr("gemini-stream"); } throw e; }
   wd.done();
   if (!txt) { const e = new Error("empty stream"); e.status = 200; throw e; }
@@ -1014,7 +1034,8 @@ async function streamGemini(key, model, body, opts) {
 }
 async function callGemini(key, model, system, contents, plain, opts) {
   const gen = { temperature: 1, maxOutputTokens: 2048 };
-  if (!plain) gen.thinkingConfig = { thinkingBudget: 0 };
+  // Light, visible thinking: fast first words, with short thought summaries shown while OcO works
+  if (!plain) gen.thinkingConfig = /^gemini-3/.test(model) ? { thinkingLevel: "low", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true };
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
   let signal = opts && opts.signal;
   if (opts && opts.onDelta) {
@@ -1314,7 +1335,9 @@ async function reply(c) {
   const ctl = new AbortController(); aborter = ctl; stream = { cid: c.id, text: "", raf: 0 };
   busy = true; c.pending = true; editingId = null; editDraft = null; $("#messages").setAttribute("aria-busy", "true"); updateSend(); renderMessages();
   let full = null, err = null;
-  try { full = await askAI(c, { signal: ctl.signal, onDelta }); } catch (e) { err = e; }
+  const t0 = Date.now();
+  try { full = await askAI(c, { signal: ctl.signal, onDelta, onThought }); } catch (e) { err = e; }
+  const thought = stream && stream.thought ? stream.thought.trim() : "", thinkSec = stream && stream.tEnd ? Math.max(1, Math.round((stream.tEnd - t0) / 1000)) : 0;
   const stopped = ctl.signal.aborted && !!err;
   if (stopped) full = cutIncomplete(stream ? stream.text : "");
   if (stream && stream.raf) cancelAnimationFrame(stream.raf);
@@ -1327,6 +1350,7 @@ async function reply(c) {
     const { text, prompt } = extractImage(raw);
     const msg = { id: uid(), role: "assistant", text };
     if (mt.memo) msg.memo = mt.memo;
+    if (thought) { msg.thought = thought.slice(0, 4000); msg.thinkSec = thinkSec; }
     const srcPhoto = edit ? [...c.messages].reverse().find(m => m.role === "user" && m.att && m.att.some(a => a.kind !== "video" && a.src)) : null;
     if (edit && srcPhoto) msg.image = { prompt: edit, state: "working", edit: true, from: srcPhoto.id };
     else if (prompt || edit) msg.image = { prompt: prompt || edit, state: "working" };
