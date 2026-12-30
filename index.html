@@ -413,12 +413,12 @@ svg.i { stroke-width: 1.5; }
 html.switching *, html.switching *::before, html.switching *::after { transition: none !important; animation: none !important; }
 .empty-cta { margin-top: 14px; height: 36px; padding: 0 16px; font-size: 13.3px; border-radius: 10px; border: 1px solid oklch(0.78 0.145 70 / .35); color: var(--primary); }
 .voice-btn { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.78 0.145 70 / .28); color: var(--primary); background: oklch(0.78 0.145 70 / .06); }
-.voice-btn svg { width: 20px; height: 20px; }
+.voice-btn svg { width: 24px; height: 24px; }
 /* ===== Voice conversation ===== */
 .voice { position: fixed; inset: 0; z-index: 90; background: var(--background); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); animation: oco-arrive 250ms ease-out both; overscroll-behavior: contain; }
 .voice-orb { position: relative; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
 @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-.voice[data-state=listening] .voice[data-state=thinking] .voice[data-state=thinking] .voice[data-state=speaking] .voice[data-state=muted] @media (prefers-reduced-motion: reduce) { .voice-status { font-size: 16px; color: var(--foreground); min-height: 24px; text-align: center; }
+.voice-status { font-size: 16px; color: var(--foreground); min-height: 24px; text-align: center; }
 .voice-heard { font-size: 13.3px; color: var(--muted-foreground); max-width: 340px; text-align: center; min-height: 40px; text-wrap: pretty; }
 .voice-actions { display: flex; gap: 24px; margin-top: 16px; }
 .voice-actions button { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--border); color: var(--foreground); }
@@ -431,9 +431,9 @@ html.switching *, html.switching *::before, html.switching *::after { transition
 .oco-textarea { min-height: 48px; padding: 16px 20px 4px; }
 .oco-composer-footer { padding: 4px 8px 8px; align-items: center; }
 .send-group { gap: 4px; }
-.cbtn { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--foreground); transition: background 150ms ease-out; }
+.cbtn { position: relative; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--foreground); transition: background 150ms ease-out; }
 .cbtn::after, .cta-btn::after { content: ""; position: absolute; inset: -2px; }
-.cbtn svg { width: 20px; height: 20px; }
+.cbtn svg { width: 24px; height: 24px; }
 @media (hover: hover) { .cbtn:hover { background: var(--accent); } }
 .cta-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: icon-in 200ms ease-out both; }
 .cta-btn svg { width: 20px; height: 20px; }
