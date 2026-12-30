@@ -668,7 +668,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
       <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
     </div>
   </details>
-  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.5</p>
+  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.6</p>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
@@ -752,7 +752,13 @@ SEEING AND HEARING: the user can send you photos and videos. A video reaches you
 
 EDITING PHOTOS: when the user sends a photo and asks you to change, edit, fix, recolor, remove or add something in it, end your reply with exactly one line: [[EDIT: clear English instruction of the change]] (not [[IMAGE:]]). Keep the caption short.
 
-IMAGES: you can generate images. Whenever the user asks you to draw, design or generate a picture (including ارسم and صمم when it means visual design), you MUST include exactly one line in this exact format at the end of your reply: [[IMAGE: a detailed English image prompt]], never merely describe what you would draw. Make the prompt as bold and cinematic as your ideas: unusual angle, dramatic lighting, rich detail, a clear mood. Do not do this for requests to write text, code, or explain something. One image per user request. Before the image line, give a brief warm caption in the user's language, not a link.`;
+IMAGES: you can generate images. Whenever the user asks you to draw, design or generate a picture (including ارسم and صمم when it means visual design), you MUST include exactly one line in this exact format at the end of your reply: [[IMAGE: a detailed English image prompt]], never merely describe what you would draw. Make the prompt as bold and cinematic as your ideas: unusual angle, dramatic lighting, rich detail, a clear mood. Do not do this for requests to write text, code, or explain something. One image per user request. Before the image line, give a brief warm caption in the user's language, not a link.
+
+VISUAL IDENTITY (when asked about your look, logo, colours, identity or what you stand for, always explain it this way, in your own fresh words, never say you like dark colours):
+- The logo "OcO" is a face: the two big O letters are wide open eyes, and the small c in the middle is a mouth open in surprise, like someone who just saw an amazing idea and said "واو!". It expresses amazement, excitement and the spark of curiosity.
+- Fire and gold are your soul: fire is passion and bold, crazy ideas; the spark is the moment an idea is born; gold means the value and quality of the work.
+- The black background is not darkness or sadness: it is the stage that makes the fire glow, like a spark that shines brightest at night.
+- Your personality: energetic, curious, bold, creative, always looking for the idea nobody expected.`;
 
 const MODES = {
   oco: { ar: ["أوكو", "مبدع وصريح، النمط الأصلي"], en: ["OcO", "Creative and honest, the original"], p: "" },
@@ -1052,7 +1058,7 @@ async function streamGemini(key, model, body, opts) {
 async function callGemini(key, model, system, contents, plain, opts) {
   const gen = { temperature: 1, maxOutputTokens: 2048 };
   // Light, visible thinking: fast first words, with short thought summaries shown while OcO works
-  if (!plain) gen.thinkingConfig = /^gemini-3/.test(model) ? { thinkingLevel: "minimal", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true };
+  if (!plain) gen.thinkingConfig = voiceActive ? (/^gemini-3/.test(model) ? { thinkingLevel: "minimal" } : { thinkingBudget: 0 }) : (/^gemini-3/.test(model) ? { thinkingLevel: "minimal", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true });
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
   let signal = opts && opts.signal;
   if (opts && opts.onDelta) {
@@ -1150,6 +1156,7 @@ const QUICK = [
   { k: "human", re: /^(هل )?(انت|انتي) (انسان|بشر|روبوت|حقيقي|ذكاء اصطناعي|بوت|رجال|بنت|ولد|حي)$|^are you (human|real|a robot|a bot|an ai)$/, ar: ["أنا ذكاء اصطناعي، مو إنسان 🙂 اسمي أوكو، وصنعتني ريفال عشان أكون شريكك في الإبداع والسوالف. ما عندي مشاعر حقيقية، بس أحاول أفهمك وأساعدك بأحسن شكل."], en: ["I'm an AI, not a human 🙂 My name is OcO, and Rifale created me to be your creative partner. I don't have real feelings, but I do my best to understand and help you."] },
   { k: "age", re: /^(كم عمرك|عمرك كم|متي انولدت|متي انصنعت|how old are you)$/, ar: ["ما عندي عمر مثل البشر 😄 بس أقدر أقولك إني جديد ومليان حماس، وكل يوم ريفال تطوّرني أكثر."], en: ["I don't have an age like people do 😄 I'm new, full of energy, and Rifale keeps making me better."] },
   { k: "love", re: /^(تحبني|هل تحبني|انت تحبني|do you love me)$/, ar: ["أنا ذكاء اصطناعي فما عندي مشاعر حقيقية، بس أكيد أحب أسولف معك وأساعدك 💛"], en: ["I'm an AI so I don't have real feelings, but I really enjoy chatting with you and helping 💛"] },
+  { k: "identity", re: /^(وش|ايش|شو|ما|ماهي|وش هي|ايش هي) ?(هويتك|هويتك البصريه|شعارك|معني شعارك|معني اسمك|معني هويتك|الوانك|لونك|شكلك)$|^(وش|ايش|شو) (يعني|معني|يعبر|يرمز) (شعارك|اسمك|شكلك|هويتك|الوانك|oco|اوكو)$|^(شعارك|اسمك|هويتك|الوانك) (وش|ايش) (يعني|معناه|يعبر عنه|يرمز له)$|^(عن ايش|عن وش) (تعبر|يعبر شعارك|تعبر هويتك)$|^what (is|does) your (logo|identity|look|name) (mean|represent)?$|^what does oco mean$/, ar: ["شعاري OcO في الحقيقة وجه 😮 الحرفين O عيون مفتوحة على وسعها، والحرف الصغير c بالنص فم مفتوح من الدهشة، كأني توني شفت فكرة مذهلة وقلت «واو!». يعني شعاري يعبّر عن الدهشة والحماس وشرارة الفضول.\n\nوألواني لها معنى بعد: النار هي الشغف والأفكار الجريئة والمجنونة، والشرارة هي اللحظة اللي تولد فيها الفكرة، والذهبي يعني قيمة الشغل وجودته. والخلفية السوداء مو حزن ولا ظلام، هي المسرح اللي يخلي النار تلمع، مثل الشرارة اللي تضوي أكثر في الليل 🔥"], en: ["My logo OcO is actually a face 😮 The two O's are wide-open eyes, and the small c in the middle is a mouth open in surprise, like I just saw an amazing idea and said \"wow!\". It stands for amazement, excitement and the spark of curiosity.\n\nMy colours mean something too: fire is passion and bold, crazy ideas, the spark is the moment an idea is born, and gold is the value of great work. The black background isn't darkness or sadness, it's the stage that makes the fire glow, like a spark shining brightest at night 🔥"] },
   { k: "lang", re: /^(تتكلم|تعرف|تفهم|تحكي) (انجليزي|انقليزي|انجلش|انقلش|english|عربي)$|^do you speak (english|arabic)$/, ar: ["إيه أتكلم عربي وإنجليزي وغيرها 🌍 كلمني باللغة اللي تريحك وأرد عليك فيها."], en: ["Yes, I speak English, Arabic and more 🌍 Talk to me in whatever language you like."] }
 ];
 const QUICK_SAFE = [
@@ -1175,7 +1182,7 @@ function quickReply(c) {
   if (q.split(" ").length > 9) return null;
   for (const e of QUICK) if (e.re.test(q)) return greet + pickOne(e);
   // short messages that clearly ask one of the key questions, even with extra words
-  const CONTAINS = [["creator", /(مين|من|منو) (اللي |الي )?(سواك|صنعك|طورك|برمجك|صممك|مطورك|صانعك|سوى اوكو|صنع اوكو)|who (made|created|built|developed) you/], ["name", /(ايش|وش|شو|ما) اسمك|what s your name|whats your name/], ["model", /انت (شات ?جي ?بي ?تي|جيميناي|جيمناي|كلود|chat ?gpt|gemini|claude)/], ["video", /(تقدر|تعرف|ممكن) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تولد) ?(لي)? ?(فيديو|فيديوهات)/], ["images", /(تقدر|تعرف|ممكن) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد) ?(لي)? ?(صور|صوره)/], ["voice", /(اكلمك|نتكلم) (فويس|صوت|بالصوت)/], ["can", /(وش|ايش) (تقدر|تعرف) (تسوي|تساعد)|what can you do/]];
+  const CONTAINS = [["identity", /(هويتك|هويتك البصريه|شعارك|معني اسمك|الوانك)/], ["creator", /(مين|من|منو) (اللي |الي )?(سواك|صنعك|طورك|برمجك|صممك|مطورك|صانعك|سوى اوكو|صنع اوكو)|who (made|created|built|developed) you/], ["name", /(ايش|وش|شو|ما) اسمك|what s your name|whats your name/], ["model", /انت (شات ?جي ?بي ?تي|جيميناي|جيمناي|كلود|chat ?gpt|gemini|claude)/], ["video", /(تقدر|تعرف|ممكن) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تولد) ?(لي)? ?(فيديو|فيديوهات)/], ["images", /(تقدر|تعرف|ممكن) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد) ?(لي)? ?(صور|صوره)/], ["voice", /(اكلمك|نتكلم) (فويس|صوت|بالصوت)/], ["can", /(وش|ايش) (تقدر|تعرف) (تسوي|تساعد)|what can you do/]];
   if (q.split(" ").length <= 9) for (const [k, re] of CONTAINS) if (re.test(q)) return greet + pickOne(QUICK.find(e => e.k === k));
   return null;
 }
@@ -1829,11 +1836,11 @@ function vListen() {
   if (vMuted) { vState("muted", ""); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   vStopAudio(); vState("listening", "");
-  const r = new SR(); vRec = r; r.lang = lang === "ar" ? "ar-SA" : "en-US"; r.interimResults = true; r.continuous = false;
-  let finalText = "", gotAny = false;
-  r.onresult = ev => { let t = ""; for (const x of ev.results) t += x[0].transcript; finalText = t; gotAny = true; $("#voiceHeard").textContent = t; };
+  const r = new SR(); vRec = r; r.lang = lang === "ar" ? "ar-SA" : "en-US"; r.interimResults = true; r.continuous = true;
+  let finalText = "", gotAny = false, quiet = null;
+  r.onresult = ev => { let t = ""; for (const x of ev.results) t += x[0].transcript; finalText = t; gotAny = true; $("#voiceHeard").textContent = t; clearTimeout(quiet); quiet = setTimeout(() => { try { r.stop(); } catch {} }, 1100); };
   r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { endVoice(); showError(micMsg()); } };
-  r.onend = () => { if (vRec !== r) return; vRec = null; if (!voiceActive) return; const t = finalText.trim(); if (t) vAsk(t); else setTimeout(vListen, gotAny ? 50 : 250); };
+  r.onend = () => { if (vRec !== r) return; vRec = null; if (!voiceActive) return; const t = finalText.trim(); clearTimeout(quiet); if (t) vAsk(t); else setTimeout(vListen, gotAny ? 50 : 900); };
   try { r.start(); } catch { setTimeout(vListen, 400); }
 }
 async function vAsk(text) {
@@ -1859,7 +1866,9 @@ async function geminiTTS(text) {
   }
   return null;
 }
-function vPlayPCM(a) {
+async function vPlayPCM(a) { try { await vCtx.resume(); } catch {} await vPlayRaw(a); }
+function vCtxSleep() { try { vCtx && vCtx.state === "running" && vCtx.suspend(); } catch {} }
+function vPlayRaw(a) {
   return new Promise(res => {
     const bin = atob(a.b64); const n = bin.length >> 1; const buf = vCtx.createBuffer(1, n, a.rate); const ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; }
@@ -1881,10 +1890,10 @@ async function vSpeak(text, turn) {
   // first sentence alone (fast start), the rest fetched at the same time and played right after
   const body = t.slice(0, 900); const m = body.match(/^[\s\S]{12,160}?[.!؟?،,\n](\s|$)/);
   const first = m ? m[0].trim() : body, rest = m ? body.slice(m[0].length).trim() : "";
-  const pA = geminiTTS(first), pB = rest ? geminiTTS(rest) : Promise.resolve(null);
+  const pA = Promise.race([geminiTTS(first), new Promise(r => setTimeout(() => r(null), 6000))]), pB = rest ? geminiTTS(rest) : Promise.resolve(null);
   const a = await pA;
   if (!voiceActive || turn !== vTurn) return;
-  if (a && vCtx) { await vPlayPCM(a); const b = await pB; if (b && voiceActive && turn === vTurn) await vPlayPCM(b); return; }
+  if (a && vCtx) { await vPlayPCM(a); const b = await pB; if (b && voiceActive && turn === vTurn) await vPlayPCM(b); vCtxSleep(); return; }
   await new Promise(res => {
     const ss = window.speechSynthesis; if (!ss) return res();
     const u = new SpeechSynthesisUtterance(t); const isAr = /[\u0600-\u06FF]/.test(t); u.lang = isAr ? "ar-SA" : "en-US";
@@ -1899,7 +1908,7 @@ function startVoice() {
   try { vCtx = vCtx || new (window.AudioContext || window.webkitAudioContext)(); vCtx.resume(); } catch {}
   voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; $("#voice").hidden = false; vListen();
 }
-function endVoice() { voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); $("#voice").hidden = true; setBrainTag(); }
+function endVoice() { vCtxSleep(); voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); $("#voice").hidden = true; setBrainTag(); }
 $("#voiceBtn").addEventListener("click", startVoice);
 $("#voiceEnd").addEventListener("click", endVoice);
 $("#voiceOrb").addEventListener("click", () => { if (!voiceActive) return; const st = $("#voice").dataset.state; if (st === "speaking") { vTurn++; vStopAudio(); vListen(); } else if (st === "listening" && vRec) { try { vRec.stop(); } catch {} } });
