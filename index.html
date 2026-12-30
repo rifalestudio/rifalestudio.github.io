@@ -486,10 +486,10 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
 .welcome-emblem { width: 180px; height: 170px; }
 .oco-welcome h1, .oco-welcome h1[data-w] { font-size: clamp(24px, 5vw, 32px) !important; font-weight: 500; margin-top: 4px; }
 .idea-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 640px; margin-top: 28px; }
-.idea-chip { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px 0 14px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted-foreground); font-size: 13.3px; white-space: nowrap; transition: transform 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.idea-chip { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-foreground); font-size: 13.3px; white-space: nowrap; transition: transform 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .idea-chip svg { width: 15px; height: 15px; flex-shrink: 0; }
 .idea-chip:active { transform: scale(0.97); }
-@media (hover: hover) { .idea-chip:hover { color: var(--foreground); border-color: color-mix(in oklab, var(--foreground) 25%, var(--border)); } }
+@media (hover: hover) { .idea-chip:hover { color: var(--foreground); } }
 @media (max-width: 600px) {
   .idea-grid { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 8px; width: 100%; max-width: none; }
   .idea-chip { height: 38px; padding: 0 12px 0 11px; font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
