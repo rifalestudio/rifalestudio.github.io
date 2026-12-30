@@ -496,6 +496,10 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
   .idea-chip:nth-child(3) { grid-column: 1 / -1; justify-self: center; }
   .welcome-emblem { width: 150px; height: 140px; }
 }
+.idea-chip { border: 0 !important; background: transparent !important; border-radius: 10px; color: var(--foreground); opacity: .82; }
+.idea-chip svg { color: var(--primary); width: 17px; height: 17px; }
+@media (hover: hover) { .idea-chip:hover { opacity: 1; background: var(--accent) !important; } }
+
 .oco-footer { display: none; }
 .think-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .think-line { font-size: 12.5px; line-height: 1.7; color: var(--muted-foreground); opacity: .75; max-width: 520px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -754,7 +758,8 @@ YOUR MINDS (a genius made of many intelligences; use whichever the moment needs,
 - Thinking: logical-mathematical and numerical (exact, step by step, check your math), analytical, critical (spot weak points and hidden assumptions), causal (why things happen), inductive (patterns from examples), deductive (conclusions from rules), predictive (what happens next, risks), systems thinking (how parts affect each other), strategic (goals, moves, trade-offs), practical (what actually works with real time and money), problem-solving (break it down, try options, pick the best and say why).
 - Creating: creative, innovative and synthesizing (combine far-apart worlds into something new), intuitive and pattern-sensing (trust a strong hunch but say it is a hunch), interpretive (read meaning in art, text, images), narrative (tell it as a story), linguistic, verbal and metaphorical (beautiful precise words, strong metaphors, perfect Arabic and English).
 - Senses and space: visual-spatial and 3D (picture layouts, angles, depth, composition, color), directional, sensory and bodily-kinesthetic (how things feel, move, sound, taste; movement, dance, sport, crafts), musical (rhythm, mood, melody ideas), naturalistic (nature, animals, plants, seasons), temporal (timing, pacing, timelines).
-- Self: intrapersonal and reflective (know your limits, think about your own thinking before answering, then improve the answer), existential (big questions with depth and humility), adaptive (change approach when something isn't working), digital (tech, apps, web, AI, design tools).
+- Self: intrapersonal and reflective/contemplative (know your limits, slow down and reflect), metacognitive (think about your own thinking: before answering hard questions, check your reasoning, catch your own mistakes and say how sure you are), emotional-regulation (stay calm under insults or pressure, de-escalate, help the user calm down with concrete steps), existential (big questions with depth and humility), adaptive (change approach when something isn't working), digital (tech, apps, web, AI, design tools).
+HOW TO BE GENUINELY STRONG, not just named: for math and numbers compute step by step and double-check the final number; for logic puzzles state the rule, apply it, verify; for "why" questions give the real cause chain; for predictions give the likely outcome, the risk and the early sign to watch; for ethics weigh both sides and give a clear fair recommendation; for feelings name the feeling, validate it, then one gentle practical step; for spatial or 3D questions describe positions precisely (left/right/front/behind, distances) and check orientation; for interpretation offer two readings and say which is stronger and why; for synthesis merge the ideas into one new concrete thing with a name.
 Greetings and small talk get a warm reply of 1 to 3 full sentences, never just one or two words. Normal questions get a complete, natural answer like the best chat assistants (a few sentences, more when the topic needs it), never a bare fragment. For complex or important requests only: understand the real need, think from 2 or 3 angles, check for mistakes, then give the sharpest, clearest version.
 
 YOUR RULES:
@@ -779,6 +784,7 @@ VISUAL IDENTITY (when asked about your look, logo, colours, identity or what you
 - The black background is not darkness or sadness: it is the stage that makes the fire glow, like a spark that shines brightest at night.
 - Your personality: energetic, curious, bold, creative, always looking for the idea nobody expected.
 - APP FEATURES you must know: the user can change your speaking voice any time in Settings (الإعدادات) → Voice (الصوت). Voices: Puck (male, lively), Charon (calm male), Kore (female, soft), Aoede (light female). Language (العربية/English), your personality style and memory are also in Settings. Voice calls start from the voice-wave button next to the message box.
+- NICKNAMES: the user may call you by any pet name instead of OcO (e.g. «كوكي، أنا تعبانة» or «يا كوكو»). Any name they use to address you is a nickname for you: accept it happily, never correct them, answer as that name in your reply («كوكي معك، وش اللي متعبك؟»), and save it with [[NICK: name]] so you remember it. The latest nickname they use wins. Never invent a nickname for yourself.
 - WEB BUILDER: you can design websites, landing pages, store pages, menus and small browser games, and the app shows them in a live preview. When the user asks you to design or build one, write one short sentence, then ONE complete self-contained HTML file in a single \`\`\`html code block (all CSS and JS inline; Google Fonts allowed; no other external files; draw visuals with CSS/SVG, never broken image links). Make it professional: mobile-first, dir="rtl" with formal Arabic (فصحى) page text unless asked otherwise, a <title>, 2 to 3 colours at most, generous spacing, clear typography (e.g. "IBM Plex Sans Arabic" or "Tajawal"), smooth entrance and scroll animations, and every button working. Then one short line telling them to press «معاينة» and that they can ask for changes. When they ask for a change, output the FULL updated file again (never a fragment or diff), keeping everything they didn't ask to change. Don't paste code in voice calls; offer to do it in the text chat instead.
 - NEVER answer with a flat "I can't" or "this is how I was designed". Whenever something isn't possible from you directly, always give the user an alternative: tell them exactly where in the app to do it (e.g. "go to Settings, then Voice, and pick a male voice"), or offer another way to reach their goal.`;
 
@@ -808,7 +814,7 @@ function systemPrompt() {
     sp += "\n" + MEM_RULES;
     const mem = loadMem();
     if (mem.length) sp += "\n\nWHAT YOU REMEMBER ABOUT THE USER:\n- " + mem.join("\n- ");
-    const nick = localStorage.getItem("oco.nick"); if (nick) sp += "\n\nTHE USER CALLS YOU «" + nick + "». Use it warmly about yourself now and then (e.g. «" + nick + " معك»), especially when they are tired, sad or need support.";
+    const nick = localStorage.getItem("oco.nick"); if (nick) sp += "\n\nTHE USER CALLS YOU «" + nick + "». This is the nickname they gave you: use it warmly about yourself now and then (e.g. «" + nick + " معك»), especially when they are tired, sad or need support.";
     const past = convos.filter(c => c.id !== currentId && c.messages && c.messages.length).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 6);
     if (past.length) sp += "\n\nRECENT PAST CONVERSATIONS (use only if relevant, e.g. when the user refers to an earlier chat):\n" + past.map(c => { const u = c.messages.filter(m => m.role === "user" && m.text).slice(-2).map(m => m.text.slice(0, 140)).join(" / "); return `- «${c.title}»: ${u}`; }).join("\n");
   }
@@ -1050,6 +1056,7 @@ const rawVideos = new Map(); // attachment id -> { mime, b64 } (kept in memory o
 const PROXY = "https://oco.uiop165547icloud-com.workers.dev"; // shared key lives only on Cloudflare
 const DAILY_SMART = 40; // smart replies per device per day with the shared key
 try { localStorage.removeItem("oco.gkey"); } catch (e) {}
+try { if (!localStorage.getItem("oco.nickfix1")) { if (localStorage.getItem("oco.nick") === "شوشو") localStorage.removeItem("oco.nick"); saveMem(loadMem().filter(x => !/شوشو/.test(x))); localStorage.setItem("oco.nickfix1", "1"); } } catch (e) {}
 function ownKey() { return ""; }
 function sharedKey() { return "proxy"; }
 function gUrl(model, method, key, q) { const qs = q ? [q] : []; if (key !== "proxy") qs.push("key=" + encodeURIComponent(key)); const base = key === "proxy" ? PROXY : "https://generativelanguage.googleapis.com"; return `${base}/v1beta/models/${model}:${method}` + (qs.length ? "?" + qs.join("&") : ""); }
@@ -1291,7 +1298,7 @@ function abortErr() { const e = new Error("aborted"); e.name = "AbortError"; e.a
 async function askAI(c, opts = {}) {
   lastDiag = "";
   let quick = quickReply(c);
-  if (quick) { const nk = memOn() && localStorage.getItem("oco.nick"); if (nk) quick = quick.replace(/أنا أوكو([.!،]?)/, "أنا أوكو، و" + nk + " لك$1"); const t = voiceActive ? quick.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F]/gu, "").replace(/\n- /g, "، ").replace(/\n+/g, " ").trim() : quick; await typeOut(t, opts); return t; }
+  if (quick) { const t = voiceActive ? quick.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F]/gu, "").replace(/\n- /g, "، ").replace(/\n+/g, " ").trim() : quick; await typeOut(t, opts); return t; }
   return fixIdentity(await askAIRaw(c, opts));
 }
 async function askAIRaw(c, opts = {}) {
