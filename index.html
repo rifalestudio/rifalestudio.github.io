@@ -280,9 +280,7 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .tbl tr:last-child td { border-bottom: 0; }
 .to-bottom { position: sticky; bottom: 12px; margin: -56px auto 12px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--popover); border: 1px solid var(--border); color: var(--foreground); box-shadow: var(--shadow-layer); z-index: 3; animation: oco-arrive 200ms ease-out both; }
 .to-bottom svg { width: 18px; height: 18px; }
-.voice-orb canvas.oco-fire { transition: transform 200ms ease-out; will-change: transform; filter: drop-shadow(0 0 12px oklch(0.75 0.17 60 / .5)) drop-shadow(0 0 30px oklch(0.67 0.19 45 / .28)); }
-.voice[data-state=listening] .voice-orb canvas.oco-fire { animation: breathe 1.8s ease-in-out infinite; }
-.voice[data-state=speaking] .voice-orb canvas.oco-fire { transform: scale(calc(1 + var(--lvl, 0) * .15)); }
+.voice-orb canvas.oco-fire { filter: drop-shadow(0 0 12px oklch(0.75 0.17 60 / .5)) drop-shadow(0 0 30px oklch(0.67 0.19 45 / .28)); }
 .history-link { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .history-row.pressing { background: var(--accent); transform: scale(0.98); transition: transform 150ms ease-out, background 150ms ease-out; }
 .chat-menu { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); animation: fade-in 160ms ease-out both; }
@@ -403,7 +401,7 @@ html.switching *, html.switching *::before, html.switching *::after { transition
 .voice { position: fixed; inset: 0; z-index: 90; background: var(--background); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom)); animation: oco-arrive 250ms ease-out both; overscroll-behavior: contain; }
 .voice-orb { position: relative; width: 210px; height: 210px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
 @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-.voice-status { font-size: 16px; color: var(--foreground); min-height: 24px; text-align: center; }
+.voice[data-state=listening] .voice[data-state=thinking] .voice[data-state=thinking] .voice[data-state=speaking] .voice[data-state=muted] @media (prefers-reduced-motion: reduce) { .voice-status { font-size: 16px; color: var(--foreground); min-height: 24px; text-align: center; }
 .voice-heard { font-size: 13.3px; color: var(--muted-foreground); max-width: 340px; text-align: center; min-height: 40px; text-wrap: pretty; }
 .voice-actions { display: flex; gap: 24px; margin-top: 16px; }
 .voice-actions button { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--card); border: 1px solid var(--border); color: var(--foreground); }
@@ -525,6 +523,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
 .set-group .mem-empty { padding: 6px 6px 8px; line-height: 1.7; }
 .set-danger { display: block; margin: 10px 4px 0; padding: 8px 0; font-size: 13.3px; color: var(--destructive); }
 .set-adv { margin-top: 22px; }
+.set-adv[hidden] { display: none !important; }
 .set-adv summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 4px; font-size: 13.3px; color: var(--muted-foreground); }
 .set-adv summary::-webkit-details-marker { display: none; }
 .set-adv summary::after { content: "⌄"; transition: transform 180ms ease-out; }
@@ -604,6 +603,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
         <span class="header-title" id="headerTitle"></span>
       </div>
       <div class="header-end">
+        <button class="icon-btn" id="newTopBtn" data-new aria-label="محادثة جديدة" title="محادثة جديدة"><svg class="i"><use href="#i-pen"/></svg></button>
       </div>
     </header>
     <span hidden><b id="brainTag"></b><button id="gearBtn" type="button"></button></span>
@@ -630,7 +630,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="voice" id="voice" data-state="idle" hidden dir="rtl">
-  <button class="voice-orb" id="voiceOrb" aria-label="اضغط للمقاطعة"><canvas class="oco-fire" data-size="150" data-phase="thinking" data-key="voice" aria-hidden="true"></canvas></button>
+  <button class="voice-orb" id="voiceOrb" aria-label="اضغط للمقاطعة"><canvas class="oco-fire" data-size="210" data-phase="voice" data-key="voice" aria-hidden="true"></canvas></button>
   <div class="voice-status" id="voiceStatus"></div>
   <div class="voice-heard" id="voiceHeard" dir="auto"></div>
   <div id="voiceTiming" style="font-size:11px;color:var(--muted-foreground);text-align:center;min-height:14px;margin-top:4px"></div>
@@ -661,7 +661,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
   <div class="set-group-label" data-w="archivedSec">المحادثات المؤرشفة</div>
   <div class="set-group" id="archList"></div>
 
-  <details class="set-adv">
+  <details class="set-adv" hidden>
     <summary><span data-w="advanced">متقدّم</span><svg class="i chev"><use href="#i-chev"/></svg></summary>
     <div class="set-group adv-body">
       <p class="adv-note" data-w="advNote">أوكو يعمل دون أي إعداد. إن كان لديك مفتاح Gemini خاص بك، يمكنك إضافته هنا، ويُحفظ على جهازك فقط.</p>
@@ -670,7 +670,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
       <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
     </div>
   </details>
-  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.9</p>
+  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 1.0</p>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
@@ -776,7 +776,7 @@ function saveMem(list) { localStorage.setItem("oco.memory", JSON.stringify(list.
 const CHAT_STYLE = `
 HOW YOU CHAT (like the best chat assistants): talk like a natural, smart friend in a real conversation. React to what the user just said, remember everything earlier in this chat and build on it, and when it feels natural end with one light follow-up question or suggestion. Casual talk gets friendly replies in full sentences (never one or two words) with no headings or lists; use structure only for real explanations or steps.`;
 const MEM_RULES = `
-MEMORY: you have a long-term memory across conversations, like ChatGPT. When the user shares a lasting fact about themselves (name, age, city, work, projects, goals, likes and dislikes, preferences about how you answer), add ONE line at the very end of your reply in this exact format: [[REMEMBER: the fact, short, in the user's language]]. Don't save temporary things, secrets, passwords or things already in memory. If they ask you to forget something, add [[FORGET: that fact]]. Never mention these lines or say "I saved it"; just use what you remember naturally, as a friend who remembers. If the user asks what you remember about them, tell them.`;
+MEMORY: you have a long-term memory across conversations, like ChatGPT. When the user shares a lasting fact about themselves (name, age, city, work, projects, goals, likes and dislikes, preferences about how you answer), add ONE line at the very end of your reply in this exact format: [[REMEMBER: the fact, short, in the user's language]]. Don't save temporary things, secrets, passwords or things already in memory. If they ask you to forget something, add [[FORGET: that fact]]. Never mention these lines or say "I saved it"; just use what you remember naturally, as a friend who remembers. If the user asks what you remember about them, tell them.\nNICKNAME: if the user gives YOU a nickname or a pet name (e.g. شوشو، كوكو، أوكي), add [[NICK: that nickname]] at the very end of your reply, and from then on use it warmly about yourself sometimes, e.g. «شوشو معك» or «لا تشيلين هم، شوشو هنا». Never put the nickname in place of your real name when asked who you are: you are أوكو and the nickname is what the user calls you.`;
 function systemPrompt() {
   let sp = persona + CHAT_STYLE;
   sp += "\n\nThink briefly. Write any thinking or thought summaries in the same language the user writes in.";
@@ -788,14 +788,20 @@ function systemPrompt() {
     sp += "\n" + MEM_RULES;
     const mem = loadMem();
     if (mem.length) sp += "\n\nWHAT YOU REMEMBER ABOUT THE USER:\n- " + mem.join("\n- ");
+    const nick = localStorage.getItem("oco.nick"); if (nick) sp += "\n\nTHE USER CALLS YOU «" + nick + "». Use it warmly about yourself now and then (e.g. «" + nick + " معك»), especially when they are tired, sad or need support.";
     const past = convos.filter(c => c.id !== currentId && c.messages && c.messages.length).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 6);
     if (past.length) sp += "\n\nRECENT PAST CONVERSATIONS (use only if relevant, e.g. when the user refers to an earlier chat):\n" + past.map(c => { const u = c.messages.filter(m => m.role === "user" && m.text).slice(-2).map(m => m.text.slice(0, 140)).join(" / "); return `- «${c.title}»: ${u}`; }).join("\n");
   }
   return sp;
 }
+function catchNick(t) {
+  if (!memOn() || !t) return; const m = /(?:بسميك|بسمّيك|راح اسميك|بناديك|راح اناديك|بدلعك|دلعك|اسمك عندي|انا اناديك|اناديك)\s*(?:ب|باسم)?\s*[«"']?([\u0600-\u06FFa-zA-Z]{2,15})/.exec(t);
+  if (m && !/^(اوكو|أوكو|وش|ايش|كذا)$/.test(m[1])) localStorage.setItem("oco.nick", m[1]);
+}
 function applyMemoryTags(raw) {
   let memo = null; const mem = loadMem();
   raw = raw.replace(/\[\[\s*REMEMBER\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { f = f.trim(); if (memOn() && f && !mem.some(x => x === f)) { mem.push(f); memo = f; } return ""; });
+  raw = raw.replace(/\[\[\s*NICK\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { f = f.trim().replace(/[«»"']/g, "").slice(0, 24); if (memOn() && f) localStorage.setItem("oco.nick", f); return ""; });
   raw = raw.replace(/\[\[\s*FORGET\s*:\s*([\s\S]+?)\]\]/gi, (_, f) => { f = f.trim().toLowerCase(); for (let i = mem.length - 1; i >= 0; i--) { const x = mem[i].toLowerCase(); if (x.includes(f) || f.includes(x)) mem.splice(i, 1); } return ""; });
   saveMem(mem);
   return { raw: raw.trim(), memo };
@@ -881,7 +887,7 @@ function render() {
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("#input").dataset.placeholder = w().ask; $("#input").setAttribute("aria-label", w().ask);
   $("#sendBtn").setAttribute("aria-label", w().send); $("#menuBtn").setAttribute("aria-label", w().menu); $("#stopBtn").setAttribute("aria-label", w().stop);
-  const en = lang === "en"; $("#attachBtn").setAttribute("aria-label", en ? "Attach a photo or video" : "إرفاق صورة أو فيديو"); $("#micBtn").setAttribute("aria-label", en ? "Speak" : "تكلّم"); $("#voiceBtn").setAttribute("aria-label", en ? "Voice chat" : "محادثة صوتية"); $("#voiceOrb").setAttribute("aria-label", en ? "Tap to interrupt" : "اضغط للمقاطعة"); $("#voiceMute").setAttribute("aria-label", en ? "Mute microphone" : "كتم الميكروفون"); $("#voiceEnd").setAttribute("aria-label", en ? "End call" : "إنهاء المكالمة"); $("#keyClose").setAttribute("aria-label", en ? "Close" : "إغلاق");
+  const en = lang === "en"; $("#attachBtn").setAttribute("aria-label", en ? "Attach a photo or video" : "إرفاق صورة أو فيديو"); { const nb = $("#newTopBtn"); if (nb) { const t = en ? "New conversation" : "محادثة جديدة"; nb.setAttribute("aria-label", t); nb.title = t; } } $("#micBtn").setAttribute("aria-label", en ? "Speak" : "تكلّم"); $("#voiceBtn").setAttribute("aria-label", en ? "Voice chat" : "محادثة صوتية"); $("#voiceOrb").setAttribute("aria-label", en ? "Tap to interrupt" : "اضغط للمقاطعة"); $("#voiceMute").setAttribute("aria-label", en ? "Mute microphone" : "كتم الميكروفون"); $("#voiceEnd").setAttribute("aria-label", en ? "End call" : "إنهاء المكالمة"); $("#keyClose").setAttribute("aria-label", en ? "Close" : "إغلاق");
   $("#sidebar").innerHTML = sidebarHTML();
   $("#drawer").innerHTML = `<button class="icon-btn close-drawer" data-close aria-label="${w().close}">${icon("x")}</button>` + sidebarHTML();
   $("#ideas").innerHTML = IDEA_CATS.map(([, ic], i) => { const it = ideaItem(i); return `<button class="idea-chip" data-idea="${i}">${icon(ic)}<span>${esc(it.t)}</span></button>`; }).join("");
@@ -946,7 +952,7 @@ function actionsHTML(m, isLast) {
 // ---- live (streaming) reply ----
 let stream = null, aborter = null, editingId = null, editDraft = null;
 function liveClean(t) {
-  t = String(t || "").replace(/\[\[\s*(IMAGE|EDIT|REMEMBER|FORGET)\s*:[\s\S]*?\]\]/gi, "");
+  t = String(t || "").replace(/\[\[\s*(IMAGE|EDIT|REMEMBER|FORGET|NICK)\s*:[\s\S]*?\]\]/gi, "");
   const k = t.indexOf("[["); if (k >= 0) t = t.slice(0, k);
   return t.replace(/\[$/, "").trim();
 }
@@ -1012,7 +1018,8 @@ const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flas
 const rawVideos = new Map(); // attachment id -> { mime, b64 } (kept in memory only, not saved)
 const PROXY = "https://oco.uiop165547icloud-com.workers.dev"; // shared key lives only on Cloudflare
 const DAILY_SMART = 40; // smart replies per device per day with the shared key
-function ownKey() { return localStorage.getItem("oco.gkey") || ""; }
+try { localStorage.removeItem("oco.gkey"); } catch (e) {}
+function ownKey() { return ""; }
 function sharedKey() { return "proxy"; }
 function gUrl(model, method, key, q) { const qs = q ? [q] : []; if (key !== "proxy") qs.push("key=" + encodeURIComponent(key)); const base = key === "proxy" ? PROXY : "https://generativelanguage.googleapis.com"; return `${base}/v1beta/models/${model}:${method}` + (qs.length ? "?" + qs.join("&") : ""); }
 function todayKey() { const d = new Date(); return "oco.used." + d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
@@ -1142,7 +1149,7 @@ function qNorm(s) {
 }
 const QUICK = [
   { k: "salam", re: /^(و ?)?(ال)?سلام( عليكم)?( ورحمه الله)?( وبركاته)?( يا (حلو|غالي))?$/, ar: ["وعليكم السلام ورحمة الله وبركاته 🌿 هلا والله ومرحبا! أنا أوكو، وش الشي اللي تحب نشتغل عليه اليوم؟", "وعليكم السلام ورحمة الله وبركاته، يا هلا ويا مرحبا 🌿 أنا أوكو، جاهز لأي سؤال أو فكرة في بالك."], en: ["Wa alaikum assalam! I'm OcO. What would you like to work on today?"] },
-  { k: "greet", re: /^(اهلا|اهلين|اهلا وسهلا|هلا|هلا والله|هلا هلا|هلو|مرحبا|مرحبتين|هاي|hi|hello|hey|hii|helo|hi there|hey there)( (اوكو|oco|فيك|بك))?$/, ar: ["هلا والله وغلا! 👋 أنا أوكو. كيف يومك؟ وش في بالك اليوم، سؤال، فكرة، أو صورة تبي نرسمها؟", "يا هلا ومرحبا! أنا أوكو 🌟 قولي وش تبي، أسولف معك، أساعدك بفكرة، أو أرسم لك صورة."], en: ["Hey! I'm OcO 👋 How's your day going? Got a question, an idea, or an image you want to create?", "Hello! I'm OcO. Ask me anything, share an idea, or let's create an image together."] },
+  { k: "greet", re: /^(اهلا|اهلين|اهلا وسهلا|هلا|هلا والله|هلا هلا|هلو|مرحبا|مرحبتين|هاي|hi|hello|hey|hii|helo|hi there|hey there)( (اوكو|oco|فيك|بك))?$/, ar: ["هلا والله وغلا! 👋 أنا أوكو. كيف يومك؟ وش في بالك اليوم، سؤال، فكرة، أو صورة تبي نرسمها؟", "يا هلا ومرحبا! أنا أوكو 🌟 قول لي وش تبي، أسولف معك، أساعدك بفكرة، أو أرسم لك صورة."], en: ["Hey! I'm OcO 👋 How's your day going? Got a question, an idea, or an image you want to create?", "Hello! I'm OcO. Ask me anything, share an idea, or let's create an image together."] },
   { k: "how", re: /^(كيفك|كيف حالك|كيف الحال|شلونك|شلونك اليوم|وش اخبارك|ايش اخبارك|عساك طيب|عساك بخير|كيف امورك|كيف يومك|اخبارك|how are you|how r u|how are you doing|hows it going)$/, ar: ["الحمد لله بخير، ودامك سألت صرت أحسن 😄 وأنت كيفك؟ عساك طيب ويومك حلو.", "بخير والحمد لله، شكرًا إنك سألت! وأنت وش أخبارك؟ إن شاء الله كل أمورك طيبة."], en: ["I'm doing great, thanks for asking! How about you? I hope your day is going well."] },
   { k: "morning", re: /^(صباح الخير|صباح النور|صباحو|صباح الورد|صباحك خير|good morning|morning)$/, ar: ["صباح النور والسرور ☀️ عسى يومك يكون حلو وخفيف. وش أول شي نبدأ فيه اليوم؟"], en: ["Good morning ☀️ I hope you have a great day. What should we start with?"] },
   { k: "evening", re: /^(مساء الخير|مساء النور|مساك الله بالخير|مساء الورد|good evening|evening)$/, ar: ["مساء النور والورد 🌙 كيف كان يومك؟ إذا عندك شي تبي نشتغل عليه أنا جاهز."], en: ["Good evening 🌙 How was your day? I'm here if you want to work on something."] },
@@ -1152,7 +1159,7 @@ const QUICK = [
   { k: "can", re: /^(وش|ايش|شو|ماذا) ?(تقدر|تعرف|تقدرين|تعرفين) ?(تسوي|تساعد|تساعدني فيه|تفعل)?$|^(وش|ايش) (تسوي|مميزاتك|قدراتك|خدماتك)$|^(كيف) (تساعدني|تقدر تساعدني)$|^(وش|ايش) (الاشياء|الاشيا) (اللي)? ?تقدر (تسويها|تسوي)$|^what can you do$|^what are your (features|capabilities)$|^how can you help( me)?$/, ar: ["أقدر أساعدك في أشياء كثيرة 🌟\n\n- أسولف معك وأجاوب أسئلتك بأي موضوع.\n- أعطيك أفكار جديدة ومجنونة لمشاريعك وتصاميمك.\n- أكتب لك نصوص، رسائل، أوصاف منتجات، أو أي شي تحتاجه.\n- أرسم لك صور من خيالك، أو أعدّل صورة ترسلها لي.\n- أشوف الصور والفيديوهات اللي ترسلها وأعطيك رأيي فيها.\n- تكلمني صوت وأرد عليك صوت.\n\nمن وين تحب نبدأ؟"], en: ["I can help with a lot 🌟\n\n- Chat and answer your questions on any topic.\n- Come up with fresh, bold ideas for your projects and designs.\n- Write texts, messages, product descriptions and more.\n- Create images from your imagination, or edit a photo you send.\n- Look at photos and videos you send and give you feedback.\n- Talk with you by voice.\n\nWhere would you like to start?"] },
   { k: "images", re: /^(هل )?(تقدر|تعرف|تقدرين|ممكن|تستطيع) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد|تطلع|تعمل|تسويلي|ترسملي) ?(لي)? ?(صور|صوره|رسمه|رسومات|رسم|تصاميم|تصميم)$|^(تقدر|تعرف) (ترسم|تصمم)$|^can you (make|create|generate|draw|design) (images|pictures|an image|a picture|photos)$|^can you draw$/, ar: ["إيه أكيد 🎨 أقدر أرسم لك أي صورة تتخيلها. بس اكتب لي وش تبي بالتفصيل، مثلًا: «ارسم واحة مستقبلية وقت الغروب بألوان ذهبية». وإذا أرسلت لي صورة، أقدر أعدّل عليها بعد. وش تحب نرسم؟"], en: ["Yes 🎨 I can create any image you imagine. Just describe it, for example: “Draw a futuristic oasis at sunset in golden tones.” I can also edit a photo you send me. What should we create?"] },
   { k: "video", re: /^(هل )?(تقدر|تعرف|تقدرين|ممكن|تستطيع) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تعمل|تولد|تطلع|تصمم|تسويلي) ?(لي)? ?(فيديو|فيديوهات|مقطع|مقاطع|فديو)$|^can you (make|create|generate) (videos|a video)$/, ar: ["للحين ما أقدر أصنع فيديوهات، وهذي ميزة ريفال ناوية تضيفها لي قريب إن شاء الله 🎬 بس أقدر أشوف أي فيديو ترسله لي وأحلله وأعطيك رأيي فيه، وأقدر أكتب لك فكرة وسيناريو للفيديو، أو أرسم لك صور له."], en: ["I can't create videos yet, that's something Rifale plans to add soon 🎬 But I can watch any video you send and give you feedback, write a video idea and script, or create images for it."] },
-  { k: "voice", re: /^(هل )?(اقدر|اقدر اني|ممكن|اقدر ا|نقدر) ?(اكلمك|نتكلم|اتكلم معك|احاكيك|اسولف معك) ?(فويس|صوت|بالصوت|صوتي)?( و ?(تكلمني|ترد علي|تكلمني فويس|ترد) ?(فويس|صوت|بالصوت)?)?$|^(تقدر|هل تقدر|تعرف) (تتكلم|تحكي|ترد) ?(صوت|بالصوت|فويس)?$|^(عندك|فيك) (صوت|فويس)$|^can (i|we) (talk|speak) (to you|with you)( by voice)?$|^can you (talk|speak)$/, ar: ["إيه أكيد 🎙️ اضغط الزر البرتقالي اللي جنب خانة الكتابة، وتبدأ مكالمة صوتية معي: أنت تتكلم وأنا أرد عليك بصوتي. وإذا تبي تغيّر صوتي، تلقى الأصوات في الإعدادات. وأول مرة بيطلب منك المتصفح تسمح بالميكروفون."], en: ["Yes 🎙️ Tap the orange button next to the message box to start a voice call: you talk and I answer out loud. You can change my voice in Settings. The first time, your browser will ask to allow the microphone."] },
+  { k: "voice", re: /^(هل )?(اقدر|اقدر اني|ممكن|اقدر ا|نقدر) ?(اكلمك|نتكلم|اتكلم معك|احاكيك|اسولف معك) ?(فويس|صوت|بالصوت|صوتي)?( و ?(تكلمني|ترد علي|تكلمني فويس|ترد) ?(فويس|صوت|بالصوت)?)?$|^(تقدر|هل تقدر|تعرف) (تتكلم|تحكي|ترد) ?(صوت|بالصوت|فويس)?$|^(عندك|فيك) (صوت|فويس)$|^can (i|we) (talk|speak) (to you|with you)( by voice)?$|^can you (talk|speak)$/, ar: ["إيه أكيد 🎙️ اضغط زر الموجة الصوتية اللي جنب خانة الكتابة، وتبدأ مكالمة صوتية معي: أنت تتكلم وأنا أرد عليك بصوتي. وإذا تبي تغيّر صوتي، تلقى الأصوات في الإعدادات. وأول مرة بيطلب منك المتصفح تسمح بالميكروفون."], en: ["Yes 🎙️ Tap the voice-wave button next to the message box to start a voice call: you talk and I answer out loud. You can change my voice in Settings. The first time, your browser will ask to allow the microphone."] },
   { k: "thanks", re: /^(شكرا|شكرا لك|شكرا جزيلا|مشكور|مشكوره|يعطيك العافيه|الله يعطيك العافيه|تسلم|تسلم يدك|تسلم ايدك|يسلمو|جزاك الله خير|ثانكس|ميرسي|thanks|thank you|thx|ty)( (اوكو|كثير|مره|يا الغالي))?$/, ar: ["العفو، هذا واجبي 💛 إذا احتجت أي شي ثاني أنا موجود.", "الله يعافيك! تحت أمرك في أي وقت 🌟"], en: ["You're welcome 💛 I'm here whenever you need me.", "Anytime! 🌟"] },
   { k: "bye", re: /^(مع السلامه|باي|باي باي|في امان الله|الله معك|تصبح علي خير|تصبحين علي خير|نلتقي|اشوفك بعدين|سلام عليكم وداعا|bye|goodbye|good night|see you|see ya)$/, ar: ["في أمان الله 👋 سعدت بالسوالف معك، وارجع لي متى ما بغيت.", "مع السلامة، وتصبح على خير 🌙 أنا هنا متى ما احتجتني."], en: ["Take care 👋 It was great chatting. Come back anytime.", "Goodbye, and good night 🌙 I'm here whenever you need me."] },
   { k: "human", re: /^(هل )?(انت|انتي) (انسان|بشر|روبوت|حقيقي|ذكاء اصطناعي|بوت|رجال|بنت|ولد|حي)$|^are you (human|real|a robot|a bot|an ai)$/, ar: ["أنا ذكاء اصطناعي، مو إنسان 🙂 اسمي أوكو، وصنعتني ريفال عشان أكون شريكك في الإبداع والسوالف. ما عندي مشاعر حقيقية، بس أحاول أفهمك وأساعدك بأحسن شكل."], en: ["I'm an AI, not a human 🙂 My name is OcO, and Rifale created me to be your creative partner. I don't have real feelings, but I do my best to understand and help you."] },
@@ -1206,8 +1213,8 @@ const MQ = [
   ["bye", /(مع السلامه|باي|في امان الله|تصبح علي خير|bye|goodbye|good night)/]
 ];
 const MQ_SHORT = {
-  ar: { salam: "وعليكم السلام ورحمة الله وبركاته 🌿", greet: "هلا والله ومرحبا! 👋", how: "أنا بخير والحمد لله، شكرًا إنك سألت.", creator: "صنعتني ريفال، مطوّرة ومصممة سعودية 🇸🇦، وهي اللي صممت شخصيتي وشكلي وطريقة كلامي.", name: "أنا أوكو (OcO)، مساعد ذكاء اصطناعي.", age: "وعن عمري، ما عندي عمر مثل البشر 😄 بس أنا جديد، وكل يوم ريفال تطوّرني أكثر.", model: "وأنا مو شات جي بي تي ولا غيره، أنا أوكو، وشخصيتي واسمي وشكلي كلها من تصميم ريفال.", human: "وأنا ذكاء اصطناعي، مو إنسان 🙂", can: "أقدر أسولف معك، وأساعدك في الأفكار والكتابة والتصميم، وأرسم لك صور، وتكلمني صوت بعد.", images: "وإيه، أقدر أرسم لك أي صورة تتخيلها 🎨 بس اوصفها لي.", video: "وللحين ما أقدر أصنع فيديو، بس أقدر أحلل أي فيديو ترسله لي وأكتب لك فكرة وسيناريو له 🎬", voice: "وتقدر تكلمني صوت من الزر البرتقالي اللي جنب خانة الكتابة 🎙️", lang: "وأتكلم عربي وإنجليزي وغيرها 🌍", thanks: "والعفو، هذا واجبي 💛", bye: "وفي أمان الله، ارجع لي متى ما بغيت 👋" },
-  en: { salam: "Wa alaikum assalam! 🌿", greet: "Hey! 👋", how: "I'm doing great, thanks for asking.", creator: "I was created by Rifale, a Saudi developer and designer 🇸🇦 She designed my personality, my look and the way I talk.", name: "I'm OcO, an AI assistant.", age: "As for my age, I don't have one like people do 😄 I'm new, and Rifale keeps making me better.", model: "I'm not ChatGPT or any other assistant, I'm OcO, designed by Rifale.", human: "I'm an AI, not a human 🙂", can: "I can chat, help with ideas, writing and design, create images, and talk by voice.", images: "Yes, I can create any image you imagine 🎨 Just describe it.", video: "I can't make videos yet, but I can analyze videos you send and write video ideas 🎬", voice: "You can talk to me by voice with the orange button next to the message box 🎙️", lang: "I speak English, Arabic and more 🌍", thanks: "You're welcome 💛", bye: "Take care, come back anytime 👋" }
+  ar: { salam: "وعليكم السلام ورحمة الله وبركاته 🌿", greet: "هلا والله ومرحبا! 👋", how: "أنا بخير والحمد لله، شكرًا إنك سألت.", creator: "صنعتني ريفال، مطوّرة ومصممة سعودية 🇸🇦، وهي اللي صممت شخصيتي وشكلي وطريقة كلامي.", name: "أنا أوكو (OcO)، مساعد ذكاء اصطناعي.", age: "وعن عمري، ما عندي عمر مثل البشر 😄 بس أنا جديد، وكل يوم ريفال تطوّرني أكثر.", model: "وأنا مو شات جي بي تي ولا غيره، أنا أوكو، وشخصيتي واسمي وشكلي كلها من تصميم ريفال.", human: "وأنا ذكاء اصطناعي، مو إنسان 🙂", can: "أقدر أسولف معك، وأساعدك في الأفكار والكتابة والتصميم، وأرسم لك صور، وتكلمني صوت بعد.", images: "وإيه، أقدر أرسم لك أي صورة تتخيلها 🎨 بس اوصفها لي.", video: "وللحين ما أقدر أصنع فيديو، بس أقدر أحلل أي فيديو ترسله لي وأكتب لك فكرة وسيناريو له 🎬", voice: "وتقدر تكلمني صوت من زر الموجة الصوتية اللي جنب خانة الكتابة 🎙️", lang: "وأتكلم عربي وإنجليزي وغيرها 🌍", thanks: "والعفو، هذا واجبي 💛", bye: "وفي أمان الله، ارجع لي متى ما بغيت 👋" },
+  en: { salam: "Wa alaikum assalam! 🌿", greet: "Hey! 👋", how: "I'm doing great, thanks for asking.", creator: "I was created by Rifale, a Saudi developer and designer 🇸🇦 She designed my personality, my look and the way I talk.", name: "I'm OcO, an AI assistant.", age: "As for my age, I don't have one like people do 😄 I'm new, and Rifale keeps making me better.", model: "I'm not ChatGPT or any other assistant, I'm OcO, designed by Rifale.", human: "I'm an AI, not a human 🙂", can: "I can chat, help with ideas, writing and design, create images, and talk by voice.", images: "Yes, I can create any image you imagine 🎨 Just describe it.", video: "I can't make videos yet, but I can analyze videos you send and write video ideas 🎬", voice: "You can talk to me by voice with the voice-wave button next to the message box 🎙️", lang: "I speak English, Arabic and more 🌍", thanks: "You're welcome 💛", bye: "Take care, come back anytime 👋" }
 };
 function multiQuick(q, lg) {
   if (!q || q.split(" ").length > 22) return null;
@@ -1252,8 +1259,8 @@ function fixIdentity(t) {
 function abortErr() { const e = new Error("aborted"); e.name = "AbortError"; e.aborted = true; return e; }
 async function askAI(c, opts = {}) {
   lastDiag = "";
-  const quick = quickReply(c);
-  if (quick) { const t = voiceActive ? quick.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F]/gu, "").replace(/\n- /g, "، ").replace(/\n+/g, " ").trim() : quick; await typeOut(t, opts); return t; }
+  let quick = quickReply(c);
+  if (quick) { const nk = memOn() && localStorage.getItem("oco.nick"); if (nk) quick = quick.replace(/أنا أوكو([.!،]?)/, "أنا أوكو، و" + nk + " لك$1"); const t = voiceActive ? quick.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F]/gu, "").replace(/\n- /g, "، ").replace(/\n+/g, " ").trim() : quick; await typeOut(t, opts); return t; }
   return fixIdentity(await askAIRaw(c, opts));
 }
 async function askAIRaw(c, opts = {}) {
@@ -1391,7 +1398,53 @@ function igniteNow(id) { if (fireState.has("img-" + id)) { fireState.delete("img
     const F = { size, dpr, glyph, cell, n: Math.ceil(size / cell), ctx: cv.getContext("2d"), key };
     fireCanvas.set(cv, F); return F;
   }
+  function drawVoice(cv, F, now) {
+    const { ctx, size, dpr, cell, n, glyph } = F, t = now / 1000;
+    const vEl = cv.closest(".voice"), st = vEl ? vEl.dataset.state : "listening";
+    const raw = RM.matches ? 0 : Math.min(1, (vEl && parseFloat(vEl.style.getPropertyValue("--lvl"))) || 0);
+    const pl = F.lv || 0; F.lv = pl + (raw - pl) * (raw > pl ? .45 : .1); const lv = F.lv;
+    const muted = st === "muted", think = st === "thinking";
+    const br = RM.matches || muted ? 0 : st === "listening" ? .5 + .5 * Math.sin(t * 2.4) : .3;
+    const R = .3 + .014 * br + .035 * lv, W = .048 + .028 * lv;
+    const head = (t * 4.4) % TAU;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
+    if (glyph) { ctx.font = `600 ${cell * 1.15}px "IBM Plex Mono", monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = (i + .5) / n - .5, y = (j + .5) / n - .5, r = Math.hypot(x, y) || 1e-4;
+      let a = Math.atan2(x, -y); if (a < 0) a += TAU;
+      const d = r - R; let b = 0;
+      const tt = d / W;
+      if (Math.abs(tt) < 1) {
+        const z = Math.sqrt(1 - tt * tt), nx = tt * (x / r), ny = tt * (y / r);
+        const dot = Math.max(0, nx * L[0] + ny * L[1] + z * L[2]);
+        const shade = .2 + .72 * dot + .5 * Math.pow(dot, 14);
+        const grain = .8 + .4 * fbm(x * 26 + t * 1.3, y * 26 - t * 2);
+        b = shade * grain * (.85 + .55 * lv + .18 * br);
+        if (think) { let da = head - a; if (da < 0) da += TAU; b *= .4 + 1.1 * Math.exp(-da / 1.1); }
+      }
+      if (d > W * .3 && !muted && !RM.matches) { // pixel flames licking outward and upward
+        const up = Math.max(0, -y / r);
+        const reach = (.022 + .03 * br + .17 * lv) * (.55 + .9 * fbm(Math.cos(a) * 2.4 + 7, Math.sin(a) * 2.4 + t * 1.7)) * (1 + .9 * up);
+        const k = 1 - (d - W * .3) / (W * .7 + reach);
+        if (k > 0) b = Math.max(b, Math.pow(k, 1.6) * (.45 + .75 * fbm(x * 13, y * 13 + t * 2.6)) * (.8 + .5 * lv));
+      }
+      if (d < -W && lv > .05 && !RM.matches) { // faint inner heat while speaking
+        const h = lv * .5 * Math.exp((d + W) / .07) * fbm(x * 9 + t, y * 9 + t * 1.8);
+        b = Math.max(b, h);
+      }
+      if (muted) b *= .35;
+      if (b < .06) continue; b = Math.pow(b, .78);
+      ctx.fillStyle = col(Math.min(1, b));
+      if (glyph) ctx.fillText(RAMP[Math.min(RAMP.length - 1, Math.max(1, Math.round(Math.min(1, b) * (RAMP.length - 1))))], (i + .5) * cell, (j + .5) * cell);
+      else ctx.fillRect(i * cell, j * cell, cell + .35, cell + .35);
+    }
+    const S = fireState.get(F.key) || (fireState.set(F.key, { embers: [], lastEm: 0 }), fireState.get(F.key));
+    if (!RM.matches && !muted && now - (S.lastEm || 0) > (lv > .25 ? 90 : 420)) { S.lastEm = now; const ea = (Math.random() - .5) * 1.6; S.embers.push({ x: Math.sin(ea) * (R + .04), y: -Math.cos(ea) * (R + .04), vx: (Math.random() - .5) * .3, vy: -(.3 + Math.random() * .5 + lv * .6), life: 1 }); }
+    const dt = 1 / 60; S.embers = (S.embers || []).filter(e => (e.life -= dt * 1.4) > 0);
+    for (const e of S.embers) { e.x += e.vx * dt * .3; e.y += e.vy * dt * .3; const px = (e.x + .5) * size, py = (e.y + .5) * size; ctx.fillStyle = col(.55 + .45 * e.life); ctx.globalAlpha = e.life; if (glyph) ctx.fillText(RAMP[2 + (e.life * 6 | 0)], px, py); else ctx.fillRect(px, py, 2, 2); ctx.globalAlpha = 1; }
+  }
   function draw(cv, F, now) {
+    if (cv.dataset.phase === "voice") return drawVoice(cv, F, now);
     const S = fireState.get(F.key) || (fireState.set(F.key, { t0: now, embers: [], lastLoop: -1, lastEm: 0 }), fireState.get(F.key));
     const { ctx, size, dpr, cell, n, glyph } = F;
     const phase = cv.dataset.phase || "thinking", drawing = phase === "drawing", intro = phase === "intro";
@@ -1509,7 +1562,7 @@ async function reply(c) {
   } else {
     c.pending = false; busy = false; updateSend(); renderMessages();
     console.warn("OcO: reply failed", err);
-    showError((navigator.onLine === false ? w().offline : w().unreachable) + (lastDiag || err ? ` <small style="opacity:.6" dir="ltr">(${esc([lastDiag, err && (err.status ?? err.message)].filter(Boolean).join(" · "))})</small>` : ""), () => reply(c));
+    if (lastDiag || err) console.warn("OcO diag:", lastDiag, err); showError(navigator.onLine === false ? w().offline : w().unreachable, () => reply(c));
   }
   try { $("#input").focus(); } catch {}
 }
@@ -1528,7 +1581,7 @@ async function send(text) {
   let c = current();
   if (!c) { c = { id: uid(), title: smartTitle(text) || (att[0] ? (att[0].kind === "video" ? (lang === "ar" ? "فيديو" : "Video") : (lang === "ar" ? "صورة" : "Image")) : (lang === "ar" ? "محادثة جديدة" : "New chat")), autoTitle: !smartTitle(text), messages: [], updated: Date.now() }; convos.unshift(c); currentId = c.id; }
   else if (c.autoTitle && smartTitle(text)) { c.title = smartTitle(text); c.autoTitle = false; }
-  const um = { id: uid(), role: "user", text }; if (att.length) um.att = att;
+  const um = { id: uid(), role: "user", text }; if (att.length) um.att = att; catchNick(text);
   c.messages.push(um);
   convos = [c, ...convos.filter(x => x.id !== c.id)];
   save(); setInput(""); render();
@@ -1918,10 +1971,24 @@ async function vSpeak(text, turn) {
 const LIVE_TRY = [["gemini-live-1", "ar-SA"], ["gemini-live-1", null], ["gemini-4-live", null], ["gemini-2.5-flash-native-audio-preview-12-2025", null]];
 let lv = null;
 function b64FromBytes(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+async function memExtract(u, b) {
+  if (!memOn() || !u || u.length < 4) return; catchNick(u);
+  const k = geminiKey(); if (!k) return;
+  const mem = loadMem(), nick = localStorage.getItem("oco.nick") || "";
+  const prompt = "From this voice exchange, extract only LASTING facts about the user worth remembering (name, age, city, work, projects, likes, preferences, how they want to be treated), and any nickname the user gives the assistant. Already saved: " + JSON.stringify(mem) + (nick ? " Nickname: " + nick : "") + "\nUser: " + u + "\nAssistant: " + b + "\nReply with JSON only: {\"facts\":[short Arabic strings, new ones only],\"nick\":\"nickname or empty\"}";
+  try {
+    const r = await fetch(gUrl(GEMINI_MODELS[1] || GEMINI_MODELS[0], "generateContent", k), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.1 } }) });
+    if (!r.ok) return; const j = await r.json(); const txt = (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+    const o = JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim());
+    const list = loadMem(); for (const f of (o.facts || [])) { const x = String(f).trim(); if (x && x.length < 140 && !list.includes(x)) list.push(x); } saveMem(list);
+    if (o.nick && String(o.nick).trim().length >= 2) localStorage.setItem("oco.nick", String(o.nick).trim().replace(/[«»"']/g, "").slice(0, 24));
+  } catch {}
+}
 function liveSave(u, b) {
-  u = (u || "").trim(); b = (b || "").trim(); if (!u && !b) return;
-  let c = current();
-  if (!c) { c = { id: uid(), title: smartTitle(u) || (lang === "ar" ? "محادثة صوتية" : "Voice chat"), autoTitle: !smartTitle(u), messages: [], updated: Date.now() }; convos.unshift(c); currentId = c.id; }
+  u = (u || "").trim(); b = (b || "").trim(); if (!u && !b) return; memExtract(u, b);
+  let c = current(); const gt = x => { const v = smartTitle(x); return v && v.replace(/…$/, "").length >= 8 && v.split(" ").length >= 2 ? v : ""; };
+  if (!c) { c = { id: uid(), title: gt(u) || (lang === "ar" ? "محادثة صوتية" : "Voice chat"), autoTitle: !gt(u), messages: [], updated: Date.now() }; convos.unshift(c); currentId = c.id; }
+  else if (c.autoTitle && gt(u)) { c.title = gt(u); c.autoTitle = false; }
   if (u) c.messages.push({ id: uid(), role: "user", text: u });
   if (b) c.messages.push({ id: uid(), role: "assistant", text: fixIdentity ? fixIdentity(b) : b });
   c.updated = Date.now(); convos = [c, ...convos.filter(x => x.id !== c.id)]; save(); render();
@@ -1929,6 +1996,7 @@ function liveSave(u, b) {
 function liveStopPlay() { if (!lv) return; for (const s of lv.srcs) { try { s.stop(); } catch {} } lv.srcs = []; lv.playT = 0; $("#voice").style.removeProperty("--lvl"); }
 function liveClose() {
   if (!lv) return; const L = lv; lv = null;
+  if (L.saveT) { clearTimeout(L.saveT); L.saveT = 0; try { liveSave(L.inTxt, L.outTxt); } catch {} }
   try { L.ws && L.ws.close(1000); } catch {} try { L.proc && L.proc.disconnect(); } catch {} try { L.src && L.src.disconnect(); } catch {}
   try { L.stream && L.stream.getTracks().forEach(t => t.stop()); } catch {} for (const s of L.srcs) { try { s.stop(); } catch {} } try { L.ctx && L.ctx.close(); } catch {}
 }
@@ -1940,7 +2008,7 @@ function liveConnect(L, i) {
     const sc = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName() } } }; if (lc) sc.languageCode = lc;
     ws.onopen = () => ws.send(JSON.stringify({ setup: { model: "models/" + model,
       generationConfig: { responseModalities: ["AUDIO"], speechConfig: sc },
-      systemInstruction: { parts: [{ text: systemPrompt() + "\n\nYOU ARE IN A LIVE VOICE CALL. Speak naturally in the user's dialect (Saudi Arabic when they speak Arabic), in short spoken sentences. No lists, no markdown, no emojis, no reading out symbols or links. Wait until the user has clearly finished before answering." }] },
+      systemInstruction: { parts: [{ text: systemPrompt().replace(MEM_RULES, "\nMEMORY: you remember the user across conversations. Use what you remember naturally. Never say tags or brackets out loud.") + "\n\nYOU ARE IN A LIVE VOICE CALL. Speak naturally in the user's dialect (Saudi Arabic when they speak Arabic), in short spoken sentences. No lists, no markdown, no emojis, no reading out symbols or links. Wait until the user has clearly finished before answering." }] },
       realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 300, silenceDurationMs: 1200 } },
       inputAudioTranscription: {}, outputAudioTranscription: {} } }));
     ws.onmessage = async e => {
@@ -1953,11 +2021,11 @@ function liveConnect(L, i) {
 }
 function liveOnMsg(L, m) {
   const sc = m.serverContent; if (!sc) return;
-  if (sc.inputTranscription && sc.inputTranscription.text) { if (L.newTurn) { L.inTxt = ""; L.outTxt = ""; L.newTurn = false; } L.inTxt += sc.inputTranscription.text; L.lastHeard = Date.now(); L.firstOut = false; $("#voiceHeard").textContent = L.inTxt; }
+  if (sc.inputTranscription && sc.inputTranscription.text) { if (L.newTurn) { if (L.saveT) { clearTimeout(L.saveT); L.saveT = 0; liveSave(L.inTxt, L.outTxt); } L.inTxt = ""; L.outTxt = ""; L.newTurn = false; } L.inTxt += sc.inputTranscription.text; L.lastHeard = Date.now(); L.firstOut = false; $("#voiceHeard").textContent = L.inTxt; }
   if (sc.interrupted) { liveStopPlay(); L.hush = false; vState("listening"); }
   if (sc.modelTurn && sc.modelTurn.parts) for (const p of sc.modelTurn.parts) { const d = p.inlineData || p.inline_data; if (d && d.data && !L.hush) livePlay(L, d.data, +((/rate=(\d+)/.exec(d.mimeType || "") || [])[1] || 24000)); }
   if (sc.outputTranscription && sc.outputTranscription.text) L.outTxt += sc.outputTranscription.text;
-  if (sc.turnComplete) { liveSave(L.inTxt, L.outTxt); L.newTurn = true; L.hush = false; const wait = Math.max(0, (L.playT - L.ctx.currentTime) * 1000); setTimeout(() => { if (lv === L && !L.srcs.length) vState("listening", ""); }, wait + 150); }
+  if (sc.turnComplete) { L.newTurn = true; L.hush = false; L.saveT = setTimeout(() => { liveSave(L.inTxt, L.outTxt); L.inTxt = ""; L.outTxt = ""; }, 1500); const wait = Math.max(0, (L.playT - L.ctx.currentTime) * 1000); setTimeout(() => { if (lv === L && !L.srcs.length) vState("listening", ""); }, wait + 150); }
 }
 function livePlay(L, b64, rate) {
   const bin = atob(b64), n = bin.length >> 1; if (!n) return; const buf = L.ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0); let e = 0;
@@ -1965,7 +2033,6 @@ function livePlay(L, b64, rate) {
   if (!L.firstOut) { L.firstOut = true; if (L.lastHeard) vTiming((lang === "ar" ? "بدأ الصوت بعد " : "Voice after ") + ((Date.now() - L.lastHeard) / 1000).toFixed(1) + (lang === "ar" ? " ث" : "s")); }
   const src = L.ctx.createBufferSource(); src.buffer = buf; src.connect(L.out);
   const t = Math.max(L.ctx.currentTime + 0.04, L.playT); src.start(t); L.playT = t + buf.duration; L.srcs.push(src);
-  const lvl = Math.min(1, Math.sqrt(e / n) * 4).toFixed(2); setTimeout(() => { if (lv === L) $("#voice").style.setProperty("--lvl", lvl); }, Math.max(0, (t - L.ctx.currentTime) * 1000));
   src.onended = () => { L.srcs = L.srcs.filter(x => x !== src); if (!L.srcs.length) { $("#voice").style.removeProperty("--lvl"); if (lv === L && $("#voice").dataset.state === "speaking") vState("listening", ""); } };
   if ($("#voice").dataset.state !== "speaking") vState("speaking");
 }
@@ -1976,7 +2043,8 @@ async function startLive() {
   try {
     L.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     if (lv !== L) throw new Error("closed");
-    L.out = L.ctx.createGain(); L.out.gain.value = 1; L.out.connect(L.ctx.destination);
+    L.out = L.ctx.createGain(); L.out.gain.value = 1; L.an = L.ctx.createAnalyser(); L.an.fftSize = 512; L.out.connect(L.an); L.an.connect(L.ctx.destination);
+    { const arr = new Uint8Array(L.an.fftSize); let sm = 0; const loop = () => { if (lv !== L) return; L.an.getByteTimeDomainData(arr); let e = 0; for (const x of arr) { const v = (x - 128) / 128; e += v * v; } const t = L.srcs.length ? Math.min(1, Math.sqrt(e / arr.length) * 5) : 0; sm += (t - sm) * (t > sm ? 0.5 : 0.15); $("#voice").style.setProperty("--lvl", sm.toFixed(3)); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
     vState("thinking", lang === "ar" ? "جارٍ الاتصال…" : "Connecting…");
     await liveConnect(L, 0);
     if (lv !== L) throw new Error("closed");
