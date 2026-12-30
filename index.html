@@ -648,7 +648,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
   <div class="set-group" id="modeGrid"></div>
 
   <div class="set-group-label" data-w="voiceSec">الصوت</div>
-  <div class="set-group"><label class="set-row switch-row"><span><b style="font-weight:400">الرد الصوتي الفوري</b><small>صوت الجهاز: سريع وواضح بلا تشويش. أطفئه لصوت أكثر طبيعية، لكنه أبطأ.</small></span><input type="checkbox" id="fastVoice" role="switch"></label></div>
+  <div class="set-group"><label class="set-row switch-row"><span><b style="font-weight:400">الرد الصوتي الفوري</b><small>صوت الجهاز: أسرع، لكنه آلي. عند إطفائه يرد أوكو بصوت طبيعي يحتاج ثانيتين تقريبًا.</small></span><input type="checkbox" id="fastVoice" role="switch"></label></div>
   <div class="set-group" id="voiceGrid"></div>
 
   <div class="set-group-label" data-w="memorySec">الذاكرة</div>
@@ -670,7 +670,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
       <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
     </div>
   </details>
-  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.7</p>
+  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.8</p>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
@@ -1831,7 +1831,7 @@ function micMsg() {
 const VOICES = [{ id: "Puck", ar: ["صوت رجالي", "حيوي ودافئ"], en: ["Male voice", "Lively and warm"] }, { id: "Charon", ar: ["صوت رجالي هادئ", "رزين وواضح"], en: ["Calm male voice", "Steady and clear"] }, { id: "Kore", ar: ["صوت نسائي", "ناعم وواضح"], en: ["Female voice", "Soft and clear"] }, { id: "Aoede", ar: ["صوت نسائي خفيف", "مرح وقريب"], en: ["Light female voice", "Cheerful and friendly"] }];
 function voiceName() { return localStorage.getItem("oco.voice") || "Puck"; }
 let vRec = null, vAudio = null, vCtx = null, vSrc = null, vMuted = false, vTurn = 0, vT = {};
-function fastVoice() { return localStorage.getItem("oco.fastVoice") !== "0"; }
+function fastVoice() { return localStorage.getItem("oco.fastVoice") === "1"; }
 function vTiming(t) { const el = $("#voiceTiming"); if (el) el.textContent = t || ""; }
 function bestVoice(isAr) { const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; const pre = isAr ? "ar" : "en"; const c = vs.filter(v => v.lang && v.lang.toLowerCase().startsWith(pre)); const score = v => (/premium|enhanced|محسّن/i.test(v.name) ? 4 : 0) + (/sa|SA/.test(v.lang) ? 2 : 0) + (/majed|maged|tarik|laila|mariam|hamed|amira/i.test(v.name) ? 1 : 0) + (v.localService ? 1 : 0); return c.sort((a, b) => score(b) - score(a))[0] || null; }
 function deviceSpeak(t) { return new Promise(res => { const ss = window.speechSynthesis; if (!ss) return res(); try { ss.cancel(); } catch {} const u = new SpeechSynthesisUtterance(t); const isAr = /[\u0600-\u06FF]/.test(t); u.lang = isAr ? "ar-SA" : "en-US"; const v = bestVoice(isAr); if (v) u.voice = v; u.rate = 1.05; u.volume = 0.9; let done = false; const fin = () => { if (done) return; done = true; clearInterval(ka); res(); }; const ka = setInterval(() => { if (!ss.speaking && !ss.pending) fin(); }, 400); u.onstart = () => { if (vT.heard) vTiming((lang === "ar" ? "بدأ الصوت بعد " : "Voice after ") + ((Date.now() - vT.heard) / 1000).toFixed(1) + (lang === "ar" ? " ث" : "s")); }; u.onend = u.onerror = fin; ss.speak(u); }); }
@@ -1874,42 +1874,49 @@ async function geminiTTS(text) {
   }
   return null;
 }
-async function vPlayPCM(a) { try { await vCtx.resume(); } catch {} await vPlayRaw(a); }
-function vCtxSleep() { try { vCtx && vCtx.state === "running" && vCtx.suspend(); } catch {} }
-function vPlayRaw(a) {
+const vCache = new Map();
+function pcmToWav(a) {
+  const bin = atob(a.b64); const n = bin.length >> 1; const ch = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; }
+  const win = Math.round(a.rate * 0.02); let g = 0;
+  for (let s0 = 0; s0 < n; s0 += win) { let e = 0; const s1 = Math.min(n, s0 + win); for (let i = s0; i < s1; i++) e += ch[i] * ch[i]; const target = Math.sqrt(e / (s1 - s0)) < 0.012 ? 0 : 1;
+    for (let i = s0; i < s1; i++) { g += (target - g) * (target > g ? 0.03 : 0.004); ch[i] *= g; } }
+  const fade = Math.min(n >> 1, Math.round(a.rate * 0.015)); for (let i = 0; i < fade; i++) { const f = i / fade; ch[i] *= f; ch[n - 1 - i] *= f; }
+  const ab = new ArrayBuffer(44 + n * 2), d = new DataView(ab); const w = (o, t) => { for (let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, a.rate, true); d.setUint32(28, a.rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, "data"); d.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) d.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, ch[i] * 0.9)) * 32767, true);
+  return URL.createObjectURL(new Blob([ab], { type: "audio/wav" }));
+}
+function vAudioEl() { if (!vAudio) { vAudio = new Audio(); vAudio.playsInline = true; vAudio.setAttribute("playsinline", ""); } return vAudio; }
+function vCtxSleep() {}
+async function vTTS(text) { if (vCache.has(text)) return vCache.get(text); const a = await geminiTTS(text); if (a) { const url = pcmToWav(a); vCache.set(text, url); if (vCache.size > 40) { const k = vCache.keys().next().value; URL.revokeObjectURL(vCache.get(k)); vCache.delete(k); } return url; } return null; }
+function vPlayPCM(url) {
   return new Promise(res => {
-    const bin = atob(a.b64); const n = bin.length >> 1; const buf = vCtx.createBuffer(1, n, a.rate); const ch = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; }
-    // gentle noise gate: silence the hiss between words, keep speech untouched
-    const win = Math.round(a.rate * 0.02); let g = 0;
-    for (let s0 = 0; s0 < n; s0 += win) { let e = 0; const s1 = Math.min(n, s0 + win); for (let i = s0; i < s1; i++) e += ch[i] * ch[i]; const rms = Math.sqrt(e / (s1 - s0)); const target = rms < 0.015 ? 0 : 1;
-      for (let i = s0; i < s1; i++) { g += (target - g) * (target > g ? 0.02 : 0.004); ch[i] *= g; } }
-    const fade = Math.min(n >> 1, Math.round(a.rate * 0.012)); for (let i = 0; i < fade; i++) { const g = i / fade; ch[i] *= g; ch[n - 1 - i] *= g; }
-    const src = vCtx.createBufferSource(); src.buffer = buf; const an = vCtx.createAnalyser(); an.fftSize = 256; const vol = vCtx.createGain(); vol.gain.value = 0.55; src.connect(vol); vol.connect(an); an.connect(vCtx.destination); vSrc = src;
-    const arr = new Uint8Array(an.frequencyBinCount); let live = true;
-    const tick = () => { if (!live) return; an.getByteTimeDomainData(arr); let m = 0; for (const x of arr) m = Math.max(m, Math.abs(x - 128)); $("#voice").style.setProperty("--lvl", (m / 128).toFixed(2)); requestAnimationFrame(tick); };
-    src.onended = () => { live = false; $("#voice").style.removeProperty("--lvl"); if (vSrc === src) vSrc = null; res(); };
-    src.start(); tick();
+    const el = vAudioEl(); let live = true, ph = 0;
+    const tick = () => { if (!live) return; ph += 0.35; $("#voice").style.setProperty("--lvl", (0.35 + 0.3 * Math.abs(Math.sin(ph)) * Math.random()).toFixed(2)); setTimeout(tick, 90); };
+    const fin = () => { if (!live) return; live = false; $("#voice").style.removeProperty("--lvl"); vSrc = null; res(); };
+    el.onended = el.onerror = el.onpause = fin; vSrc = { stop: () => { try { el.pause(); } catch {} fin(); } };
+    el.src = url; el.volume = 1; const pr = el.play(); if (pr && pr.catch) pr.catch(fin); tick();
   });
 }
 async function vSpeak(text, turn) {
   const t = cleanSpeech(text); if (!t) return;
   vState("speaking");
-  if (fastVoice() || !vCtx) { await deviceSpeak(t.slice(0, 1500)); return; }
+  if (fastVoice()) { await deviceSpeak(t.slice(0, 1500)); return; }
   // first sentence alone (fast start), the rest fetched at the same time and played right after
-  const body = t.slice(0, 900); const m = body.match(/^[\s\S]{12,160}?[.!؟?،,\n](\s|$)/);
+  const body = t.slice(0, 900); const m = body.match(/^[\s\S]{8,90}?[.!؟?،,\n](\s|$)/);
   const first = m ? m[0].trim() : body, rest = m ? body.slice(m[0].length).trim() : "";
-  const pA = Promise.race([geminiTTS(first), new Promise(r => setTimeout(() => r(null), 6000))]), pB = rest ? geminiTTS(rest) : Promise.resolve(null);
+  const pA = Promise.race([vTTS(first), new Promise(r => setTimeout(() => r(null), 7000))]), pB = rest ? vTTS(rest) : Promise.resolve(null);
   const a = await pA;
   if (!voiceActive || turn !== vTurn) return;
-  if (a && vCtx) { if (vT.heard) vTiming((lang === "ar" ? "بدأ الصوت بعد " : "Voice after ") + ((Date.now() - vT.heard) / 1000).toFixed(1) + (lang === "ar" ? " ث" : "s")); await vPlayPCM(a); const b = await pB; if (b && voiceActive && turn === vTurn) await vPlayPCM(b); vCtxSleep(); return; }
+  if (a) { if (vT.heard) vTiming((lang === "ar" ? "بدأ الصوت بعد " : "Voice after ") + ((Date.now() - vT.heard) / 1000).toFixed(1) + (lang === "ar" ? " ث" : "s")); await vPlayPCM(a); const b = await pB; if (b && voiceActive && turn === vTurn) await vPlayPCM(b); vCtxSleep(); return; }
   await deviceSpeak(t);
 }
 function startVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { showError(lang === "ar" ? "المحادثة الصوتية تتطلب متصفح Safari أو Chrome." : "Voice chat needs Safari or Chrome."); return; }
   if (busy) return;
-  if (!fastVoice()) { try { vCtx = vCtx || new (window.AudioContext || window.webkitAudioContext)(); vCtx.resume(); } catch {} } else { vCtxSleep(); }
+  if (!fastVoice()) { try { const el = vAudioEl(); el.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch {} }
   vTiming(""); try { if (window.speechSynthesis) { speechSynthesis.getVoices(); const u0 = new SpeechSynthesisUtterance(" "); u0.volume = 0; speechSynthesis.speak(u0); } } catch {}
   voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; $("#voice").hidden = false; vListen();
 }
