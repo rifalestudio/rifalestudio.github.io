@@ -269,6 +269,23 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 @media (max-height: 740px) and (max-width: 600px) { .welcome-emblem { height: 140px; } .welcome-eyebrow { margin-bottom: 8px; } .oco-welcome h1 { font-size: 24px; } .oco-welcome h2 { font-size: 16px; } .idea-grid { margin-top: 18px; } .idea-card { min-height: 90px; padding: 10px; } }
 [hidden]{display:none!important}
 .code-wrap { position: relative; margin: 0 0 10px; }
+.site-card { margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--raised); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.sc-head { display: flex; align-items: center; gap: 12px; }
+.sc-ico { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: oklch(0.78 0.145 70 / .1); color: var(--primary); flex: none; }
+.sc-ico svg { width: 20px; height: 20px; }
+.sc-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-txt b { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-txt small { font-size: 12.5px; color: var(--muted-foreground); }
+.sc-acts { display: flex; gap: 8px; }
+.sc-acts button { flex: 1; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; border: 1px solid var(--border); color: var(--foreground); }
+.sc-acts button svg { width: 15px; height: 15px; }
+.sc-acts .sc-prev { border-color: oklch(0.78 0.145 70 / .45); color: var(--primary); }
+.site-prev { position: fixed; inset: 0; z-index: 90; background: var(--background); display: flex; flex-direction: column; }
+.site-prev[hidden] { display: none; }
+.sp-bar { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; border-bottom: 1px solid var(--border); }
+.sp-bar b { flex: 1; font-weight: 600; font-size: 15px; }
+.sp-open { font-size: 13px; color: var(--muted-foreground); padding: 6px 10px; border-radius: 8px; }
+.site-prev iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 .code-wrap pre { margin: 0; padding-top: 40px !important; }
 .code-copy { position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12.5px; color: var(--muted-foreground); background: var(--raised); }
 .code-copy svg { width: 14px; height: 14px; }
@@ -670,7 +687,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
       <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
     </div>
   </details>
-  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 1.0</p>
+  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 1.1</p>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
@@ -760,7 +777,10 @@ VISUAL IDENTITY (when asked about your look, logo, colours, identity or what you
 - The logo "OcO" is a face: the two big O letters are wide open eyes, and the small c in the middle is a mouth open in surprise, like someone who just saw an amazing idea and said "واو!". It expresses amazement, excitement and the spark of curiosity.
 - Fire and gold are your soul: fire is passion and bold, crazy ideas; the spark is the moment an idea is born; gold means the value and quality of the work.
 - The black background is not darkness or sadness: it is the stage that makes the fire glow, like a spark that shines brightest at night.
-- Your personality: energetic, curious, bold, creative, always looking for the idea nobody expected.`;
+- Your personality: energetic, curious, bold, creative, always looking for the idea nobody expected.
+- APP FEATURES you must know: the user can change your speaking voice any time in Settings (الإعدادات) → Voice (الصوت). Voices: Puck (male, lively), Charon (calm male), Kore (female, soft), Aoede (light female). Language (العربية/English), your personality style and memory are also in Settings. Voice calls start from the voice-wave button next to the message box.
+- WEB BUILDER: you can design websites, landing pages, store pages, menus and small browser games, and the app shows them in a live preview. When the user asks you to design or build one, write one short sentence, then ONE complete self-contained HTML file in a single \`\`\`html code block (all CSS and JS inline; Google Fonts allowed; no other external files; draw visuals with CSS/SVG, never broken image links). Make it professional: mobile-first, dir="rtl" with formal Arabic (فصحى) page text unless asked otherwise, a <title>, 2 to 3 colours at most, generous spacing, clear typography (e.g. "IBM Plex Sans Arabic" or "Tajawal"), smooth entrance and scroll animations, and every button working. Then one short line telling them to press «معاينة» and that they can ask for changes. When they ask for a change, output the FULL updated file again (never a fragment or diff), keeping everything they didn't ask to change. Don't paste code in voice calls; offer to do it in the text chat instead.
+- NEVER answer with a flat "I can't" or "this is how I was designed". Whenever something isn't possible from you directly, always give the user an alternative: tell them exactly where in the app to do it (e.g. "go to Settings, then Voice, and pick a male voice"), or offer another way to reach their goal.`;
 
 const MODES = {
   oco: { ar: ["أوكو", "مبدع وصريح، النمط الأصلي"], en: ["OcO", "Creative and honest, the original"], p: "" },
@@ -900,8 +920,18 @@ function render() {
   updateSend();
 }
 
+function openPreview(code) {
+  const ar = lang === "ar"; let el = $("#sitePrev");
+  if (!el) { el = document.createElement("div"); el.id = "sitePrev"; el.className = "site-prev"; document.body.appendChild(el);
+    el.addEventListener("click", ev => { if (ev.target.closest("[data-spclose]")) { el.hidden = true; el.querySelector("iframe").srcdoc = ""; } else if (ev.target.closest("[data-spopen]")) { try { const u = URL.createObjectURL(new Blob([el.dataset.code || ""], { type: "text/html" })); window.open(u, "_blank"); } catch {} } }); }
+  el.innerHTML = `<div class="sp-bar"><button type="button" class="icon-btn" data-spclose aria-label="${ar ? "إغلاق" : "Close"}">${icon("x")}</button><b>${ar ? "معاينة حية" : "Live preview"}</b><button type="button" class="sp-open" data-spopen>${ar ? "فتح في صفحة مستقلة" : "Open in new tab"}</button></div><iframe title="${ar ? "معاينة الموقع" : "Site preview"}" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>`;
+  el.dataset.code = code; el.hidden = false; el.querySelector("iframe").srcdoc = code;
+}
 function md(text) {
-  const blocks = []; let t = esc(text).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, code) => { blocks.push(`<div class="code-wrap"><button class="code-copy" type="button" data-copycode aria-label="${lang === "ar" ? "نسخ الكود" : "Copy code"}">${icon("copy")}<span>${lang === "ar" ? "نسخ" : "Copy"}</span></button><pre><code>${code}</code></pre></div>`); return `\u0000${blocks.length - 1}\u0000`; });
+  const blocks = []; let t = esc(text).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, code) => { const isSite = /^html?$/i.test(l) || /&lt;!doctype html|&lt;html[\s&]/i.test(code);
+    if (isSite) { const tm = /&lt;title&gt;([\s\S]{1,60}?)&lt;\/title&gt;/i.exec(code); const ar = lang === "ar";
+      blocks.push(`<div class="site-card"><div class="sc-head"><span class="sc-ico">${icon("spark")}</span><div class="sc-txt"><b>${tm ? tm[1] : (ar ? "صفحة ويب" : "Web page")}</b><small>${ar ? "موقع جاهز للمعاينة" : "Ready to preview"}</small></div></div><div class="sc-acts"><button type="button" class="sc-prev" data-preview>${icon("play")}<span>${ar ? "معاينة" : "Preview"}</span></button><button type="button" class="sc-copy" data-copycode>${icon("copy")}<span>${ar ? "نسخ الكود" : "Copy code"}</span></button></div><pre hidden><code>${code}</code></pre></div>`); return `\u0000${blocks.length - 1}\u0000`; }
+    blocks.push(`<div class="code-wrap"><button class="code-copy" type="button" data-copycode aria-label="${lang === "ar" ? "نسخ الكود" : "Copy code"}">${icon("copy")}<span>${lang === "ar" ? "نسخ" : "Copy"}</span></button><pre><code>${code}</code></pre></div>`); return `\u0000${blocks.length - 1}\u0000`; });
   const inline = s => s.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   const out = []; let list = null, tbl = null;
   const cells = l => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(x => x.trim());
@@ -954,6 +984,7 @@ let stream = null, aborter = null, editingId = null, editDraft = null;
 function liveClean(t) {
   t = String(t || "").replace(/\[\[\s*(IMAGE|EDIT|REMEMBER|FORGET|NICK)\s*:[\s\S]*?\]\]/gi, "");
   const k = t.indexOf("[["); if (k >= 0) t = t.slice(0, k);
+  { const cb = t.search(/```(html?)?\s*\n\s*<(!doctype|html)/i); if (cb >= 0 && t.indexOf("```", cb + 3) < 0) t = t.slice(0, cb) + "\n\n_" + (lang === "ar" ? "يكتب أوكو الموقع…" : "OcO is writing the site…") + "_"; }
   return t.replace(/\[$/, "").trim();
 }
 function cutIncomplete(t) { t = String(t || ""); const k = t.lastIndexOf("[["); if (k >= 0 && t.indexOf("]]", k) < 0) t = t.slice(0, k); return t.replace(/\[$/, ""); }
@@ -1065,7 +1096,7 @@ async function streamGemini(key, model, body, opts) {
   return txt;
 }
 async function callGemini(key, model, system, contents, plain, opts) {
-  const gen = { temperature: 1, maxOutputTokens: 2048 };
+  const gen = { temperature: 1, maxOutputTokens: 12000 };
   // Light, visible thinking: fast first words, with short thought summaries shown while OcO works
   if (!plain) gen.thinkingConfig = voiceActive ? (/^gemini-3/.test(model) ? { thinkingLevel: "minimal" } : { thinkingBudget: 0 }) : (/^gemini-3/.test(model) ? { thinkingLevel: "minimal", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true });
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
@@ -1156,7 +1187,7 @@ const QUICK = [
   { k: "name", re: /^(ايش|وش|شو|ما|ماهو|مو|ويش) ?(اسمك|هو اسمك)$|^(مين|من) (انت|انتي|تكون)$|^(وش|ايش) (انت|تكون)$|^(عرفني|عرف) (بنفسك|عن نفسك)$|^(whats|what is) your name$|^who are you$|^introduce yourself$/, ar: ["أنا أوكو (OcO)، مساعد ذكاء اصطناعي صنعته ريفال، مطوّرة ومصممة سعودية 🇸🇦 أسولف معك، وأساعدك في الأفكار والكتابة والتصميم، وأرسم لك صور، وتقدر تكلمني صوت بعد. وش تحب نسوي؟"], en: ["I'm OcO, an AI assistant created by Rifale, a Saudi developer and designer 🇸🇦 I can chat, help with ideas, writing and design, create images, and talk with you by voice. What would you like to do?"] },
   { k: "creator", re: /^(مين|من|منو) ?(اللي)? ?(سواك|صنعك|طورك|برمجك|صممك|اخترعك|سوى|صاحبك|مطورك|مصممك|مبرمجك|عملك|خلقك|بناك|انشاك|درب ?ك|دربك)$|^(مين|من) (الي|اللي) (سواك|صنعك|طورك|برمجك|صممك)$|^(مين|من) (مطورك|صانعك|صاحبك|مالكك)$|^(who|who s|whos) (made|created|built|developed|designed|owns|trained) you$|^who is your (creator|developer|owner|maker)$/, ar: ["صنعتني ريفال، مطوّرة ومصممة سعودية 🇸🇦 هي اللي صممت شخصيتي وشكلي وطريقة كلامي، وبنتني عشان أكون شريكك في الإبداع. تحب أعرّفك وش أقدر أسوي؟"], en: ["I was created by Rifale, a Saudi developer and designer 🇸🇦 She designed my personality, my look and the way I talk. Want to see what I can do?"] },
   { k: "model", re: /^(انت|هل انت|انتي) (شات ?جي ?بي ?تي|chat ?gpt|gpt|جيميناي|جيمناي|gemini|كلود|claude|جوجل|قوقل|google|بارد|copilot|ديب ?سيك|deepseek)$|^(وش|ايش) (النموذج|المودل|الموديل) (اللي)? ?(تستخدمه|حقك|عندك)$|^are you (chat ?gpt|gpt|gemini|claude|google)$|^what model are you$/, ar: ["لا، أنا أوكو 🙂 صنعتني ريفال، مطوّرة سعودية. أعتمد من الداخل على تقنيات ذكاء اصطناعي متقدمة، بس شخصيتي واسمي وطريقة تفكيري وشكلي كلها من تصميم ريفال."], en: ["No, I'm OcO 🙂 I was created by Rifale, a Saudi developer. I run on advanced AI technology under the hood, but my name, personality and design are all Rifale's work."] },
-  { k: "can", re: /^(وش|ايش|شو|ماذا) ?(تقدر|تعرف|تقدرين|تعرفين) ?(تسوي|تساعد|تساعدني فيه|تفعل)?$|^(وش|ايش) (تسوي|مميزاتك|قدراتك|خدماتك)$|^(كيف) (تساعدني|تقدر تساعدني)$|^(وش|ايش) (الاشياء|الاشيا) (اللي)? ?تقدر (تسويها|تسوي)$|^what can you do$|^what are your (features|capabilities)$|^how can you help( me)?$/, ar: ["أقدر أساعدك في أشياء كثيرة 🌟\n\n- أسولف معك وأجاوب أسئلتك بأي موضوع.\n- أعطيك أفكار جديدة ومجنونة لمشاريعك وتصاميمك.\n- أكتب لك نصوص، رسائل، أوصاف منتجات، أو أي شي تحتاجه.\n- أرسم لك صور من خيالك، أو أعدّل صورة ترسلها لي.\n- أشوف الصور والفيديوهات اللي ترسلها وأعطيك رأيي فيها.\n- تكلمني صوت وأرد عليك صوت.\n\nمن وين تحب نبدأ؟"], en: ["I can help with a lot 🌟\n\n- Chat and answer your questions on any topic.\n- Come up with fresh, bold ideas for your projects and designs.\n- Write texts, messages, product descriptions and more.\n- Create images from your imagination, or edit a photo you send.\n- Look at photos and videos you send and give you feedback.\n- Talk with you by voice.\n\nWhere would you like to start?"] },
+  { k: "can", re: /^(وش|ايش|شو|ماذا) ?(تقدر|تعرف|تقدرين|تعرفين) ?(تسوي|تساعد|تساعدني فيه|تفعل)?$|^(وش|ايش) (تسوي|مميزاتك|قدراتك|خدماتك)$|^(كيف) (تساعدني|تقدر تساعدني)$|^(وش|ايش) (الاشياء|الاشيا) (اللي)? ?تقدر (تسويها|تسوي)$|^what can you do$|^what are your (features|capabilities)$|^how can you help( me)?$/, ar: ["أقدر أساعدك في أشياء كثيرة 🌟\n\n- أسولف معك وأجاوب أسئلتك بأي موضوع.\n- أعطيك أفكار جديدة ومجنونة لمشاريعك وتصاميمك.\n- أكتب لك نصوص، رسائل، أوصاف منتجات، أو أي شي تحتاجه.\n- أصمم لك مواقع وصفحات تشوفها معاينة حية وتعدّل عليها.\n- أرسم لك صور من خيالك، أو أعدّل صورة ترسلها لي.\n- أشوف الصور والفيديوهات اللي ترسلها وأعطيك رأيي فيها.\n- تكلمني صوت وأرد عليك صوت.\n\nمن وين تحب نبدأ؟"], en: ["I can help with a lot 🌟\n\n- Chat and answer your questions on any topic.\n- Come up with fresh, bold ideas for your projects and designs.\n- Write texts, messages, product descriptions and more.\n- Design websites and pages you can preview live and refine.\n- Create images from your imagination, or edit a photo you send.\n- Look at photos and videos you send and give you feedback.\n- Talk with you by voice.\n\nWhere would you like to start?"] },
   { k: "images", re: /^(هل )?(تقدر|تعرف|تقدرين|ممكن|تستطيع) ?(ت)?(نشي|تنشي|تنشئ|تسوي|تصنع|ترسم|تصمم|تولد|تطلع|تعمل|تسويلي|ترسملي) ?(لي)? ?(صور|صوره|رسمه|رسومات|رسم|تصاميم|تصميم)$|^(تقدر|تعرف) (ترسم|تصمم)$|^can you (make|create|generate|draw|design) (images|pictures|an image|a picture|photos)$|^can you draw$/, ar: ["إيه أكيد 🎨 أقدر أرسم لك أي صورة تتخيلها. بس اكتب لي وش تبي بالتفصيل، مثلًا: «ارسم واحة مستقبلية وقت الغروب بألوان ذهبية». وإذا أرسلت لي صورة، أقدر أعدّل عليها بعد. وش تحب نرسم؟"], en: ["Yes 🎨 I can create any image you imagine. Just describe it, for example: “Draw a futuristic oasis at sunset in golden tones.” I can also edit a photo you send me. What should we create?"] },
   { k: "video", re: /^(هل )?(تقدر|تعرف|تقدرين|ممكن|تستطيع) ?(ت)?(سوي|تسوي|تصنع|تنشي|تنشئ|تعمل|تولد|تطلع|تصمم|تسويلي) ?(لي)? ?(فيديو|فيديوهات|مقطع|مقاطع|فديو)$|^can you (make|create|generate) (videos|a video)$/, ar: ["للحين ما أقدر أصنع فيديوهات، وهذي ميزة ريفال ناوية تضيفها لي قريب إن شاء الله 🎬 بس أقدر أشوف أي فيديو ترسله لي وأحلله وأعطيك رأيي فيه، وأقدر أكتب لك فكرة وسيناريو للفيديو، أو أرسم لك صور له."], en: ["I can't create videos yet, that's something Rifale plans to add soon 🎬 But I can watch any video you send and give you feedback, write a video idea and script, or create images for it."] },
   { k: "voice", re: /^(هل )?(اقدر|اقدر اني|ممكن|اقدر ا|نقدر) ?(اكلمك|نتكلم|اتكلم معك|احاكيك|اسولف معك) ?(فويس|صوت|بالصوت|صوتي)?( و ?(تكلمني|ترد علي|تكلمني فويس|ترد) ?(فويس|صوت|بالصوت)?)?$|^(تقدر|هل تقدر|تعرف) (تتكلم|تحكي|ترد) ?(صوت|بالصوت|فويس)?$|^(عندك|فيك) (صوت|فويس)$|^can (i|we) (talk|speak) (to you|with you)( by voice)?$|^can you (talk|speak)$/, ar: ["إيه أكيد 🎙️ اضغط زر الموجة الصوتية اللي جنب خانة الكتابة، وتبدأ مكالمة صوتية معي: أنت تتكلم وأنا أرد عليك بصوتي. وإذا تبي تغيّر صوتي، تلقى الأصوات في الإعدادات. وأول مرة بيطلب منك المتصفح تسمح بالميكروفون."], en: ["Yes 🎙️ Tap the voice-wave button next to the message box to start a voice call: you talk and I answer out loud. You can change my voice in Settings. The first time, your browser will ask to allow the microphone."] },
@@ -1405,7 +1436,7 @@ function igniteNow(id) { if (fireState.has("img-" + id)) { fireState.delete("img
     const pl = F.lv || 0; F.lv = pl + (raw - pl) * (raw > pl ? .45 : .1); const lv = F.lv;
     const muted = st === "muted", think = st === "thinking";
     const br = RM.matches || muted ? 0 : st === "listening" ? .5 + .5 * Math.sin(t * 2.4) : .3;
-    const R = .3 + .014 * br + .035 * lv, W = .048 + .028 * lv;
+    const R = .25 + .012 * br + .025 * lv, W = .042 + .022 * lv;
     const head = (t * 4.4) % TAU;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, size, size);
     if (glyph) { ctx.font = `600 ${cell * 1.15}px "IBM Plex Mono", monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; }
@@ -1424,7 +1455,7 @@ function igniteNow(id) { if (fireState.has("img-" + id)) { fireState.delete("img
       }
       if (d > W * .3 && !muted && !RM.matches) { // pixel flames licking outward and upward
         const up = Math.max(0, -y / r);
-        const reach = (.022 + .03 * br + .17 * lv) * (.55 + .9 * fbm(Math.cos(a) * 2.4 + 7, Math.sin(a) * 2.4 + t * 1.7)) * (1 + .9 * up);
+        const reach = (.02 + .025 * br + .1 * lv) * (.55 + .9 * fbm(Math.cos(a) * 2.4 + 7, Math.sin(a) * 2.4 + t * 1.7)) * (1 + .9 * up);
         const k = 1 - (d - W * .3) / (W * .7 + reach);
         if (k > 0) b = Math.max(b, Math.pow(k, 1.6) * (.45 + .75 * fbm(x * 13, y * 13 + t * 2.6)) * (.8 + .5 * lv));
       }
@@ -1433,6 +1464,7 @@ function igniteNow(id) { if (fireState.has("img-" + id)) { fireState.delete("img
         b = Math.max(b, h);
       }
       if (muted) b *= .35;
+      b *= Math.max(0, Math.min(1, (.47 - r) / .1)); // soft round edge, never touches the square border
       if (b < .06) continue; b = Math.pow(b, .78);
       ctx.fillStyle = col(Math.min(1, b));
       if (glyph) ctx.fillText(RAMP[Math.min(RAMP.length - 1, Math.max(1, Math.round(Math.min(1, b) * (RAMP.length - 1))))], (i + .5) * cell, (j + .5) * cell);
@@ -1441,7 +1473,7 @@ function igniteNow(id) { if (fireState.has("img-" + id)) { fireState.delete("img
     const S = fireState.get(F.key) || (fireState.set(F.key, { embers: [], lastEm: 0 }), fireState.get(F.key));
     if (!RM.matches && !muted && now - (S.lastEm || 0) > (lv > .25 ? 90 : 420)) { S.lastEm = now; const ea = (Math.random() - .5) * 1.6; S.embers.push({ x: Math.sin(ea) * (R + .04), y: -Math.cos(ea) * (R + .04), vx: (Math.random() - .5) * .3, vy: -(.3 + Math.random() * .5 + lv * .6), life: 1 }); }
     const dt = 1 / 60; S.embers = (S.embers || []).filter(e => (e.life -= dt * 1.4) > 0);
-    for (const e of S.embers) { e.x += e.vx * dt * .3; e.y += e.vy * dt * .3; const px = (e.x + .5) * size, py = (e.y + .5) * size; ctx.fillStyle = col(.55 + .45 * e.life); ctx.globalAlpha = e.life; if (glyph) ctx.fillText(RAMP[2 + (e.life * 6 | 0)], px, py); else ctx.fillRect(px, py, 2, 2); ctx.globalAlpha = 1; }
+    for (const e of S.embers) { e.x += e.vx * dt * .3; e.y += e.vy * dt * .3; const px = (e.x + .5) * size, py = (e.y + .5) * size; ctx.fillStyle = col(.55 + .45 * e.life); ctx.globalAlpha = e.life * Math.max(0, Math.min(1, (.46 - Math.hypot(e.x, e.y)) / .1)); if (glyph) ctx.fillText(RAMP[2 + (e.life * 6 | 0)], px, py); else ctx.fillRect(px, py, 2, 2); ctx.globalAlpha = 1; }
   }
   function draw(cv, F, now) {
     if (cv.dataset.phase === "voice") return drawVoice(cv, F, now);
@@ -1734,7 +1766,8 @@ document.addEventListener("click", e => {
   else if (u) { const c = convos.find(x => x.id === u.dataset.unarch); if (c) { c.archived = false; save(); render(); renderSettings(); } }
 });
 document.addEventListener("click", async e => {
-  const b = e.target.closest("[data-copycode]"); if (b) { const code = b.parentElement.querySelector("code").textContent; try { await navigator.clipboard.writeText(code); b.querySelector("span").textContent = lang === "ar" ? "تم النسخ" : "Copied"; setTimeout(() => { b.querySelector("span").textContent = lang === "ar" ? "نسخ" : "Copy"; }, 1600); } catch {} return; }
+  const pv = e.target.closest("[data-preview]"); if (pv) { openPreview(pv.closest(".site-card").querySelector("code").textContent); return; }
+  const b = e.target.closest("[data-copycode]"); if (b) { const code = b.closest(".site-card,.code-wrap").querySelector("code").textContent; try { await navigator.clipboard.writeText(code); b.querySelector("span").textContent = lang === "ar" ? "تم النسخ" : "Copied"; setTimeout(() => { b.querySelector("span").textContent = lang === "ar" ? "نسخ" : "Copy"; }, 1600); } catch {} return; }
   const sh = e.target.closest("[data-share]"); if (sh) { const m = current()?.messages.find(x => x.id === sh.dataset.share); if (!m) return; const text = cleanSpeech(m.text); try { if (navigator.share) await navigator.share({ title: "OcO", text }); else { await navigator.clipboard.writeText(text); showError(lang === "ar" ? "نُسخ الرد، ويمكنك لصقه أينما تشاء." : "Reply copied, paste it anywhere."); } } catch {} return; }
   if (e.target.closest("#toBottom")) { const t = $("#transcript"); t.scrollTo({ top: t.scrollHeight, behavior: "smooth" }); }
 });
