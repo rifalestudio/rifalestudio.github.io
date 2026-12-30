@@ -670,7 +670,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
       <div class="adv-actions"><button class="oco-gold-button key-save" id="keySave" data-w="keySaveBtn">حفظ المفتاح</button><button class="key-remove" id="keyRemove" data-w="keyRemoveBtn">حذف المفتاح</button></div>
     </div>
   </details>
-  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.8</p>
+  <p style="text-align:center;font-size:11.1px;color:var(--muted-foreground);margin:18px 0 0">OcO · الإصدار 2.9</p>
 </div></div>
 <aside class="mobile-sidebar" id="drawer"></aside>
 
@@ -1840,6 +1840,7 @@ function vState(st, heard) { const el = $("#voice"); el.dataset.state = st; $("#
 function vStopAudio() { try { vSrc && vSrc.stop(); } catch {} vSrc = null; try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} $("#voice").style.removeProperty("--lvl"); }
 function vListen() {
   if (!voiceActive) return;
+  if (lv) { vState(vMuted ? "muted" : "listening", ""); return; }
   if (vMuted) { vState("muted", ""); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   vStopAudio(); vState("listening", "");
@@ -1912,19 +1913,103 @@ async function vSpeak(text, turn) {
   if (a) { if (vT.heard) vTiming((lang === "ar" ? "بدأ الصوت بعد " : "Voice after ") + ((Date.now() - vT.heard) / 1000).toFixed(1) + (lang === "ar" ? " ث" : "s")); await vPlayPCM(a); const b = await pB; if (b && voiceActive && turn === vTurn) await vPlayPCM(b); vCtxSleep(); return; }
   await deviceSpeak(t);
 }
+
+// ---- Live voice call (Gemini Live: hears and speaks in real time) ----
+const LIVE_TRY = [["gemini-live-1", "ar-SA"], ["gemini-live-1", null], ["gemini-4-live", null], ["gemini-2.5-flash-native-audio-preview-12-2025", null]];
+let lv = null;
+function b64FromBytes(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function liveSave(u, b) {
+  u = (u || "").trim(); b = (b || "").trim(); if (!u && !b) return;
+  let c = current();
+  if (!c) { c = { id: uid(), title: smartTitle(u) || (lang === "ar" ? "محادثة صوتية" : "Voice chat"), autoTitle: !smartTitle(u), messages: [], updated: Date.now() }; convos.unshift(c); currentId = c.id; }
+  if (u) c.messages.push({ id: uid(), role: "user", text: u });
+  if (b) c.messages.push({ id: uid(), role: "assistant", text: fixIdentity ? fixIdentity(b) : b });
+  c.updated = Date.now(); convos = [c, ...convos.filter(x => x.id !== c.id)]; save(); render();
+}
+function liveStopPlay() { if (!lv) return; for (const s of lv.srcs) { try { s.stop(); } catch {} } lv.srcs = []; lv.playT = 0; $("#voice").style.removeProperty("--lvl"); }
+function liveClose() {
+  if (!lv) return; const L = lv; lv = null;
+  try { L.ws && L.ws.close(1000); } catch {} try { L.proc && L.proc.disconnect(); } catch {} try { L.src && L.src.disconnect(); } catch {}
+  try { L.stream && L.stream.getTracks().forEach(t => t.stop()); } catch {} for (const s of L.srcs) { try { s.stop(); } catch {} } try { L.ctx && L.ctx.close(); } catch {}
+}
+function liveConnect(L, i) {
+  return new Promise((res, rej) => {
+    if (i >= LIVE_TRY.length) return rej(new Error(L.lastErr || "live failed"));
+    const [model, lc] = LIVE_TRY[i]; let ready = false;
+    const ws = new WebSocket(PROXY.replace(/^http/, "ws") + "/live"); L.ws = ws;
+    const sc = { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName() } } }; if (lc) sc.languageCode = lc;
+    ws.onopen = () => ws.send(JSON.stringify({ setup: { model: "models/" + model,
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: sc },
+      systemInstruction: { parts: [{ text: systemPrompt() + "\n\nYOU ARE IN A LIVE VOICE CALL. Speak naturally in the user's dialect (Saudi Arabic when they speak Arabic), in short spoken sentences. No lists, no markdown, no emojis, no reading out symbols or links. Wait until the user has clearly finished before answering." }] },
+      realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 300, silenceDurationMs: 1200 } },
+      inputAudioTranscription: {}, outputAudioTranscription: {} } }));
+    ws.onmessage = async e => {
+      let m; try { m = JSON.parse(typeof e.data === "string" ? e.data : await e.data.text()); } catch { return; }
+      if (m.setupComplete && !ready) { ready = true; L.model = model; res(); return; }
+      liveOnMsg(L, m);
+    };
+    ws.onclose = e => { if (!ready) { L.lastErr = (e.reason || ("close " + e.code)); if (e.code === 1006 && i === 0 && !e.reason) return rej(new Error("no proxy")); liveConnect(L, i + 1).then(res, rej); } else if (lv === L && voiceActive) { liveClose(); vState("listening", lang === "ar" ? "انقطع الاتصال، أعيد الاتصال…" : "Reconnecting…"); setTimeout(() => { if (voiceActive && !lv) startLive().catch(() => { endVoice(); showError(lang === "ar" ? "تعذّر الاتصال الصوتي. حاول مرة أخرى." : "Voice call failed. Try again."); }); }, 600); } };
+  });
+}
+function liveOnMsg(L, m) {
+  const sc = m.serverContent; if (!sc) return;
+  if (sc.inputTranscription && sc.inputTranscription.text) { if (L.newTurn) { L.inTxt = ""; L.outTxt = ""; L.newTurn = false; } L.inTxt += sc.inputTranscription.text; L.lastHeard = Date.now(); L.firstOut = false; $("#voiceHeard").textContent = L.inTxt; }
+  if (sc.interrupted) { liveStopPlay(); L.hush = false; vState("listening"); }
+  if (sc.modelTurn && sc.modelTurn.parts) for (const p of sc.modelTurn.parts) { const d = p.inlineData || p.inline_data; if (d && d.data && !L.hush) livePlay(L, d.data, +((/rate=(\d+)/.exec(d.mimeType || "") || [])[1] || 24000)); }
+  if (sc.outputTranscription && sc.outputTranscription.text) L.outTxt += sc.outputTranscription.text;
+  if (sc.turnComplete) { liveSave(L.inTxt, L.outTxt); L.newTurn = true; L.hush = false; const wait = Math.max(0, (L.playT - L.ctx.currentTime) * 1000); setTimeout(() => { if (lv === L && !L.srcs.length) vState("listening", ""); }, wait + 150); }
+}
+function livePlay(L, b64, rate) {
+  const bin = atob(b64), n = bin.length >> 1; if (!n) return; const buf = L.ctx.createBuffer(1, n, rate), ch = buf.getChannelData(0); let e = 0;
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; e += ch[i] * ch[i]; }
+  if (!L.firstOut) { L.firstOut = true; if (L.lastHeard) vTiming((lang === "ar" ? "بدأ الصوت بعد " : "Voice after ") + ((Date.now() - L.lastHeard) / 1000).toFixed(1) + (lang === "ar" ? " ث" : "s")); }
+  const src = L.ctx.createBufferSource(); src.buffer = buf; src.connect(L.out);
+  const t = Math.max(L.ctx.currentTime + 0.04, L.playT); src.start(t); L.playT = t + buf.duration; L.srcs.push(src);
+  const lvl = Math.min(1, Math.sqrt(e / n) * 4).toFixed(2); setTimeout(() => { if (lv === L) $("#voice").style.setProperty("--lvl", lvl); }, Math.max(0, (t - L.ctx.currentTime) * 1000));
+  src.onended = () => { L.srcs = L.srcs.filter(x => x !== src); if (!L.srcs.length) { $("#voice").style.removeProperty("--lvl"); if (lv === L && $("#voice").dataset.state === "speaking") vState("listening", ""); } };
+  if ($("#voice").dataset.state !== "speaking") vState("speaking");
+}
+async function startLive() {
+  const L = { srcs: [], playT: 0, inTxt: "", outTxt: "", newTurn: true };
+  L.ctx = new (window.AudioContext || window.webkitAudioContext)(); try { L.ctx.resume(); } catch {}
+  lv = L;
+  try {
+    L.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    if (lv !== L) throw new Error("closed");
+    L.out = L.ctx.createGain(); L.out.gain.value = 1; L.out.connect(L.ctx.destination);
+    vState("thinking", lang === "ar" ? "جارٍ الاتصال…" : "Connecting…");
+    await liveConnect(L, 0);
+    if (lv !== L) throw new Error("closed");
+    L.src = L.ctx.createMediaStreamSource(L.stream); L.proc = L.ctx.createScriptProcessor(4096, 1, 1);
+    const sink = L.ctx.createGain(); sink.gain.value = 0; L.src.connect(L.proc); L.proc.connect(sink); sink.connect(L.ctx.destination);
+    const ratio = L.ctx.sampleRate / 16000;
+    L.proc.onaudioprocess = ev => {
+      if (lv !== L || !L.ws || L.ws.readyState !== 1) return;
+      const inp = ev.inputBuffer.getChannelData(0), n = Math.floor(inp.length / ratio), out = new Int16Array(n);
+      let e = 0; for (let i = 0; i < inp.length; i++) e += inp[i] * inp[i]; const rms = Math.sqrt(e / inp.length);
+      const gate = vMuted || (L.srcs.length && rms < 0.05);
+      for (let i = 0; i < n; i++) { if (gate) { out[i] = 0; continue; } let a = 0, k0 = Math.floor(i * ratio), k1 = Math.min(inp.length, Math.floor((i + 1) * ratio)); for (let k = k0; k < k1; k++) a += inp[k]; const v = a / Math.max(1, k1 - k0); out[i] = Math.max(-1, Math.min(1, v)) * 32767; }
+      try { L.ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64FromBytes(new Uint8Array(out.buffer)), mimeType: "audio/pcm;rate=16000" } } })); } catch {}
+    };
+    vState(vMuted ? "muted" : "listening", ""); return true;
+  } catch (e) { if (lv === L) liveClose(); throw e; }
+}
 function startVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { showError(lang === "ar" ? "المحادثة الصوتية تتطلب متصفح Safari أو Chrome." : "Voice chat needs Safari or Chrome."); return; }
+  if (!SR && !(window.WebSocket && navigator.mediaDevices)) { showError(lang === "ar" ? "المحادثة الصوتية تتطلب متصفح Safari أو Chrome." : "Voice chat needs Safari or Chrome."); return; }
   if (busy) return;
   if (!fastVoice()) { try { const el = vAudioEl(); el.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch {} }
   vTiming(""); try { if (window.speechSynthesis) { speechSynthesis.getVoices(); const u0 = new SpeechSynthesisUtterance(" "); u0.volume = 0; speechSynthesis.speak(u0); } } catch {}
-  voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; $("#voice").hidden = false; vListen();
+  voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; $("#voice").hidden = false;
+  if (!fastVoice() && window.WebSocket && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    startLive().catch(err => { console.warn("OcO live:", err); if (!voiceActive) return; if (/NotAllowed|Permission/i.test(String(err && (err.name || err.message)))) { endVoice(); showError(micMsg()); return; } vListen(); });
+  } else vListen();
 }
-function endVoice() { vCtxSleep(); voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); $("#voice").hidden = true; setBrainTag(); }
+function endVoice() { liveClose(); vCtxSleep(); voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); $("#voice").hidden = true; setBrainTag(); }
 $("#voiceBtn").addEventListener("click", startVoice);
 document.addEventListener("change", e => { if (e.target && e.target.id === "fastVoice") localStorage.setItem("oco.fastVoice", e.target.checked ? "1" : "0"); });
 $("#voiceEnd").addEventListener("click", endVoice);
-$("#voiceOrb").addEventListener("click", () => { if (!voiceActive) return; const st = $("#voice").dataset.state; if (st === "speaking") { vTurn++; vStopAudio(); vListen(); } else if (st === "listening" && vRec) { try { vRec.stop(); } catch {} } });
+$("#voiceOrb").addEventListener("click", () => { if (!voiceActive) return; const st = $("#voice").dataset.state; if (lv) { if (st === "speaking") { lv.hush = true; liveStopPlay(); vState("listening", ""); } return; } if (st === "speaking") { vTurn++; vStopAudio(); vListen(); } else if (st === "listening" && vRec) { try { vRec.stop(); } catch {} } });
 $("#voiceMute").addEventListener("click", () => { vMuted = !vMuted; $("#voiceMute").classList.toggle("muted", vMuted); $("#voiceMute").innerHTML = `<svg class="i"><use href="#i-${vMuted ? "micoff" : "mic"}"/></svg>`; if (vMuted) { try { vRec && vRec.abort(); } catch {} vRec = null; if ($("#voice").dataset.state === "listening") vState("muted", ""); } else if ($("#voice").dataset.state === "muted") vListen(); });
 document.addEventListener("click", e => { const cs = e.target.closest("[data-clearsearch]"); if (cs) { searchQ = ""; document.querySelectorAll("[data-search]").forEach(x => x.value = ""); document.querySelectorAll(".history-list").forEach(l => l.innerHTML = normalListHTML()); } });
 
