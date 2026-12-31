@@ -43,7 +43,7 @@
   --accent: oklch(0.25 0.012 70);
   --destructive: oklch(0.7 0.17 30);
   --border: oklch(0.85 0.02 70 / .13);
-  --flame: oklch(0.67 0.19 45);
+  --flame: oklch(0.64 0.18 70);
   --gold-light: oklch(0.9 0.09 70);
   --success: oklch(0.74 0.12 155);
   --sidebar: oklch(0.15 0.005 70);
@@ -127,9 +127,9 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 /* Glowing gold ring */
   background: conic-gradient(in oklch from 200deg, oklch(0.55 0.15 70), var(--gold-light), oklch(0.82 0.16 70), var(--flame), oklch(0.5 0.14 70), var(--gold-light), oklch(0.7 0.17 70), oklch(0.55 0.15 70));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  filter: drop-shadow(0 0 10px oklch(0.75 0.17 70 / .75)) drop-shadow(0 0 28px oklch(0.67 0.19 45 / .45));
+  filter: drop-shadow(0 0 10px oklch(0.75 0.17 70 / .75)) drop-shadow(0 0 28px oklch(0.64 0.18 70 / .45));
   animation: spin 14s linear infinite; }
-.welcome-emblem canvas.oco-fire { filter: drop-shadow(0 0 12px oklch(0.75 0.17 60 / .55)) drop-shadow(0 0 32px oklch(0.67 0.19 45 / .3)); }
+.welcome-emblem canvas.oco-fire { filter: drop-shadow(0 0 12px oklch(0.75 0.17 70 / .55)) drop-shadow(0 0 32px oklch(0.64 0.18 70 / .3)); }
 
 .welcome-eyebrow { display: flex; align-items: center; gap: 11px; font-size: 12.5px; letter-spacing: 2px; color: var(--muted-foreground); margin: 6px 0 22px; }
 .welcome-eyebrow span { width: 24px; height: 1px; background: color-mix(in oklab, var(--primary) 50%, transparent); }
@@ -297,7 +297,7 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .tbl tr:last-child td { border-bottom: 0; }
 .to-bottom { position: sticky; bottom: 12px; margin: -56px auto 12px; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--popover); border: 1px solid var(--border); color: var(--foreground); box-shadow: var(--shadow-layer); z-index: 3; animation: oco-arrive 200ms ease-out both; }
 .to-bottom svg { width: 18px; height: 18px; }
-.voice-orb canvas.oco-fire { filter: drop-shadow(0 0 12px oklch(0.75 0.17 60 / .5)) drop-shadow(0 0 30px oklch(0.67 0.19 45 / .28)); }
+.voice-orb canvas.oco-fire { filter: drop-shadow(0 0 12px oklch(0.75 0.17 70 / .5)) drop-shadow(0 0 30px oklch(0.64 0.18 70 / .28)); }
 .history-link { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .history-row.pressing { background: var(--accent); transform: scale(0.98); transition: transform 150ms ease-out, background 150ms ease-out; }
 .chat-menu { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); animation: fade-in 160ms ease-out both; }
@@ -456,8 +456,8 @@ html.switching *, html.switching *::before, html.switching *::after { transition
 .oco-message .message-brand { gap: 8px; }
 
 /* ===== OcO molten ring (v2) ===== */
-canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(0.75 0.17 60 / .55)) drop-shadow(0 0 18px oklch(0.67 0.19 45 / .3)); }
-.draw-wait canvas.oco-fire { filter: drop-shadow(0 0 10px oklch(0.75 0.17 60 / .6)) drop-shadow(0 0 28px oklch(0.67 0.19 45 / .35)); }
+canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(0.75 0.17 70 / .55)) drop-shadow(0 0 18px oklch(0.64 0.18 70 / .3)); }
+.draw-wait canvas.oco-fire { filter: drop-shadow(0 0 10px oklch(0.75 0.17 70 / .6)) drop-shadow(0 0 28px oklch(0.64 0.18 70 / .35)); }
 .generated-image img.ignite { animation: ignite 900ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes ignite { 0% { clip-path: circle(9% at 50% 50%); filter: brightness(1.9) saturate(1.4); } 60% { filter: brightness(1.15); } 100% { clip-path: circle(75% at 50% 50%); filter: none; } }
 .typing-row { gap: 14px; }
@@ -562,13 +562,32 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
 .set-adv .chev { width: 18px; height: 18px; transition: transform 180ms ease-out; }
 .set-adv[open] .chev { transform: rotate(180deg); }
 .set-row b { display: block; }
+
+/* ===== Smooth motion pass ===== */
+.oco-message-content > p, .oco-message-content > ul, .oco-message-content > ol, .oco-message-content > h3, .oco-message-content > h4 { max-width: 68ch; }
+.idea-chip { padding-inline: 13px 16px; } @media (max-width: 600px) { .idea-chip { padding-inline: 11px 13px; } }
+.idea-chip { animation: oco-arrive 250ms ease-out both; will-change: transform; } .idea-chip:nth-child(2) { animation-delay: 30ms; } .idea-chip:nth-child(3) { animation-delay: 60ms; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes pop-out { to { opacity: 0; transform: scale(0.96); } }
+@keyframes sheet-down { to { opacity: 0; transform: translateY(24px); } }
+.key-modal:not([hidden]) { animation: fade-in 180ms ease-out both; }
+.key-modal.closing, .chat-menu.closing, .voice.closing, .site-prev.closing { animation: fade-out 160ms ease-in both; pointer-events: none; }
+.key-modal.closing .key-card { animation: pop-out 160ms ease-in both; }
+.chat-menu.closing { animation-duration: 175ms; } .chat-menu.closing .chat-menu-card { animation: sheet-down 175ms ease-in both; }
+.voice.closing { animation-duration: 200ms; } .site-prev.closing { animation: sheet-down 205ms ease-in both; }
+.site-prev:not([hidden]) { animation: sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.oco-transcript:not([hidden]) { animation: fade-in 200ms ease-out both; }
+.attach-chip { animation: pop-in 180ms ease-out both; }
+.cbtn, .icon-btn, .cta-btn, .set-row, .chat-menu-item, .history-link, .idea-chip, .voice-actions button, .sc-acts button { transition: transform 120ms ease-out, background 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out; }
+.cbtn:active, .icon-btn:active, .cta-btn:active, .voice-actions button:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .key-modal.closing, .chat-menu.closing, .voice.closing, .site-prev.closing { animation: none; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="og-molten" gradientUnits="userSpaceOnUse" x1="10" y1="10" x2="90" y2="90">
-      <stop offset="0" stop-color="oklch(0.95 0.07 70)"/><stop offset=".35" stop-color="oklch(0.8 0.15 70)"/><stop offset=".7" stop-color="oklch(0.67 0.19 45)"/><stop offset="1" stop-color="oklch(0.55 0.14 70)"/>
+      <stop offset="0" stop-color="oklch(0.95 0.07 70)"/><stop offset=".35" stop-color="oklch(0.8 0.15 70)"/><stop offset=".7" stop-color="oklch(0.64 0.18 70)"/><stop offset="1" stop-color="oklch(0.55 0.14 70)"/>
       <animateTransform attributeName="gradientTransform" type="rotate" from="0 50 50" to="360 50 50" dur="3.2s" repeatCount="indefinite"/>
     </linearGradient>
     <filter id="of-liquid" x="-40%" y="-40%" width="180%" height="180%">
@@ -618,7 +637,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
   <div class="oco-workspace">
     <header class="oco-header">
       <div class="header-start">
-        <button class="icon-btn menu-btn" id="menuBtn"><svg class="i"><use href="#i-menu"/></svg></button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة"><svg class="i"><use href="#i-menu"/></svg></button>
         <span class="header-name" dir="ltr">OcO</span>
         <span class="header-divider"></span>
         <span class="header-title" id="headerTitle"></span>
@@ -627,7 +646,7 @@ canvas.oco-fire { display: block; flex: none; filter: drop-shadow(0 0 6px oklch(
         <button class="icon-btn" id="newTopBtn" data-new aria-label="محادثة جديدة" title="محادثة جديدة"><svg class="i"><use href="#i-pen"/></svg></button>
       </div>
     </header>
-    <span hidden><b id="brainTag"></b><button id="gearBtn" type="button"></button></span>
+    <span hidden><b id="brainTag"></b><button id="gearBtn" type="button" aria-label="الإعدادات"></button></span>
     <main class="oco-main" id="main">
       <section class="oco-welcome oco-arrive" id="welcome">
         <div class="welcome-emblem"><canvas class="oco-fire" id="bigRing" data-size="150" data-phase="intro" data-key="hero" aria-hidden="true"></canvas></div>
@@ -929,9 +948,9 @@ function render() {
 function openPreview(code) {
   const ar = lang === "ar"; let el = $("#sitePrev");
   if (!el) { el = document.createElement("div"); el.id = "sitePrev"; el.className = "site-prev"; document.body.appendChild(el);
-    el.addEventListener("click", ev => { if (ev.target.closest("[data-spclose]")) { el.hidden = true; el.querySelector("iframe").srcdoc = ""; } else if (ev.target.closest("[data-spopen]")) { try { const u = URL.createObjectURL(new Blob([el.dataset.code || ""], { type: "text/html" })); window.open(u, "_blank"); } catch {} } }); }
+    el.addEventListener("click", ev => { if (ev.target.closest("[data-spclose]")) { hideAnim(el, () => { el.querySelector("iframe").srcdoc = ""; }); } else if (ev.target.closest("[data-spopen]")) { try { const u = URL.createObjectURL(new Blob([el.dataset.code || ""], { type: "text/html" })); window.open(u, "_blank"); } catch {} } }); }
   el.innerHTML = `<div class="sp-bar"><button type="button" class="icon-btn" data-spclose aria-label="${ar ? "إغلاق" : "Close"}">${icon("x")}</button><b>${ar ? "معاينة حية" : "Live preview"}</b><button type="button" class="sp-open" data-spopen>${ar ? "فتح في صفحة مستقلة" : "Open in new tab"}</button></div><iframe title="${ar ? "معاينة الموقع" : "Site preview"}" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>`;
-  el.dataset.code = code; el.hidden = false; el.querySelector("iframe").srcdoc = code;
+  el.dataset.code = code; showEl(el); el.querySelector("iframe").srcdoc = code;
 }
 function md(text) {
   const blocks = []; let t = esc(text).replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, code) => { const isSite = /^html?$/i.test(l) || /&lt;!doctype html|&lt;html[\s&]/i.test(code);
@@ -971,7 +990,7 @@ function messageHTML(m, i, arr) {
   if (m.image) {
     const st = m.image.state;
     body += `<div class="oco-tool"><div class="head">${icon("img")}<span>${w().image}</span><span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></div><p dir="ltr">${esc(m.image.prompt)}</p></div>`;
-    if (st === "done") body += `<div class="generated-image"><div class="frame"><img${igniteNow(m.id) ? ' class="ignite"' : ""} src="${m.image.src}" alt="${esc(m.image.prompt)}" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
+    if (st === "done") body += `<div class="generated-image"><div class="frame"><img${igniteNow(m.id) ? ' class="ignite"' : ""} src="${m.image.src}" alt="${esc(m.image.prompt)}" loading="lazy" decoding="async" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
     else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${m.image.editFail ? w().editNeedsGemini : w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
     else body += `<div class="generated-image"><div class="frame"><div class="draw-wait">${orbHTML("drawing", "lg", "img-" + m.id)}<span class="shimmer">${m.image.waiting ? w().imageWait : w().generating}</span></div></div></div>`;
   }
@@ -1723,7 +1742,7 @@ async function addFiles(files) {
 }
 function renderAttach() {
   const box = $("#attachStrip"); box.hidden = !pendingAtt.length && !attLoading;
-  box.innerHTML = pendingAtt.map(a => `<div class="attach-chip"><img src="${a.preview}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur}s</span>` : ""}<button class="x" data-unatt="${a.id}" aria-label="${w().close}">${icon("x")}</button></div>`).join("") + (attLoading ? `<div class="attach-chip loading"><span class="spinner"></span></div>` : "");
+  box.innerHTML = pendingAtt.map(a => `<div class="attach-chip"><img src="${a.preview}" alt="" loading="lazy" decoding="async">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur}s</span>` : ""}<button class="x" data-unatt="${a.id}" aria-label="${w().close}">${icon("x")}</button></div>`).join("") + (attLoading ? `<div class="attach-chip loading"><span class="spinner"></span></div>` : "");
 }
 $("#attachBtn").addEventListener("click", () => {
   if (busy) return;
@@ -1747,7 +1766,7 @@ function chatMenu(id, renaming) {
   const c = convos.find(x => x.id === id); if (!c) return;
   const ar = lang === "ar"; let el = $("#chatMenu");
   if (!el) { el = document.createElement("div"); el.id = "chatMenu"; el.className = "chat-menu"; document.body.appendChild(el); el.addEventListener("click", ev => { if (ev.target === el) closeChatMenu(); }); }
-  el.dir = document.documentElement.dir; el.hidden = false;
+  el.dir = document.documentElement.dir; showEl(el);
   el.innerHTML = renaming
     ? `<div class="chat-menu-card" role="dialog" aria-modal="true"><div class="chat-menu-title">${ar ? "إعادة تسمية المحادثة" : "Rename chat"}</div><div style="padding:0 6px"><input class="chat-menu-input" id="renameInput" dir="auto" maxlength="80" value="${esc(c.title)}" enterkeyhint="done"></div><div class="chat-menu-actions"><button class="cancel" data-cm="cancel">${ar ? "إلغاء" : "Cancel"}</button><button class="oco-gold-button" data-cm="saveName">${ar ? "حفظ" : "Save"}</button></div></div>`
     : `<div class="chat-menu-card" role="menu"><div class="chat-menu-title" dir="auto">${esc(c.title)}</div>
@@ -1765,7 +1784,9 @@ function chatMenu(id, renaming) {
     save(); closeChatMenu(); render(); if (!$("#keyModal").hidden) renderSettings(); };
   if (renaming) { const inp = $("#renameInput"); setTimeout(() => { inp.focus(); inp.select(); }, 50); inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); el.querySelector('[data-cm="saveName"]').click(); } else if (ev.key === "Escape") closeChatMenu(); }); }
 }
-function closeChatMenu() { const el = $("#chatMenu"); if (el) { el.hidden = true; el.innerHTML = ""; } }
+function hideAnim(el, done) { if (!el || el.hidden) { done && done(); return; } clearTimeout(el._hideT); el.classList.add("closing"); const ms = el.id === "voice" ? 200 : el.id === "sitePrev" ? 205 : el.id === "chatMenu" ? 175 : 160; el._hideT = setTimeout(() => { el.classList.remove("closing"); el.hidden = true; done && done(); }, ms); }
+function showEl(el) { clearTimeout(el._hideT); el.classList.remove("closing"); el.hidden = false; }
+function closeChatMenu() { const el = $("#chatMenu"); if (el) hideAnim(el, () => { el.innerHTML = ""; }); }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#chatMenu") && !$("#chatMenu").hidden) closeChatMenu(); });
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-archopen]"), u = e.target.closest("[data-unarch]");
@@ -1838,7 +1859,7 @@ document.addEventListener("keydown", e => {
 });
 
 function setBrainTag() { const t = $("#brainTag"); if (t) t.textContent = (geminiKey() ? "· Gemini" : "") + (mode !== "oco" ? " · " + (MODES[mode][lang] || MODES[mode].ar)[0] : ""); }
-function openKey(o) { $("#keyModal").hidden = !o; if (o) { renderSettings(); $("#keyField").textContent = ownKey(); $("#keyStatus").textContent = ownKey() ? (lang === "ar" ? "المفتاح محفوظ على هذا الجهاز ✓" : "Key saved on this device ✓") : ""; $("#keyStatus").className = "key-status ok"; } }
+function openKey(o) { if (o) showEl($("#keyModal")); else hideAnim($("#keyModal")); if (o) { renderSettings(); $("#keyField").textContent = ownKey(); $("#keyStatus").textContent = ownKey() ? (lang === "ar" ? "المفتاح محفوظ على هذا الجهاز ✓" : "Key saved on this device ✓") : ""; $("#keyStatus").className = "key-status ok"; } }
 $("#gearBtn").addEventListener("click", () => openKey(true));
 
 // search typing: refresh only the list so the keyboard stays open
@@ -2108,12 +2129,12 @@ function startVoice() {
   if (busy) return;
   if (!fastVoice()) { try { const el = vAudioEl(); el.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; const pr = el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch {} }
   vTiming(""); try { if (window.speechSynthesis) { speechSynthesis.getVoices(); const u0 = new SpeechSynthesisUtterance(" "); u0.volume = 0; speechSynthesis.speak(u0); } } catch {}
-  voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; $("#voice").hidden = false;
+  voiceActive = true; vMuted = false; $("#voiceMute").classList.remove("muted"); $("#voice").dir = document.documentElement.dir; showEl($("#voice"));
   if (!fastVoice() && window.WebSocket && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     startLive().catch(err => { console.warn("OcO live:", err); if (!voiceActive) return; if (/NotAllowed|Permission/i.test(String(err && (err.name || err.message)))) { endVoice(); showError(micMsg()); return; } vListen(); });
   } else vListen();
 }
-function endVoice() { liveClose(); vCtxSleep(); voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); $("#voice").hidden = true; setBrainTag(); }
+function endVoice() { liveClose(); vCtxSleep(); voiceActive = false; vTurn++; if (aborter) aborter.abort(); try { vRec && vRec.abort(); } catch {} vRec = null; vStopAudio(); hideAnim($("#voice")); setBrainTag(); }
 $("#voiceBtn").addEventListener("click", startVoice);
 document.addEventListener("change", e => { if (e.target && e.target.id === "fastVoice") localStorage.setItem("oco.fastVoice", e.target.checked ? "1" : "0"); });
 $("#voiceEnd").addEventListener("click", endVoice);
