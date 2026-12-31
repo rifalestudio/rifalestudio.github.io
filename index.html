@@ -1453,6 +1453,17 @@ async function editImage(m) {
 async function drawImage(m) {
   m.image.state = "working"; m.image.waiting = false; save(); renderMessages(); fireStart("img-" + m.id, m.image.edit ? "edit" : "gen");
   if (m.image.edit) { if (await editImage(m)) return; m.image.state = "error"; m.image.editFail = true; save(); renderMessages(); return; }
+  // 1) Cloudflare Workers AI through OcO's worker (free daily allowance, no watermark)
+  try {
+    const r = await fetch(PROXY + "/img", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ prompt: m.image.prompt }) });
+    if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) {
+      const blob = await r.blob();
+      m.image.src = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
+      await fireFinish("img-" + m.id); m.image.state = "done"; save(); renderMessages(); return;
+    }
+    console.warn("OcO: worker image status", r.status);
+  } catch (e) { console.warn("OcO: worker image failed", e); }
+  // 2) fallback: free public route
   const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(m.image.prompt)}?width=1024&height=1024&nologo=true&private=true&seed=${Math.floor(Math.random() * 1e6)}`;
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
