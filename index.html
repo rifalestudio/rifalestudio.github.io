@@ -171,6 +171,10 @@ svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-widt
 .oco-tool .head svg { color: var(--primary); }
 .oco-tool .state { margin-inline-start: auto; font-size: 12.5px; color: var(--muted-foreground); }
 .oco-tool .state.ok { color: var(--success); } .oco-tool .state.err { color: var(--destructive); }
+details.oco-tool summary { cursor: pointer; list-style: none; }
+details.oco-tool summary::-webkit-details-marker { display: none; }
+.oco-tool .head .chev { width: 14px; height: 14px; color: var(--muted-foreground); transition: transform 150ms ease-out; }
+details.oco-tool[open] .head .chev { transform: rotate(180deg); }
 .oco-tool p { margin-top: 8px; font-size: 13.3px; color: var(--muted-foreground); line-height: 1.8; }
 .generated-image { max-width: 480px; width: 100%; margin: 7px 0; }
 .generated-image .frame { width: 100%; aspect-ratio: 1; border-radius: 12px; background: var(--card); border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -989,7 +993,7 @@ function messageHTML(m, i, arr) {
   if (m.thought) body = `<details class="think-box"><summary>${lang === "ar" ? `فكّر لمدة ${arSec(m.thinkSec || 1)}` : `Thought for ${m.thinkSec || 1}s`}${icon("chev", "chev")}</summary><div class="think-body" dir="auto">${md(m.thought)}</div></details>` + body;
   if (m.image) {
     const st = m.image.state;
-    body += `<div class="oco-tool"><div class="head">${icon("img")}<span>${w().image}</span><span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></div><p dir="ltr">${esc(m.image.prompt)}</p></div>`;
+    body += `<details class="oco-tool"><summary class="head">${icon("img")}<span>${w().image}</span>${icon("chev", "chev")}<span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></summary><p dir="ltr">${esc(m.image.prompt)}</p></details>`;
     if (st === "done") body += `<div class="generated-image"><div class="frame"><img${igniteNow(m.id) ? ' class="ignite"' : ""} src="${m.image.src}" alt="${esc(m.image.prompt)}" loading="lazy" decoding="async" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
     else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${m.image.editFail ? w().editNeedsGemini : w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
     else body += `<div class="generated-image"><div class="frame"><div class="draw-wait">${orbHTML("drawing", "lg", "img-" + m.id)}<span class="shimmer">${m.image.waiting ? w().imageWait : w().generating}</span></div></div></div>`;
