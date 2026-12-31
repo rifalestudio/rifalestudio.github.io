@@ -826,7 +826,7 @@ function systemPrompt() {
   let sp = persona + CHAT_STYLE;
   sp += "\n\nThink briefly. Write any thinking or thought summaries in the same language the user writes in.";
   sp += "\n\nFINAL RULES (always follow):\n- Match the length to the request: when the user asks for something short (قصير, فكرة, سطر), give one short answer, not several long options.\n- In Arabic replies write only Arabic words; never mix in English words, except names of brands or apps when needed.\n- Do not assume the user's gender: never use gendered nicknames like يا صديقي، يا صاحبي، يا عزيزي، يا حلو. Address the user neutrally.\n- Write Rifale's name in Arabic exactly ريفال, with no diacritics.\n- Check your Arabic spelling before you answer.";
-  try { const lu = [...(current()?.messages || [])].reverse().find(m => m.role === "user" && m.text); if (lu && /[a-z]/i.test(lu.text) && !/[\u0600-\u06FF]/.test(lu.text)) sp += "\n- The user's latest message is in English: reply fully in English."; else if (lu && /[\u0600-\u06FF]/.test(lu.text)) sp += "\n- The user's latest message is in Arabic: reply in Arabic."; } catch (e) {}
+  replyLangAr = false; try { const lu = [...(current()?.messages || [])].reverse().find(m => m.role === "user" && m.text); if (lu && /[\u0600-\u06FF]/.test(lu.text)) replyLangAr = true; if (lu && /[a-z]/i.test(lu.text) && !/[\u0600-\u06FF]/.test(lu.text)) sp += "\n- The user's latest message is in English: reply fully in English, once, with no Arabic translation after it."; else if (lu && /[\u0600-\u06FF]/.test(lu.text)) sp += "\n- The user's latest message is in Arabic: reply in Arabic only. Write the reply ONCE in one language: never add an English version, a translation or a 'Translation:' line after it."; } catch (e) {}
   const md = MODES[mode]; if (md && md.p) sp += "\n\n" + md.p;
   if (voiceActive) sp += "\n\nVOICE CALL: you are talking out loud in a live voice conversation, like a real person on a call. Reply in 1 to 3 short spoken sentences, natural spoken Saudi dialect (or the user's language), warm and relaxed. No markdown, no lists, no emojis, no links, no [[IMAGE]] lines. If the speech text looks cut or unclear, ask briefly what they meant.";
   if (memOn()) {
@@ -1121,7 +1121,27 @@ async function streamGemini(key, model, body, opts) {
   if (!txt) { const e = new Error("empty stream"); e.status = 200; throw e; }
   return txt;
 }
+// One language per reply: if the user wrote in Arabic, drop any English/foreign tail the model appends (e.g. a "Translation:" copy)
+let replyLangAr = false;
+function oneLang(t) {
+  if (!replyLangAr || !t || t.indexOf("```") >= 0) return t;
+  const tags = []; let x = t.replace(/\[\[[^\]]*\]\]/g, m => { tags.push(m); return "\u0001"; });
+  x = x.replace(/[\u0400-\u04FF]+/g, "");
+  x = x.replace(/([\u0600-\u06FF])[A-Za-z\u00C0-\u024F]+/g, "$1");
+  if (/[\u0600-\u06FF]/.test(x)) {
+    const firstAr = x.search(/[\u0600-\u06FF]/);
+    const re = /\(?\s*(?:Translation\s*:|[A-Za-z\u00C0-\u024F'’]+(?:[\s,.;:!?()"'’\-]+[A-Za-z\u00C0-\u024F'’]+){3,})/g; let m, cut = -1;
+    while ((m = re.exec(x))) { if (m.index > firstAr && (/Translation/i.test(m[0]) || m[0].replace(/[^A-Za-z\u00C0-\u024F]/g, "").length >= 15)) { cut = m.index; break; } }
+    if (cut > 0) { const rest = x.slice(cut); x = x.slice(0, cut).replace(/[\s,،.(\-]+$/, "") + (rest.match(/\u0001/g) || []).join(""); }
+  }
+  let i = 0; x = x.replace(/\u0001/g, () => "\n" + tags[i++]).replace(/\n{3,}/g, "\n\n").replace(/[ \t]+\n/g, "\n").replace(/[ \t]+([؟،])/g, "$1");
+  return x.trim();
+}
 async function callGemini(key, model, system, contents, plain, opts) {
+  if (opts && opts.onDelta && !opts.__ol) { const od = opts.onDelta; opts = Object.assign({}, opts, { __ol: 1, onDelta: t => od(oneLang(t)) }); }
+  return oneLang(await callGemini0(key, model, system, contents, plain, opts));
+}
+async function callGemini0(key, model, system, contents, plain, opts) {
   const gen = { temperature: 1, maxOutputTokens: 12000 };
   // Light, visible thinking: fast first words, with short thought summaries shown while OcO works
   if (!plain) gen.thinkingConfig = voiceActive ? (/^gemini-3/.test(model) ? { thinkingLevel: "minimal" } : { thinkingBudget: 0 }) : (/^gemini-3/.test(model) ? { thinkingLevel: "minimal", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true });
