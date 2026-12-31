@@ -1151,7 +1151,7 @@ async function callGemini(key, model, system, contents, plain, opts) {
 async function callGemini0(key, model, system, contents, plain, opts) {
   const gen = { temperature: 0.7, topP: 0.9, maxOutputTokens: 12000 };
   // Light, visible thinking: fast first words, with short thought summaries shown while OcO works
-  if (!plain) gen.thinkingConfig = voiceActive ? (/^gemini-3/.test(model) ? { thinkingLevel: "minimal" } : { thinkingBudget: 0 }) : (/^gemini-3/.test(model) ? { thinkingLevel: "minimal", includeThoughts: true } : { thinkingBudget: 512, includeThoughts: true });
+  if (!plain) gen.thinkingConfig = voiceActive ? (/^gemini-3/.test(model) ? { thinkingLevel: "low" } : { thinkingBudget: 0 }) : (/^gemini-3/.test(model) ? { thinkingLevel: "high", includeThoughts: true } : { thinkingBudget: -1, includeThoughts: true });
   const body = JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: gen });
   let signal = opts && opts.signal;
   if (opts && opts.onDelta) {
@@ -1217,9 +1217,10 @@ async function askGemini(c, key, opts = {}) {
   if (contents.length && contents[0].role === "model") contents.shift();
   let lastErr;
   for (const model of GEMINI_MODELS) {
+    if (rlUntil(model) > Date.now()) { if (!lastErr) { lastErr = new Error("quota " + model); lastErr.status = 429; } continue; }
     for (let attempt = 0; attempt < 2; attempt++) {
       try { return await callGemini(key, model, systemPrompt(), contents, false, opts); }
-      catch (e) { if (isAbort(e)) throw e; lastErr = e; if (e.status === 403 || e.status === 401 || e.timeout) throw e; if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(700); if (opts.signal && opts.signal.aborted) throw abortErr(); }
+      catch (e) { if (isAbort(e)) throw e; lastErr = e; if (e.status === 403 || e.status === 401 || e.timeout) throw e; if (e.status === 429 && /quota|exhausted|per ?day/i.test(e.message || "")) { rlSet(model, e.message); break; } if (e.status === 404 || e.status === 400 || e.status === 0) break; await sleep(700); if (opts.signal && opts.signal.aborted) throw abortErr(); }
     }
   }
   throw lastErr;
@@ -1347,6 +1348,13 @@ async function askAI(c, opts = {}) {
   if (quick) { const t = voiceActive ? quick.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F]/gu, "").replace(/\n- /g, "، ").replace(/\n+/g, " ").trim() : quick; await typeOut(t, opts); return t; }
   return fixIdentity(await askAIRaw(c, opts));
 }
+// A model that hit its daily free quota is skipped until Google's retry time (no wasted calls).
+function rlUntil(model) { try { return +localStorage.getItem("oco.rl." + model) || 0; } catch (e) { return 0; } }
+function rlSet(model, msg) {
+  let sec = 3600; const m = /retry in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/i.exec(msg || "");
+  if (m && (m[1] || m[2] || m[3])) sec = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + Math.ceil(+m[3] || 0);
+  try { localStorage.setItem("oco.rl." + model, String(Date.now() + Math.min(sec, 86400) * 1000)); } catch (e) {}
+}
 async function askAIRaw(c, opts = {}) {
   const gk = geminiKey(); const shared = gk && !ownKey();
   if (!gk && !ownKey() && usedToday() >= DAILY_SMART && !c.limitNoted) { c.limitNoted = true; showError(lang === "ar" ? "انتهى حدّ الردود الذكية لهذا اليوم. سيواصل أوكو بالنموذج الأساسي حتى الغد." : "Today's smart replies are used up. OcO continues with its regular brain until tomorrow."); }
@@ -1355,6 +1363,8 @@ async function askAIRaw(c, opts = {}) {
     catch (e) { if (isAbort(e)) throw e; lastDiag = "G" + (e.status ?? "?"); console.warn("OcO: Gemini failed", e); if (e.status === 0) { geminiBlocked = true; setBrainTag(); } else if (e.status === 400 || e.status === 403) { showError(lang === "ar" ? "تعذّر استخدام مفتاح Gemini، فاستُخدم النموذج المجاني. افتح الإعدادات وتحقّق من المفتاح." : "Your Gemini key didn’t work, so the free model was used. Check it in settings."); } }
   }
   if (opts.signal && opts.signal.aborted) throw abortErr();
+  // The free fallback model wrote broken mixed-language Arabic, so it is no longer used for chat when Gemini is set up.
+  if (gk) { const e = new Error(lastDiag || "gemini unavailable"); e.status = /^G429/.test(lastDiag || "") ? 429 : 503; throw e; }
   return await askFree(c, opts);
 }
 
@@ -1647,7 +1657,7 @@ async function reply(c) {
   } else {
     c.pending = false; busy = false; updateSend(); renderMessages();
     console.warn("OcO: reply failed", err);
-    if (lastDiag || err) console.warn("OcO diag:", lastDiag, err); showError(navigator.onLine === false ? w().offline : w().unreachable, () => reply(c));
+    if (lastDiag || err) console.warn("OcO diag:", lastDiag, err); showError(navigator.onLine === false ? w().offline : (err && err.status === 429 ? (lang === "ar" ? "بلغ أوكو حدّ الاستخدام المجاني مؤقتًا. أعد المحاولة بعد قليل." : "OcO reached its free usage limit for now. Try again shortly.") : w().unreachable), () => reply(c));
   }
   try { $("#input").focus(); } catch {}
 }
