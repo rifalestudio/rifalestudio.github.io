@@ -1675,7 +1675,7 @@ async function reply(c) {
   } else {
     c.pending = false; busy = false; updateSend(); renderMessages();
     console.warn("OcO: reply failed", err);
-    if (lastDiag || err) console.warn("OcO diag:", lastDiag, err); showError(navigator.onLine === false ? w().offline : (err && err.status === 429 ? (lang === "ar" ? "بلغ أوكو حدّ الاستخدام المجاني مؤقتًا. أعد المحاولة بعد قليل." : "OcO reached its free usage limit for now. Try again shortly.") : w().unreachable), () => reply(c));
+    if (lastDiag || err) console.warn("OcO diag:", lastDiag, err); showError(navigator.onLine === false ? w().offline : (err && err.status === 429 ? (lang === "ar" ? "بلغ أوكو حدّ الاستخدام المجاني مؤقتًا. أعد المحاولة بعد قليل." : "OcO reached its free usage limit for now. Try again shortly.") : w().unreachable + (lastDiag ? " (" + lastDiag + ")" : "")), () => reply(c));
   }
   try { $("#input").focus(); } catch {}
 }
