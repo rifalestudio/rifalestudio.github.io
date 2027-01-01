@@ -995,7 +995,7 @@ function messageHTML(m, i, arr) {
     const st = m.image.state;
     body += `<details class="oco-tool"><summary class="head">${icon("img")}<span>${w().image}</span>${icon("chev", "chev")}<span class="state ${st === "done" ? "ok" : st === "error" ? "err" : ""}">${st === "done" ? w().done : st === "error" ? w().failed : w().working}</span></summary><p dir="ltr">${esc(m.image.prompt)}</p></details>`;
     if (st === "done") body += `<div class="generated-image"><div class="frame"><img${igniteNow(m.id) ? ' class="ignite"' : ""} src="${m.image.src}" alt="${esc(m.image.prompt)}" loading="lazy" decoding="async" width="1024" height="1024"></div><button class="image-download" data-dl="${m.id}">${icon("dl")}${w().download}</button></div>`;
-    else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${m.image.editFail ? w().editNeedsGemini + (m.image.editCode ? " (" + m.image.editCode + ")" : "") : w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
+    else if (st === "error") body += `<p style="color:var(--destructive);font-size:12px;margin-top:8px">${m.image.editFail ? w().editNeedsGemini + (m.image.editCode ? " (" + m.image.editCode + ")" : "") + (m.image.editWhy ? `<span dir="ltr" style="display:block;opacity:.7;font-size:11px;margin-top:4px">${esc(m.image.editWhy)}</span>` : "") : w().imageError} <button class="retry" style="color:var(--primary)" data-reimg="${m.id}">${w().retry}</button></p>`;
     else body += `<div class="generated-image"><div class="frame"><div class="draw-wait">${orbHTML("drawing", "lg", "img-" + m.id)}<span class="shimmer">${m.image.waiting ? w().imageWait : w().generating}</span></div></div></div>`;
   }
   return `<div class="oco-message is-assistant oco-arrive"><div class="message-brand"><span class="brand-orbit small${m.id === freshId ? " fresh" : ""}"></span><span dir="ltr">OcO</span></div><div class="oco-message-content" dir="auto">${body}</div>${m.memo ? `<div class="mem-chip">${icon("brain")}<span>${w().remembered}: ${esc(m.memo)}</span></div>` : ""}${actionsHTML(m, isLast)}</div>`;
@@ -1435,17 +1435,18 @@ async function askFree(c, opts = {}) {
   throw lastErr;
 }
 
-// Workers AI accepts reference photos up to 512×512, so the photo is scaled down first.
+// Workers AI needs reference photos smaller than 512×512, so the photo is scaled down first; the result keeps its shape.
 function shrinkForEdit(src) {
   return new Promise(res => {
     const im = new Image();
     im.onload = () => {
-      const k = Math.min(1, 512 / Math.max(im.naturalWidth, im.naturalHeight));
-      const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const W = im.naturalWidth || 1, H = im.naturalHeight || 1, k = Math.min(1, 496 / Math.max(W, H));
+      const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.floor(W * k)); cv.height = Math.max(1, Math.floor(H * k));
       cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-      res(cv.toDataURL("image/jpeg", 0.9));
+      const o = 1024 / Math.max(W, H);
+      res({ image: cv.toDataURL("image/jpeg", 0.9), w: Math.max(256, Math.round(W * o / 16) * 16), h: Math.max(256, Math.round(H * o / 16) * 16) });
     };
-    im.onerror = () => res(src); im.src = src;
+    im.onerror = () => res({ image: src }); im.src = src;
   });
 }
 async function editImage(m) {
@@ -1455,13 +1456,13 @@ async function editImage(m) {
   if (!d) return false;
   // 1) Cloudflare Workers AI (free daily allowance) edits the photo through OcO's worker
   try {
-    const r = await fetch(PROXY + "/img", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ prompt: "Edit this photo: " + m.image.prompt + ". Keep the same subject, composition and everything else unchanged.", image: await shrinkForEdit(ph.src) }) });
+    const r = await fetch(PROXY + "/img", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ prompt: "Edit this photo: " + m.image.prompt + ". Keep the same subject, composition and everything else unchanged.", ...(await shrinkForEdit(ph.src)) }) });
     if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) {
       const blob = await r.blob();
       m.image.src = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
       await fireFinish("img-" + m.id); m.image.state = "done"; save(); renderMessages(); return true;
     }
-    m.image.editCode = "W" + r.status; console.warn("OcO: worker edit status", r.status, (await r.text().catch(() => "")).slice(0, 300));
+    m.image.editCode = "W" + r.status; m.image.editWhy = (await r.text().catch(() => "")).slice(0, 160);
   } catch (e) { m.image.editCode = "W0"; console.warn("OcO: worker edit failed", e); }
   if (!k) return false;
   const body = JSON.stringify({ contents: [{ role: "user", parts: [{ inline_data: d }, { text: "Edit this photo: " + m.image.prompt + ". Keep everything else the same." }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"] } });
