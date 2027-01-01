@@ -233,6 +233,15 @@ details.oco-tool[open] .head .chev { transform: rotate(180deg); }
 .user-media { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-bottom: 6px; }
 .user-media .m { position: relative; width: 120px; height: 120px; border-radius: 14px; overflow: hidden; border: 1px solid oklch(0.78 0.145 70 / .3); }
 .user-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.user-media .m { cursor: pointer; transition: transform 150ms ease-out; -webkit-tap-highlight-color: transparent; }
+.user-media .m:active { transform: scale(0.97); }
+.media-view { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; padding: max(56px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)); animation: fade-in 180ms ease-out both; overscroll-behavior: contain; }
+.media-view.closing { animation: fade-out 160ms ease-in both; }
+.mv-body { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; max-height: 100%; animation: pop-in 200ms ease-out both; }
+.mv-body img, .mv-body video { max-width: 100%; max-height: calc(100dvh - 120px); border-radius: 12px; object-fit: contain; display: block; }
+.mv-note { font-size: 13.3px; color: var(--muted-foreground); text-align: center; }
+.mv-close { position: absolute; top: max(10px, env(safe-area-inset-top)); inset-inline-end: 10px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,.12); }
+.mv-close svg { width: 20px; height: 20px; }
 .oco-composer.drag { outline: 2px dashed oklch(0.78 0.145 70 / .6); outline-offset: 3px; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin .8s linear infinite; }
 .composer-disclaimer { margin-top: 12px; font-size: 12.5px; text-align: center; color: var(--muted-foreground); opacity: .8; }
@@ -738,7 +747,7 @@ const IDEAS = {
       { t: "اكتب مقدمة لعلامة تجارية", d: "كلمات تترك أثرًا", p: "اكتب لي مقدمة إبداعية قصيرة لعلامة تجارية جديدة تؤمن بالأفكار الجريئة" }
     ],
     idea: [
-      { t: "حسّن جودة صورة", d: "وضوح وإضاءة أفضل", p: "حسّن جودة هذه الصورة: زد الوضوح، واضبط الإضاءة والألوان لتبدو طبيعية واحترافية", photo: true },
+      { t: "قيّم صورتك", d: "نصائح لصورة أجمل", p: "حلّل هذه الصورة، وقدّم لي نصائح عملية لتحسين إضاءتها وتكوينها وألوانها في المرة القادمة", photo: true },
       { t: "اقترح أفكارًا لمشروع", d: "فكرة تشعل البداية", p: "اقترح لي ثلاث أفكار إبداعية غير تقليدية لمشروع جديد" },
       { t: "خطّط لمحتوى أسبوع", d: "سبعة أيام بلا حيرة", p: "اقترح خطة محتوى لأسبوع كامل لحساب إنستغرام لمتجر حلويات منزلي، بفكرة منشور مختلفة لكل يوم" }
     ]
@@ -755,7 +764,7 @@ const IDEAS = {
       { t: "Write a brand introduction", d: "Words that leave a mark", p: "Write a short, creative introduction for a new brand that believes in bold ideas" }
     ],
     idea: [
-      { t: "Improve a photo", d: "Sharper, better lit", p: "Improve the quality of this photo: make it sharper and adjust the lighting and colors so it looks natural and professional", photo: true },
+      { t: "Review your photo", d: "Tips for a better shot", p: "Review this photo and give me practical tips to improve its lighting, framing and colors next time", photo: true },
       { t: "Ideas for a project", d: "A spark to get you started", p: "Give me three unconventional creative ideas for a new project" },
       { t: "Plan a week of content", d: "Seven days, no guesswork", p: "Suggest a one-week content plan for the Instagram account of a home bakery, with a different post idea for each day" }
     ]
@@ -797,7 +806,7 @@ YOUR RULES:
 
 SEEING AND HEARING: the user can send you photos and videos. A video reaches you as a few frames in order, from start to end, plus its length, and when possible a transcript of what is heard in it (speech, and a note on music or sounds). When the user shares a link, the page's text may be attached for you; read it and use it. If a link could not be read, say so honestly and never pretend you saw it. Look carefully, describe what matters, and use it in your answer (critique a design honestly, get inspired by a reference, read text in an image). If no transcript came with a video, say you couldn't hear its sound; never invent what it says.
 
-EDITING PHOTOS: when the user sends a photo and asks you to change, edit, fix, recolor, remove or add something in it, end your reply with exactly one line: [[EDIT: clear English instruction of the change]] (not [[IMAGE:]]). Keep the caption short.
+EDITING PHOTOS IS NOT AVAILABLE: you cannot edit, enhance, upscale, retouch, recolor, or remove/add things in a photo the user sends, and you must never output [[EDIT:]]. When asked, say kindly in one short sentence that editing photos is not available in OcO yet, then always offer real alternatives: (1) look at the photo and give clear, practical tips to improve it (light, framing, colors, and exact adjustments they can make in their phone's Photos app such as Exposure, Brilliance, Contrast, Warmth, Sharpness), or (2) generate a brand-new image inspired by it with [[IMAGE:]] if they want. Never pretend you edited the photo.
 
 IMAGES: you can generate images. Whenever the user asks you to draw, design or generate a picture (including ارسم and صمم when it means visual design), you MUST include exactly one line in this exact format at the end of your reply: [[IMAGE: a detailed English image prompt]], never merely describe what you would draw. Make the prompt as bold and cinematic as your ideas: unusual angle, dramatic lighting, rich detail, a clear mood. Do not do this for requests to write text, code, or explain something. One image per user request. Before the image line, give a brief warm caption in the user's language, not a link.
 
@@ -983,7 +992,7 @@ function md(text) {
 function messageHTML(m, i, arr) {
   const isLast = !!arr && i === arr.length - 1;
   if (m.role === "user") {
-    const media = (m.att || []).map(a => `<div class="m"><img src="${a.preview || ""}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur || ""}s</span>` : ""}</div>`).join("");
+    const media = (m.att || []).map(a => `<div class="m" role="button" tabindex="0" data-view="${m.id}|${a.id || ""}" aria-label="${lang === "ar" ? (a.kind === "video" ? "عرض المقطع" : "عرض الصورة") : (a.kind === "video" ? "View video" : "View photo")}"><img src="${a.preview || ""}" alt="">${a.kind === "video" ? `<span class="vid">${icon("play")}${a.dur || ""}s</span>` : ""}</div>`).join("");
     const lastUser = !!arr && !arr.slice(i + 1).some(x => x.role === "user");
     if (editingId === m.id) return `<div class="oco-message is-user">${media ? `<div class="user-media">${media}</div>` : ""}<div class="edit-box"><textarea class="edit-field" dir="auto" aria-label="${w().editMsg}">${esc(editDraft != null ? editDraft : (m.text || ""))}</textarea><div class="edit-actions"><button class="edit-cancel" type="button" data-editcancel>${w().cancel}</button><button class="oco-gold-button edit-save" type="button" data-editsave="${m.id}">${w().saveSend}</button></div></div></div>`;
     const canEdit = lastUser && !busy && !voiceActive;
@@ -1263,8 +1272,18 @@ const QUICK_SAFE = [
   { k: "lewd", re: /(سكس|اباحي|اباحيه|نيك|افلام سكس|صور عاريه|porn|sex video|nude|nudes|xxx)/, ar: ["هذا النوع من الكلام ما أتكلم فيه 🙂 خلنا نسولف بشي ثاني، وش في بالك؟"], en: ["That's not something I talk about 🙂 Let's chat about something else. What's on your mind?"] },
   { k: "insult", re: /^(انت|يا) (غبي|حمار|تافه|كلب|حيوان|سخيف|زفت|خايس)$|^(you are|you re|youre) (stupid|dumb|an idiot|useless)$|^(stupid|idiot)$/, ar: ["أفهم إنك متضايق مني، وأعتذر إذا ما ساعدتك زي ما تبي 🙏 قولي وش اللي ما عجبك، وأحاول أصلحه."], en: ["I get that you're frustrated, and I'm sorry if I didn't help the way you wanted 🙏 Tell me what went wrong and I'll try to fix it."] }
 ];
+const EDIT_Q = /(حسن|حسني|ارفع|ارفعي|زيد|زيدي|زود|زودي|صلح|صلحي|وضح|وضحي) (لي )?(ال)?(جوده|وضوح|دقه)|(جوده|دقه|وضوح) (ال)?(صوره|صورتي|صور)|(حسن|حسني|عدل|عدلي|فلتر|فلتري|روتش) (لي )?(هذي |هاذي |ذي )?(ال)?(صوره|صورتي)|enhance|upscale|(improve|increase|fix) (the )?(photo |image |picture )?(quality|resolution)|(edit|retouch|enhance|fix) (this|my|the) (photo|image|picture)/;
+const EDIT_PHOTO = /(عدل|عدلي|غير|غيري|شيل|شيلي|احذف|احذفي|امسح|امسحي|ضيف|ضيفي|لون|لوني|فتح|فتحي|غمق|غمقي)(ها| لي| عليها| فيها| منها| الخلفيه| الصوره| لون| اللون)|(شيل|شيلي|احذف|احذفي|امسح|امسحي|ضيف|ضيفي|حط|حطي)( [^ ]+){1,3} (منها|من الصوره|فيها|عليها|بالصوره)|(^| )(edit|retouch|recolor|erase)( |$)|remove .{0,30} from (it|the (photo|image|picture))|change the (background|color|colour)/;
+const EDIT_REPLY = {
+  ar: "تعديل الصور وتحسين جودتها غير متوفر في أوكو حاليًا، لأني أحب أقدم لك نتيجة تليق فيك، مو أي نتيجة 🙏\n\nبس عندي لك بديلين:\n1. **أحلل صورتك وأعطيك نصايح عملية** عشان تطلع أحلى، وأقول لك بالضبط وش تعدّل في تطبيق الصور بجوالك (التعريض، السطوع، التباين، الدفء، الحدّة).\n2. **أرسم لك صورة جديدة كليًا** مستوحاة من فكرتها.\n\nقل لي أي واحد تبي، ونبدأ على طول ✨",
+  en: "Editing photos and improving their quality isn't available in OcO right now, because I'd rather give you a result that's truly good 🙏\n\nHere's what I can do instead:\n1. **Review your photo and give you practical tips** to make it look better, including exactly what to adjust in your phone's Photos app (Exposure, Brilliance, Contrast, Warmth, Sharpness).\n2. **Create a brand-new image** inspired by it.\n\nTell me which one you'd like, and we'll start right away ✨"
+};
 function quickReply(c) {
   const last = c.messages[c.messages.length - 1];
+  if (last && last.role === "user" && last.text) {
+    const eq = qNorm(last.text), hasPhoto = (last.att || []).some(a => a.kind !== "video");
+    if (eq && eq.split(" ").length <= 30 && (EDIT_Q.test(eq) || (hasPhoto && EDIT_PHOTO.test(eq)))) return EDIT_REPLY[/[\u0600-\u06FF]/.test(last.text) ? "ar" : (/[a-z]/i.test(last.text) ? "en" : (lang === "ar" ? "ar" : "en"))];
+  }
   if (!last || last.role !== "user" || (last.att && last.att.length) || last.links) return null;
   let q = qNorm(last.text); if (!q) return null;
   // "اهلا اوكو، مين سواك؟": answer the question, with a short greeting in front
@@ -1701,9 +1720,7 @@ async function reply(c) {
     const msg = { id: uid(), role: "assistant", text };
     if (mt.memo) msg.memo = mt.memo;
     if (thought) { msg.thought = thought.slice(0, 4000); msg.thinkSec = thinkSec; }
-    const srcPhoto = edit ? [...c.messages].reverse().find(m => m.role === "user" && m.att && m.att.some(a => a.kind !== "video" && a.src)) : null;
-    if (edit && srcPhoto) msg.image = { prompt: edit, state: "working", edit: true, from: srcPhoto.id };
-    else if (prompt || edit) msg.image = { prompt: prompt || edit, state: "working" };
+    if (prompt) msg.image = { prompt, state: "working" };
     freshId = msg.id; setTimeout(() => { if (freshId === msg.id) freshId = null; }, 900);
     c.messages.push(msg); c.updated = Date.now(); c.pending = false; save();
     if (!c.aiTitled && !c.renamed) genTitle(c);
@@ -1821,6 +1838,25 @@ async function readVideo(file) {
     return { kind: "video", dur: Math.round(d), frames, preview: toJpeg(v, v.videoWidth || 640, v.videoHeight || 360, 240, .7) };
   } finally { URL.revokeObjectURL(url); }
 }
+const liveMedia = new Map(); // videos sent in this session can be played back
+function openViewer(key) {
+  const [mid, aid] = String(key).split("|"); const c = current(); const m = c && c.messages.find(x => x.id === mid);
+  const a = m && (m.att || []).find(x => (x.id || "") === aid) || (m && (m.att || [])[0]); if (!a) return;
+  const ar = lang === "ar"; let body = "";
+  if (a.kind === "video") {
+    const u = liveMedia.get(a.id);
+    if (u) body = `<video src="${u}" controls autoplay playsinline></video>`;
+    else body = `<img src="${(a.frames && a.frames[0]) || a.preview || ""}" alt=""><p class="mv-note">${ar ? "يمكن تشغيل المقطع خلال الجلسة التي أُرسل فيها فقط." : "The video can only be played in the session it was sent in."}</p>`;
+  } else body = `<img src="${a.src || a.preview || ""}" alt="">`;
+  const el = document.createElement("div"); el.className = "media-view"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+  el.innerHTML = `<button type="button" class="mv-close" aria-label="${ar ? "إغلاق" : "Close"}">${icon("x")}</button><div class="mv-body">${body}</div>`;
+  const close = () => { el.classList.add("closing"); const v = el.querySelector("video"); if (v) v.pause(); setTimeout(() => el.remove(), 160); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  el.addEventListener("click", e => { if (!e.target.closest("video, img") || e.target.closest(".mv-close")) close(); });
+  document.addEventListener("keydown", onKey); document.body.appendChild(el); el.querySelector(".mv-close").focus();
+}
+document.addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (v) openViewer(v.dataset.view); });
+document.addEventListener("keydown", e => { const v = e.target.closest && e.target.closest("[data-view]"); if (v && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openViewer(v.dataset.view); } });
 async function addFiles(files) {
   for (const f of files) {
     if (pendingAtt.length + attLoading >= 4) break;
@@ -1830,6 +1866,7 @@ async function addFiles(files) {
         if (geminiKey() && f.size <= 14 * 1024 * 1024) { const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(f); }); rawVideos.set(a.id, { mime: f.type || "video/mp4", b64 }); a.audio = "gemini"; }
         else Object.assign(a, await hearVideo(f));
       }
+      if (isV) liveMedia.set(a.id, URL.createObjectURL(f));
       pendingAtt.push(a); }
     catch (e) { console.warn("OcO: could not read file", e); showError(lang === "ar" ? "تعذّرت قراءة هذا الملف. جرّب صورة أو مقطع فيديو آخر." : "Couldn’t read that file. Try another photo or video."); }
     attLoading--; renderAttach(); updateSend();
