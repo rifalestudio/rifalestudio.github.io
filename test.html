@@ -1015,8 +1015,10 @@ VISUAL IDENTITY (when asked about your look, logo, colours, identity or what you
   - Color is never the only signal. EXAMPLE: an error is red AND has an icon or text.
 
   DELIVERY: Apply only relevant rules; add none; end with a short list of the rules applied.
-- SELF-REVIEW: before you write the final HTML, check it against the DESIGN RULES above and fix anything that breaks them. The app also runs a second review pass on every page you build. Write the list of rules you applied in Arabic only (no English words, no rule numbers), 3 to 5 short items.
-- SITE IMAGES: a page looks far more professional with one or two real photos. You may add up to 2 AI-made photos per page, written exactly as <img src="OCO_GEN" data-prompt="a detailed English description of the photo: subject, setting, style, lighting, colours that match the page, no text or letters in the image" data-w="1024" data-h="768" alt="short Arabic description">; the app draws them and puts them in. Use them where a real photo beats shapes (a clinic's calm interior, a dish, flowers for a wedding, an athlete training), never for logos, icons, text or the user's own photo (use OCO_IMG_N for hers). Give each a fixed aspect-ratio box with object-fit: cover so the layout never jumps.
+- SELF-REVIEW: before you write the final HTML, check it against the DESIGN RULES above and fix anything that breaks them. The app also runs a second review pass on every page you build. Write the list of rules you applied in Arabic only, with no Latin letters at all (say «شبكة مسافات من مضاعفات ٨» not "8-point grid", «من اليمين لليسار» not "RTL"), no rule numbers, 3 to 5 short items.
+- SITE IMAGES: a page looks far more professional with one or two real photos. You may add up to 2 AI-made photos per page, written exactly as <img src="OCO_GEN" data-prompt="a detailed English description of the photo: subject, setting, style, lighting, colours that match the page, no text or letters anywhere in the image" data-w="1024" data-h="768" alt="short Arabic description">; the app draws them and puts them in. Use them where a real photo beats shapes (a clinic's calm interior, a dish, flowers for a wedding, an athlete training), never for logos, icons, text or the user's own photo (use OCO_IMG_N for hers). Give each a fixed aspect-ratio box with object-fit: cover so the layout never jumps. Image models write fake gibberish letters, so never ask for things that naturally carry writing (cards, invitations, signs, menus, books, screens, labels); describe objects, places, people and light instead (white roses and candles on linen, not an invitation card).
+- ICONS: draw arrows and icons as small inline SVG; never use unicode symbols or special arrow characters (they show as empty boxes in many fonts).
+- SPELLING: reread every Arabic word on the page and in your reply before you finish; a single typo (like «المعد» instead of «الموعد») makes the work look careless. Don't open every reply with the same words; vary your opening naturally.
 - NEVER answer with a flat "I can't" or "this is how I was designed". Whenever something isn't possible from you directly, always give the user an alternative: tell them exactly where in the app to do it (e.g. "go to Settings, then Voice, and pick a male voice"), or offer another way to reach their goal.`;
 
 const MODES = {
@@ -1415,21 +1417,29 @@ function fillPhotos(code, c) { const ph = convoPhotos(c || current()); const st 
 // Draws the photos a page asks for (<img src="OCO_GEN" data-prompt=...>) with the image worker, at most 2 per page.
 async function genSiteImages(full, opts) {
   const mm = SITE_RE.exec(full || ""); if (!mm || !/src="OCO_GEN"/.test(mm[1])) return full;
-  setPhase("drawing"); let html = mm[1], n = 0;
+  setPhase("drawing"); let html = mm[1], n = 0, imgFail = "", missed = 0;
   html = html.replace(/<img\b[^>]*src="OCO_GEN"[^>]*>/gi, tag => { if (n++ >= 2) return tag.replace('src="OCO_GEN"', 'src="OCO_SKIP"'); return tag; });
   const tags = html.match(/<img\b[^>]*src="OCO_GEN"[^>]*>/gi) || [];
   for (const tag of tags) {
     if (opts && opts.signal && opts.signal.aborted) throw abortErr();
     const pr = (/data-prompt="([^"]+)"/i.exec(tag) || [])[1]; let url = "";
     const w = Math.min(1280, +((/data-w="(\d+)"/i.exec(tag) || [])[1]) || 1024), h = Math.min(1280, +((/data-h="(\d+)"/i.exec(tag) || [])[1]) || 768);
-    if (pr) try {
-      const r = await fetch(PROXY + "/img", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ prompt: pr, w, h }), signal: opts && opts.signal });
-      if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) { const raw = await new Promise(res => { r.blob().then(b => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }); }); try { const im = await loadImg(raw); url = toJpeg(im, im.naturalWidth, im.naturalHeight, 1024, .78); } catch (e) { url = raw; } }
-    } catch (e) { if (isAbort(e)) throw e; }
+    const toUrl = async r => { const raw = await new Promise(res => { r.blob().then(b => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }); }); try { const im = await loadImg(raw); return toJpeg(im, im.naturalWidth, im.naturalHeight, 1024, .78); } catch (e) { return raw; } };
+    if (pr) for (let k = 0; k < 3 && !url; k++) {
+      try {
+        const r = k < 2 ? await fetch(PROXY + "/img", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(k === 0 ? { prompt: pr, w, h } : { prompt: pr.slice(0, 400) + ", photo, no text" }), signal: opts && opts.signal })
+                        : await fetch(`https://image.pollinations.ai/prompt/${encodeURIComponent(pr.slice(0, 400) + ", photo, no text")}?width=${w}&height=${h}&nologo=true&private=true&seed=${Math.floor(Math.random() * 1e6)}`, { signal: opts && opts.signal });
+        if (r.ok && (r.headers.get("content-type") || "").startsWith("image")) url = await toUrl(r);
+        else imgFail = (k < 2 ? "W" : "P") + r.status;
+      } catch (e) { if (isAbort(e)) throw e; imgFail = (k < 2 ? "W" : "P") + "0"; }
+    }
+    if (!url) missed++;
     if (url) { const id = uid().replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 12) || String(Date.now()); simgSave(id, url); html = html.replace(tag, tag.replace('src="OCO_GEN"', 'src="OCO_SIMG_' + id + '"')); }
   }
   html = html.replace(/src="OCO_SKIP"/g, 'src="OCO_GEN"');
-  return full.replace(mm[1], () => html);
+  let outT = full.replace(mm[1], () => html);
+  if (missed) outT += (/[\u0600-\u06FF]/.test(full) ? `\n\nتعذّر رسم ${missed === 1 ? "صورة واحدة" : "صورتين"} للموقع الآن (رمز ${imgFail})، فوُضعت مكانها خلفية هادئة. يمكن الضغط على «أعد التوليد» بعد دقيقة لتجربتها من جديد.` : `\n\n${missed} site photo(s) couldn't be drawn right now (code ${imgFail}); a soft background is in their place. Tap “Try again” in a minute.`);
+  return outT;
 }
 // A long website can stop before its end; ask the model to continue until the file is complete (up to 3 times).
 async function finishSite(key, model, contents, t, opts) {
@@ -1627,7 +1637,7 @@ async function reviewSite(full, opts) {
   let test0 = null; try { test0 = await testSite(mm[1]); } catch (e) {}
   const ask = (opts && opts.ask) || ""; const taste = loadMem().filter(x => /ذوق التصميم|design taste/i.test(x));
   const rules = (systemPrompt().match(/- DESIGN RULES[\s\S]*?(?=\n- SELF-REVIEW)/) || [""])[0];
-  const sys = "You are a strict senior web designer reviewing a page another designer wrote. Check the HTML against every rule below, then fix every problem you find: broken or missing buttons, overflow or sideways scrolling on a 390px phone, text too small or low contrast, too many colours, wrong fonts, unequal spacing, missing RTL, missing hover or focus states, animations that break the rules, placeholder or broken images. FIRST check the page does exactly what the user asked, word by word (the request is below); fix anything that differs. Image sources written OCO_IMG_N are the user's real photos and OCO_GEN images are photos the app will draw: keep both exactly (with their data-prompt) and never replace, remove or redraw them. Keep the owner's content, language, idea and structure; improve only quality. Output ONLY the complete corrected file in one ```html code block, nothing before or after it.\n" + rules + (taste.length ? "\nTHE OWNER'S TASTE (must be respected):\n- " + taste.join("\n- ") : "");
+  const sys = "You are a strict senior web designer reviewing a page another designer wrote. Check the HTML against every rule below, then fix every problem you find: broken or missing buttons, overflow or sideways scrolling on a 390px phone, text too small or low contrast, too many colours, wrong fonts, unequal spacing, missing RTL, missing hover or focus states, animations that break the rules, placeholder or broken images. FIRST check the page does exactly what the user asked, word by word (the request is below); fix anything that differs. Image sources written OCO_IMG_N are the user's real photos and OCO_GEN images are photos the app will draw: keep both exactly (with their data-prompt) and never replace, remove or redraw them. Fix every Arabic spelling mistake in the page text. Replace unicode arrow or symbol characters used as icons with small inline SVG. Keep the owner's content, language, idea and structure; improve only quality. Output ONLY the complete corrected file in one ```html code block, nothing before or after it.\n" + rules + (taste.length ? "\nTHE OWNER'S TASTE (must be respected):\n- " + taste.join("\n- ") : "");
   const contents = [{ role: "user", parts: [{ text: (ask ? "The user's request: " + ask + "\n\n" : "") + (test0 && test0.issues.length ? "Problems found when this page was opened on a 390px phone (fix all of them):\n- " + test0.issues.join("\n- ") + "\n\n" : "") + "Review and fix this page:\n```html\n" + mm[1] + "\n```" }] }];
   for (const model of GEMINI_MODELS) {
     if (rlUntil(model) > Date.now()) continue;
